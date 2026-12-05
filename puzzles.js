@@ -1,255 +1,379 @@
-/**
- * ഉള്ളിലെ ശത്രു — Puzzle Bank (130+ verified puzzles)
- * Categories: riddle, math, sequence, logic, cipher, word, visual, memory
- * Pure data + deterministic SVG helpers. Works in Browser and Node.
+/* ഉള്ളിലെ ശത്രു — puzzle bank.
+ * Language-neutral puzzles (numbers, symbols, SVG, memory) are shared by every language.
+ * Riddles / word puzzles have per-language text. Scrambles are per-language real words.
+ * Works in browser (window.MindPuzzles) and Node (require).
  */
 (function (root, factory) {
-  if (typeof module === "object" && module.exports) {
-    module.exports = factory();
-  } else {
-    root.MindPuzzles = factory();
-  }
-})(typeof globalThis !== "undefined" ? globalThis : this, function () {
+  var I = (typeof module === "object" && module.exports) ? require("./i18n.js") : root.MindI18n;
+  if (typeof module === "object" && module.exports) module.exports = factory(I);
+  else root.MindPuzzles = factory(I);
+})(typeof globalThis !== "undefined" ? globalThis : this, function (I) {
   "use strict";
+  var LANG_CODES = ["en", "ml", "ta", "te", "kn"];
+  var GOLD = "#e8c49a", RED = "#e0604c", DIM = "#8a7a66";
 
-  var CATEGORIES = {
-    riddle: { id: "riddle", ml: "കടങ്കഥ", icon: "🕯️" },
-    math: { id: "math", ml: "ഗണിതം", icon: "🔢" },
-    sequence: { id: "sequence", ml: "ശ്രേണി", icon: "⛓️" },
-    logic: { id: "logic", ml: "ലോജിക്", icon: "🧩" },
-    cipher: { id: "cipher", ml: "സൈഫർ", icon: "🔐" },
-    word: { id: "word", ml: "അക്ഷരക്കുരുക്ക്", icon: "🔤" },
-    visual: { id: "visual", ml: "കാഴ്ച", icon: "👁️" },
-    memory: { id: "memory", ml: "ഓർമ്മ", icon: "🧠" },
-  };
-
+  /* ---------- SVG helpers ---------- */
   function shapeSVG(kind, color, rot) {
-    color = color || "#e8c49a";
-    rot = rot || 0;
+    color = color || GOLD; rot = rot || 0;
     var tf = rot ? ' transform="rotate(' + rot + ' 24 24)"' : "";
-    if (kind === "tri") return '<svg viewBox="0 0 48 48"><polygon points="24,8 40,38 8,38" fill="none" stroke="' + color + '" stroke-width="2.5"' + tf + "/></svg>";
-    if (kind === "sq") return '<svg viewBox="0 0 48 48"><rect x="11" y="11" width="26" height="26" fill="none" stroke="' + color + '" stroke-width="2.5"' + tf + "/></svg>";
-    if (kind === "cir") return '<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="14" fill="none" stroke="' + color + '" stroke-width="2.5"/></svg>';
-    if (kind === "dia") return '<svg viewBox="0 0 48 48"><polygon points="24,7 41,24 24,41 7,24" fill="none" stroke="' + color + '" stroke-width="2.5"' + tf + "/></svg>";
-    if (kind === "hex") return '<svg viewBox="0 0 48 48"><polygon points="24,7 39,15 39,33 24,41 9,33 9,15" fill="none" stroke="' + color + '" stroke-width="2.5"' + tf + "/></svg>";
-    if (kind === "star") return '<svg viewBox="0 0 48 48"><polygon points="24,6 29,18 42,19 32,27 35,40 24,33 13,40 16,27 6,19 19,18" fill="none" stroke="' + color + '" stroke-width="2.2"' + tf + "/></svg>";
-    if (kind === "arrow") return '<svg viewBox="0 0 48 48"><g' + tf + '><line x1="24" y1="38" x2="24" y2="11" stroke="' + color + '" stroke-width="3" stroke-linecap="round"/><polyline points="14,20 24,10 34,20" fill="none" stroke="' + color + '" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></g></svg>';
-    if (kind === "cross") return '<svg viewBox="0 0 48 48"><g' + tf + '><line x1="24" y1="10" x2="24" y2="38" stroke="' + color + '" stroke-width="3" stroke-linecap="round"/><line x1="10" y1="24" x2="38" y2="24" stroke="' + color + '" stroke-width="3" stroke-linecap="round"/></g></svg>';
-    if (kind === "crescent") return '<svg viewBox="0 0 48 48"><path d="M30 10a15 15 0 1 0 8 27A12 12 0 1 1 30 10z" fill="none" stroke="' + color + '" stroke-width="2.5"' + tf + "/></svg>";
-    return '<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="6" fill="' + color + '"/></svg>';
+    var st = ' fill="none" stroke="' + color + '" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"';
+    var b = '<svg viewBox="0 0 48 48" aria-hidden="true"><g' + tf + ">";
+    var e = "</g></svg>";
+    if (kind === "tri") return b + '<polygon points="24,8 40,38 8,38"' + st + "/>" + e;
+    if (kind === "sq") return b + '<rect x="11" y="11" width="26" height="26"' + st + "/>" + e;
+    if (kind === "cir") return b + '<circle cx="24" cy="24" r="14"' + st + "/>" + e;
+    if (kind === "hex") return b + '<polygon points="24,7 39,15 39,33 24,41 9,33 9,15"' + st + "/>" + e;
+    if (kind === "star") return b + '<polygon points="24,6 29,18 42,19 32,27 35,40 24,33 13,40 16,27 6,19 19,18"' + st + "/>" + e;
+    if (kind === "arrow") return b + '<line x1="24" y1="38" x2="24" y2="11"' + st + '/><polyline points="14,20 24,10 34,20"' + st + "/>" + e;
+    if (kind === "flag") return b + '<line x1="14" y1="8" x2="14" y2="40"' + st + '/><polygon points="14,9 36,16 14,23"' + st + "/>" + e;
+    if (kind === "moon") return b + '<path d="M30 10a15 15 0 1 0 8 27A12 12 0 1 1 30 10z"' + st + "/>" + e;
+    if (kind === "key") return b + '<circle cx="15" cy="24" r="7"' + st + '/><line x1="22" y1="24" x2="40" y2="24"' + st + '/><line x1="34" y1="24" x2="34" y2="31"' + st + '/><line x1="39" y1="24" x2="39" y2="30"' + st + "/>" + e;
+    return b + '<circle cx="24" cy="24" r="6" fill="' + color + '"/>' + e;
   }
-
-  function oddGridSVG(items) {
-    var labels = ["A", "B", "C", "D"];
-    return '<div class="vis-grid">' + items.map(function (it, idx) {
-      return '<div class="vis-cell"><span class="vis-lbl">' + labels[idx] + "</span>" + shapeSVG(it.kind, it.color || "#e8c49a", it.rot || 0) + "</div>";
+  function oddGridHTML(items) {
+    var L = ["A", "B", "C", "D"];
+    return '<div class="vis-grid">' + items.map(function (it, i) {
+      return '<div class="vis-cell"><span class="vis-lbl">' + L[i] + "</span>" + shapeSVG(it[0], it[1] || GOLD, it[2] || 0) + "</div>";
     }).join("") + "</div>";
   }
-
-  function countTrianglesSVG(kind) {
-    if (kind === "divided_tri") return '<svg class="vis-diagram" viewBox="0 0 160 110"><polygon points="80,12 142,96 18,96" fill="none" stroke="#e8c49a" stroke-width="2.2"/><line x1="80" y1="12" x2="80" y2="96" stroke="#c45c4a" stroke-width="2"/><line x1="49" y1="54" x2="111" y2="54" stroke="#d4b483" stroke-width="2"/></svg>';
-    if (kind === "fan_tri") return '<svg class="vis-diagram" viewBox="0 0 160 110"><polygon points="80,12 145,96 15,96" fill="none" stroke="#e8c49a" stroke-width="2.2"/><line x1="80" y1="12" x2="58" y2="96" stroke="#d4b483" stroke-width="2"/><line x1="80" y1="12" x2="102" y2="96" stroke="#d4b483" stroke-width="2"/></svg>';
-    if (kind === "square_x") return '<svg class="vis-diagram" viewBox="0 0 140 110"><rect x="30" y="15" width="80" height="80" fill="none" stroke="#e8c49a" stroke-width="2.2"/><line x1="30" y1="15" x2="110" y2="95" stroke="#d4b483" stroke-width="2"/><line x1="110" y1="15" x2="30" y2="95" stroke="#c45c4a" stroke-width="2"/></svg>';
-    if (kind === "grid_2x2") return '<svg class="vis-diagram" viewBox="0 0 140 110"><rect x="30" y="15" width="80" height="80" fill="none" stroke="#e8c49a" stroke-width="2.2"/><line x1="70" y1="15" x2="70" y2="95" stroke="#d4b483" stroke-width="2"/><line x1="30" y1="55" x2="110" y2="55" stroke="#d4b483" stroke-width="2"/></svg>';
-    if (kind === "dots_dice") return '<svg class="vis-diagram" viewBox="0 0 160 80"><rect x="14" y="14" width="52" height="52" rx="8" fill="#1c1416" stroke="#e8c49a" stroke-width="2"/><circle cx="28" cy="28" r="4" fill="#e8c49a"/><circle cx="52" cy="52" r="4" fill="#e8c49a"/><circle cx="40" cy="40" r="4" fill="#e8c49a"/><rect x="94" y="14" width="52" height="52" rx="8" fill="#1c1416" stroke="#c45c4a" stroke-width="2"/><circle cx="108" cy="28" r="4" fill="#e8c49a"/><circle cx="132" cy="28" r="4" fill="#e8c49a"/><circle cx="108" cy="52" r="4" fill="#e8c49a"/><circle cx="132" cy="52" r="4" fill="#e8c49a"/></svg>';
-    return "";
+  function clockSVG(h, m, size) {
+    size = size || 120;
+    var ha = ((h % 12) * 30 + m * 0.5) * Math.PI / 180, ma = m * 6 * Math.PI / 180;
+    var ticks = "";
+    for (var i = 0; i < 12; i++) {
+      var a = i * 30 * Math.PI / 180, r1 = i % 3 === 0 ? 39 : 42;
+      ticks += '<line x1="' + (50 + r1 * Math.sin(a)).toFixed(1) + '" y1="' + (50 - r1 * Math.cos(a)).toFixed(1) + '" x2="' + (50 + 46 * Math.sin(a)).toFixed(1) + '" y2="' + (50 - 46 * Math.cos(a)).toFixed(1) + '" stroke="' + GOLD + '" stroke-width="' + (i % 3 === 0 ? 3 : 1.5) + '"/>';
+    }
+    return '<svg class="clock" width="' + size + '" height="' + size + '" viewBox="0 0 100 100" aria-hidden="true">' +
+      '<circle cx="50" cy="50" r="48" fill="#15110d" stroke="' + GOLD + '" stroke-width="2"/>' + ticks +
+      '<line x1="50" y1="50" x2="' + (50 + 26 * Math.sin(ha)).toFixed(1) + '" y2="' + (50 - 26 * Math.cos(ha)).toFixed(1) + '" stroke="' + GOLD + '" stroke-width="4.5" stroke-linecap="round"/>' +
+      '<line x1="50" y1="50" x2="' + (50 + 38 * Math.sin(ma)).toFixed(1) + '" y2="' + (50 - 38 * Math.cos(ma)).toFixed(1) + '" stroke="' + RED + '" stroke-width="2.5" stroke-linecap="round"/>' +
+      '<circle cx="50" cy="50" r="3" fill="' + GOLD + '"/></svg>';
+  }
+  var PIPS = { 1: [[2, 2]], 2: [[1, 1], [3, 3]], 3: [[1, 1], [2, 2], [3, 3]], 4: [[1, 1], [3, 1], [1, 3], [3, 3]], 5: [[1, 1], [3, 1], [2, 2], [1, 3], [3, 3]], 6: [[1, 1], [3, 1], [1, 2], [3, 2], [1, 3], [3, 3]] };
+  function diceSVG(a, b) {
+    function die(x, n) {
+      var s = '<rect x="' + x + '" y="10" width="60" height="60" rx="10" fill="#15110d" stroke="' + GOLD + '" stroke-width="2.5"/>';
+      PIPS[n].forEach(function (p) { s += '<circle cx="' + (x + p[0] * 15) + '" cy="' + (10 + p[1] * 15) + '" r="5.5" fill="' + GOLD + '"/>'; });
+      return s;
+    }
+    return '<svg class="vis-diagram" viewBox="0 0 160 80" aria-hidden="true">' + die(10, a) + die(90, b) + "</svg>";
+  }
+  function figureSVG(kind) {
+    var st = ' fill="none" stroke="' + GOLD + '" stroke-width="2.2"';
+    var s = '<svg class="vis-diagram" viewBox="0 0 160 110" aria-hidden="true">';
+    var A = "80,10", T = '<polygon points="80,10 145,100 15,100"' + st + "/>";
+    if (kind === "tri_1") s += T + '<line x1="80" y1="10" x2="80" y2="100"' + st + "/>";
+    else if (kind === "tri_2") s += T + '<line x1="80" y1="10" x2="58" y2="100"' + st + '/><line x1="80" y1="10" x2="102" y2="100"' + st + "/>";
+    else if (kind === "tri_3") s += T + '<line x1="80" y1="10" x2="48" y2="100"' + st + '/><line x1="80" y1="10" x2="80" y2="100"' + st + '/><line x1="80" y1="10" x2="112" y2="100"' + st + "/>";
+    else if (kind === "tri_mid") s += T + '<line x1="80" y1="10" x2="80" y2="100"' + st + '/><line x1="47.5" y1="55" x2="112.5" y2="55"' + st + "/>";
+    else if (kind === "sq_x") s += '<rect x="35" y="10" width="90" height="90"' + st + '/><line x1="35" y1="10" x2="125" y2="100"' + st + '/><line x1="125" y1="10" x2="35" y2="100"' + st + "/>";
+    else if (kind === "grid2") s += '<rect x="35" y="10" width="90" height="90"' + st + '/><line x1="80" y1="10" x2="80" y2="100"' + st + '/><line x1="35" y1="55" x2="125" y2="55"' + st + "/>";
+    else if (kind === "grid3") s += '<rect x="35" y="10" width="90" height="90"' + st + '/><line x1="65" y1="10" x2="65" y2="100"' + st + '/><line x1="95" y1="10" x2="95" y2="100"' + st + '/><line x1="35" y1="40" x2="125" y2="40"' + st + '/><line x1="35" y1="70" x2="125" y2="70"' + st + "/>";
+    void A;
+    return s + "</svg>";
   }
 
-  var RIDDLES = [
-    { id: "r01", category: "riddle", difficulty: 1, inputType: "choice", prompt: "വെളുത്ത പാറമേൽ കറുത്ത വിത്ത് — ഞാൻ ആര്?", options: ["കണ്ണ്", "തേങ്ങ", "മുത്ത്", "കക്ക"], answer: "കണ്ണ്", wrongOption: "മുത്ത്", hint: "ഇതില്ലെങ്കിൽ ഒന്നും കാണാൻ കഴിയില്ല.", badHint: "കടലിൽ നിന്ന് കിട്ടുന്ന വിലയേറിയ വസ്തുവാണ്." },
-    { id: "r02", category: "riddle", difficulty: 1, inputType: "choice", prompt: "കൈയില്ല, കാലില്ല, പക്ഷേ എപ്പോഴും ഓടിക്കൊണ്ടിരിക്കും — എന്ത്?", options: ["കാറ്റ്", "പുഴ", "മരം", "തീവണ്ടി"], answer: "പുഴ", wrongOption: "തീവണ്ടി", hint: "വെള്ളം ഒഴുകുന്ന വഴി.", badHint: "റെയിൽവേ ട്രാക്കിലൂടെയാണ് യാത്ര." },
-    { id: "r03", category: "riddle", difficulty: 1, inputType: "choice", prompt: "ഇരുട്ടിൽ ഒളിക്കും, വെളിച്ചത്തിൽ കൂടെ വരും — ആര്?", options: ["നിഴൽ", "മിന്നാമിനുങ്ങ്", "സ്വപ്നം", "കാറ്റ്"], answer: "നിഴൽ", wrongOption: "സ്വപ്നം", hint: "നിന്റെ ശരീരം വെയിലത്ത് നിൽക്കുമ്പോൾ താഴെ കാണാം.", badHint: "ഉറങ്ങുമ്പോൾ മാത്രമേ കാണൂ." },
-    { id: "r04", category: "riddle", difficulty: 1, inputType: "choice", prompt: "അകത്ത് വെള്ളം, പുറത്ത് തോട് — ഞാനാര്?", options: ["തേങ്ങ", "കുടം", "മത്തങ്ങ", "കപ്പ"], answer: "തേങ്ങ", wrongOption: "കുടം", hint: "തെങ്ങിൽ കായ്ക്കും.", badHint: "കളിമണ്ണ് കൊണ്ടാണ് ഉണ്ടാക്കുന്നത്." },
-    { id: "r05", category: "riddle", difficulty: 1, inputType: "choice", prompt: "ഒരു വള്ളിയിൽ നൂറ് കിളികൾ — എന്താണ്?", options: ["മുന്തിരി", "നെൽക്കതിർ", "കുരുമുളക്", "പൂമാല"], answer: "കുരുമുളക്", wrongOption: "പൂമാല", hint: "എരിവുള്ള കറുത്ത മണികൾ.", badHint: "ഉത്സവങ്ങളിൽ കഴുത്തിൽ ഇടുന്നത്." },
-    { id: "r06", category: "riddle", difficulty: 1, inputType: "choice", prompt: "പല്ലില്ല, പക്ഷേ കടിക്കും; ചിറകില്ല, പക്ഷേ പറക്കും — ആര്?", options: ["തണുപ്പ്", "കാറ്റ്", "പുക", "വണ്ട്"], answer: "കാറ്റ്", wrongOption: "വണ്ട്", hint: "മരച്ചില്ലകൾ ആടുന്നത് ഇതുകൊണ്ടാണ്.", badHint: "രാത്രി വിളക്കിന് ചുറ്റും പറക്കുന്ന പ്രാണി." },
-    { id: "r07", category: "riddle", difficulty: 2, inputType: "choice", prompt: "തന്റെ ശരീരം ഉരുകി മറ്റുള്ളവർക്ക് വെളിച്ചം നൽകുന്നത് ആര്?", options: ["മെഴുകുതിരി", "നക്ഷത്രം", "മിന്നൽ", "അഗ്നിപർവ്വതം"], answer: "മെഴുകുതിരി", wrongOption: "നക്ഷത്രം", hint: "തീ കൊളുത്തിയാൽ ചെറുതാകും.", badHint: "ആകാശത്ത് രാത്രി തിളങ്ങുന്നത്." },
-    { id: "r08", category: "riddle", difficulty: 1, inputType: "choice", prompt: "ഒറ്റക്കാലൻ കുട ചൂടി നിൽക്കുന്നു — എന്ത്?", options: ["കൂൺ", "കുടമരം", "വിളക്കുകാൽ", "പമ്പരം"], answer: "കൂൺ", wrongOption: "പമ്പരം", hint: "മഴക്കാലത്ത് മണ്ണിൽ മുളയ്ക്കും.", badHint: "ചരട് ചുറ്റി കറക്കുന്ന കളിപ്പാട്ടം." },
-    { id: "r09", category: "riddle", difficulty: 2, inputType: "choice", prompt: "വായുണ്ട് സംസാരിക്കില്ല, ചെവിയില്ല എല്ലാം കേൾക്കും — എന്താണ്?", options: ["ഗുഹ", "മതിൽ", "തപാൽപ്പെട്ടി", "പാത്രം"], answer: "മതിൽ", wrongOption: "തപാൽപ്പെട്ടി", hint: "'മതിലുകൾക്കും ചെവിയുണ്ട്' എന്ന പഴഞ്ചൊല്ല് ഓർക്കുക.", badHint: "കത്തുകൾ ഇടാൻ ഉപയോഗിക്കുന്നത്." },
-    { id: "r10", category: "riddle", difficulty: 2, inputType: "choice", prompt: "എത്ര വെട്ടിയാലും മുറിയാത്തത് എന്ത്?", options: ["വെള്ളം", "ഇരുമ്പ്", "മരം", "കയർ"], answer: "വെള്ളം", wrongOption: "കയർ", hint: "കത്തികൊണ്ട് വെട്ടിയാൽ ഉടനെ വീണ്ടും ചേരും.", badHint: "ചണം കൊണ്ട് പിരിച്ചുണ്ടാക്കുന്നത്." },
-    { id: "r11", category: "riddle", difficulty: 2, inputType: "choice", prompt: "നാലു കാലുണ്ടെങ്കിലും നടക്കില്ല — എന്താണ്?", options: ["മേശ", "ആമ", "പല്ലി", "തവള"], answer: "മേശ", wrongOption: "ആമ", hint: "വീട്ടിൽ പുസ്തകങ്ങൾ വെക്കാൻ ഉപയോഗിക്കുന്നു.", badHint: "വെള്ളത്തിലും കരയിലും ജീവിക്കും." },
-    { id: "r12", category: "riddle", difficulty: 1, inputType: "choice", prompt: "ആകാശത്ത് നിന്ന് വീഴും, പക്ഷേ പരിക്കേൽക്കില്ല — എന്ത്?", options: ["മഴ", "കല്ല്", "പഴം", "ഇല"], answer: "മഴ", wrongOption: "കല്ല്", hint: "മേഘങ്ങളിൽ നിന്ന് വരുന്നു.", badHint: "ഭാരമുള്ളതും കടുപ്പമുള്ളതുമാണ്." },
-    { id: "r13", category: "riddle", difficulty: 2, inputType: "choice", prompt: "ചെറിയ വീട്ടിൽ നിറയെ മുത്തുകൾ — എന്ത്?", options: ["മാതളനാരങ്ങ", "ചക്ക", "പപ്പായ", "വെള്ളരിക്ക"], answer: "മാതളനാരങ്ങ", wrongOption: "ചക്ക", hint: "ചുവന്ന മധുരമുള്ള വിത്തുകൾ നിറഞ്ഞ പഴം.", badHint: "കേരളത്തിന്റെ ഔദ്യോഗിക ഫലം." },
-    { id: "r14", category: "riddle", difficulty: 2, inputType: "choice", prompt: "എന്നും നമ്മളെ കാണും, പക്ഷേ കണ്ണടച്ചാൽ കാണില്ല — എന്ത്?", options: ["കണ്ണാടി", "സൂര്യൻ", "ചന്ദ്രൻ", "മൊബൈൽ"], answer: "കണ്ണാടി", wrongOption: "ചന്ദ്രൻ", hint: "നമ്മുടെ മുഖം തിരിച്ചു കാണിക്കുന്നത്.", badHint: "രാത്രി ആകാശത്ത് കാണുന്നത്." },
-    { id: "r15", category: "riddle", difficulty: 2, inputType: "choice", prompt: "പകൽ ഉറങ്ങും, രാത്രി കാവലിരിക്കും — ആര്?", options: ["തെരുവുവിളക്ക്", "സൂര്യൻ", "പൂച്ച", "വവ്വാൽ"], answer: "തെരുവുവിളക്ക്", wrongOption: "സൂര്യൻ", hint: "വൈകുന്നേരം പ്രകാശിക്കും, രാവിലെ അണയും.", badHint: "പകൽ മുഴുവൻ കത്തുന്നത്." },
-    { id: "r16", category: "riddle", difficulty: 2, inputType: "choice", prompt: "വാതിൽ തുറക്കും, പക്ഷേ അകത്തു കടക്കില്ല — ആര്?", options: ["താക്കോൽ", "കാവൽക്കാരൻ", "കാറ്റ്", "ചവിട്ടുമെത്ത"], answer: "താക്കോൽ", wrongOption: "ചവിട്ടുമെത്ത", hint: "പൂട്ടിൽ തിരിക്കുന്ന ചെറിയ ലോഹം.", badHint: "വാതിലിന് മുന്നിൽ വിരിക്കുന്നത്." },
-    { id: "r17", category: "riddle", difficulty: 3, inputType: "choice", prompt: "കുടിച്ചാൽ തീരും, എടുത്താൽ കൂടും — എന്താണ്?", options: ["കുഴി", "കിണർ", "കടൽ", "കുപ്പി"], answer: "കുഴി", wrongOption: "കുപ്പി", hint: "മണ്ണ് കൂടുതൽ എടുക്കുന്തോറും ഇത് വലുതാകും.", badHint: "ഗ്ലാസ് കൊണ്ട് ഉണ്ടാക്കിയ പാത്രം." },
-    { id: "r18", category: "riddle", difficulty: 2, inputType: "choice", prompt: "കറുത്ത കോട്ട് ഇട്ടവൻ, വെള്ളക്കുപ്പായമിട്ടവൻ, എഴുതാൻ മാത്രം വായ തുറക്കും — ആര്?", options: ["പേന", "കാക്ക", "കുട", "സഞ്ചി"], answer: "പേന", wrongOption: "കുട", hint: "മഷി കൊണ്ട് കടലാസിൽ എഴുതുന്നു.", badHint: "മഴ നനയാതിരിക്കാൻ പിടിക്കുന്നത്." },
-    { id: "r19", category: "riddle", difficulty: 2, inputType: "choice", prompt: "മുത്തശ്ശിക്ക് മുപ്പത്തിരണ്ട് മക്കൾ, എല്ലാവരും വെളുത്തവർ — ആര്?", options: ["പല്ലുകൾ", "വിരലുകൾ", "നക്ഷത്രങ്ങൾ", "മുത്തുകൾ"], answer: "പല്ലുകൾ", wrongOption: "വിരലുകൾ", hint: "വായ്ക്കകത്ത് ചിരിക്കുമ്പോൾ കാണാം.", badHint: "കൈകളിലും കാലുകളിലുമുള്ളത്." },
-    { id: "r20", category: "riddle", difficulty: 3, inputType: "choice", prompt: "പേര് വിളിച്ചാൽ ഉടനെ തകർന്നുപോകുന്നത് എന്ത്?", options: ["നിശബ്ദത", "കണ്ണാടി", "വാഗ്ദാനം", "പളുങ്ക്"], answer: "നിശബ്ദത", wrongOption: "കണ്ണാടി", hint: "ശബ്ദമുണ്ടാക്കിയാൽ ഇല്ലാതാകുന്നത്.", badHint: "താഴെ വീണാൽ പൊട്ടുന്ന ഗ്ലാസ്." },
-    { id: "r21", category: "riddle", difficulty: 2, inputType: "choice", prompt: "തന്റെ വാലിന് തീ പിടിച്ചാൽ തല കാണാതാകും — ആര്?", options: ["തീപ്പെട്ടി", "കമ്പിത്തിരി", "ചന്ദനത്തിരി", "മിന്നൽ"], answer: "തീപ്പെട്ടി", wrongOption: "മിന്നൽ", hint: "ഒരറ്റത്ത് ഉരച്ചാൽ കത്തുന്ന ചെറിയ കമ്പ്.", badHint: "മഴയോടൊപ്പം ആകാശത്ത് വരുന്നത്." },
-    { id: "r22", category: "riddle", difficulty: 3, inputType: "choice", prompt: "മുന്നോട്ട് വായിച്ചാലും പിന്നോട്ട് വായിച്ചാലും ഒരേ വാക്ക് — ഏത്?", options: ["മലയാളം", "കേരളം", "ഭാരതം", "കൊച്ചി"], answer: "മലയാളം", wrongOption: "കേരളം", hint: "നമ്മുടെ ഭാഷയുടെ പേര് ശ്രദ്ധിച്ച് വായിക്കൂ.", badHint: "സംസ്ഥാനത്തിന്റെ പേര്." }
-  ];
+  /* ---------- Neutral bank ---------- */
+  var N = [];
+  function add(p) { N.push(p); }
+  // sequences [body, answer, difficulty]
+  [["2, 4, 8, ?, 32", "16", 1], ["3, 6, 9, ?, 15", "12", 1], ["64, 32, 16, ?, 4", "8", 1], ["7, 14, ?, 56, 112", "28", 1],
+   ["1, 4, 9, 16, ?", "25", 1], ["5, 10, 20, 40, ?", "80", 1], ["81, 27, 9, ?, 1", "3", 1], ["1, 3, 6, 10, 15, ?", "21", 1],
+   ["99, 88, 77, ?, 55", "66", 1], ["100, 90, 81, 73, ?", "66", 2], ["1, 1, 2, 3, 5, 8, ?", "13", 2], ["2, 3, 5, 7, 11, ?", "13", 2],
+   ["1, 8, 27, ?, 125", "64", 2], ["2, 6, 12, 20, ?", "30", 2], ["3, 5, 9, 17, ?", "33", 2], ["4, 9, 19, 39, ?", "79", 2],
+   ["6, 11, 21, 41, ?", "81", 2], ["1, 2, 4, 7, 11, 16, ?", "22", 2], ["1, 2, 6, 24, ?", "120", 3], ["2, 5, 10, 17, 26, ?", "37", 3],
+   ["0, 3, 8, 15, 24, ?", "35", 3], ["1, 4, 13, 40, ?", "121", 3], ["10, 13, 19, 28, 40, ?", "55", 3], ["2, 12, 36, 80, ?", "150", 3]
+  ].forEach(function (r, i) { add({ id: "seq" + (i + 1), cat: "sequence", d: r[2], type: "keypad", q: "q_seq", body: r[0], ans: r[1] }); });
+  // arithmetic
+  [["7 × 8 − 9 = ?", "47", 1], ["12 + 15 × 2 = ?", "42", 1], ["(18 + 6) ÷ 4 = ?", "6", 1], ["25 × 4 − 37 = ?", "63", 1],
+   ["144 ÷ 12 + 13 = ?", "25", 1], ["200 × 15 ÷ 100 = ?", "30", 1], ["37 × 3 = ?", "111", 1], ["9² − 4² = ?", "65", 2],
+   ["3 × (17 − 9) + 6 = ?", "30", 2], ["1 + 2 + 3 + … + 10 = ?", "55", 2], ["13 × 13 − 69 = ?", "100", 2], ["999 + 99 + 9 = ?", "1107", 2],
+   ["½ × 64 + ¼ × 64 = ?", "48", 2], ["7 × 6 × 5 ÷ 10 = ?", "21", 2], ["2⁵ + 5² = ?", "57", 3], ["11 × 11 × 11 = ?", "1331", 3],
+   ["1000 − 7 × 99 = ?", "307", 3], ["(45 − 5) ÷ 8 × 9 = ?", "45", 3]
+  ].forEach(function (r, i) { add({ id: "calc" + (i + 1), cat: "math", d: r[2], type: "keypad", q: "q_calc", body: r[0], ans: r[1] }); });
+  // symbol algebra
+  [["🔺 + 🔺 = 10<br>🔺 + ⬛ = 12<br>⬛ = ?", "7", 1], ["🍎 + 🍎 + 🍎 = 30<br>🍌 + 🍌 = 🍎<br>🍎 + 🍌 = ?", "15", 1],
+   ["⭐ × 3 = 18<br>⭐ + 🌙 = 10<br>🌙 × ⭐ = ?", "24", 2], ["🔑 + 🔒 = 9<br>🔑 − 🔒 = 3<br>🔑 × 🔒 = ?", "18", 2],
+   ["🕯️ × 🕯️ = 49<br>🕯️ + 💀 = 12<br>💀 × 2 = ?", "10", 2], ["👁️ + 👁️ = 👄<br>👄 + 👁️ = 15<br>👄 × 👁️ = ?", "50", 2],
+   ["⚙️ + ⚙️ + ⚙️ = 21<br>⚙️ × 🔩 = 28<br>🔩 + ⚙️ × 2 = ?", "18", 3], ["🎲 − 🎯 = 2<br>🎲 + 🎯 = 14<br>🎲 × 🎲 = ?", "64", 3]
+  ].forEach(function (r, i) { add({ id: "sym" + (i + 1), cat: "logic", d: r[2], type: "keypad", q: "q_sym", body: r[0], ans: r[1] }); });
+  // codes
+  [["q_binary", "1010₂", "10", 1], ["q_binary", "1111₂", "15", 2], ["q_binary", "10011₂", "19", 2], ["q_binary", "110010₂", "50", 3],
+   ["q_roman", "XIV + VI = ?", "20", 1], ["q_roman", "XL − IX = ?", "31", 2], ["q_roman", "MMXXVI = ?", "2026", 2], ["q_roman", "XC + XI = ?", "101", 3],
+   ["q_code", "246 → 642<br>135 → 531<br>708 → ?", "807", 1], ["q_code", "2 → 4<br>3 → 9<br>4 → 16<br>12 → ?", "144", 1],
+   ["q_code", "A=1, B=2, C=3 …<br>CAB → 312<br>BAD → ?", "214", 1], ["q_code", "12 → 3<br>345 → 12<br>999 → ?", "27", 2],
+   ["q_code", "3 → 10<br>5 → 26<br>7 → 50<br>9 → ?", "82", 3], ["q_code", "A=1, B=2, C=3 …<br>ABC → 6<br>CAT → ?", "24", 3]
+  ].forEach(function (r, i) { add({ id: "code" + (i + 1), cat: "cipher", d: r[3], type: "keypad", q: r[0], body: r[1], ans: r[2] }); });
+  // clocks [h, m, d]
+  [[3, 0, 1], [6, 30, 1], [9, 15, 2], [12, 45, 2], [4, 20, 2], [7, 50, 3], [10, 10, 2], [2, 35, 3]
+  ].forEach(function (r, i) { add({ id: "clk" + (i + 1), cat: "clock", d: r[2], type: "keypad", q: "q_clock", body: clockSVG(r[0], r[1], 140), ans: String(r[0] * 100 + r[1]) }); });
+  // visual odd-one-out (choice, fixed A-D labels, canonical answer index given)
+  [[[["tri"], ["tri"], ["tri"], ["sq"]], 3, 1], [[["arrow"], ["arrow"], ["arrow", GOLD, 180], ["arrow"]], 2, 1],
+   [[["star"], ["star", RED], ["star"], ["star"]], 1, 1], [[["sq"], ["sq", GOLD, 45], ["sq"], ["sq"]], 1, 2],
+   [[["moon"], ["moon"], ["moon"], ["moon", GOLD, 180]], 3, 2], [[["tri", GOLD, 180], ["tri"], ["tri", GOLD, 180], ["tri", GOLD, 180]], 1, 2],
+   [[["flag"], ["flag"], ["flag", GOLD, 0], ["flag", GOLD, 90]], 3, 2], [[["key", GOLD, 0], ["key", GOLD, 0], ["key", GOLD, 180], ["key", GOLD, 0]], 2, 3]
+  ].forEach(function (r, i) {
+    add({ id: "odd" + (i + 1), cat: "visual", d: r[2], type: "choice", q: "q_odd", body: oddGridHTML(r[0]), opts: ["A", "B", "C", "D"], ans: String(r[1]), fixed: true });
+  });
+  // counting
+  [["tri_1", "3", 1, "q_count_tri"], ["tri_2", "6", 2, "q_count_tri"], ["tri_3", "10", 3, "q_count_tri"], ["tri_mid", "6", 3, "q_count_tri"],
+   ["sq_x", "8", 2, "q_count_tri"], ["grid2", "5", 1, "q_count_sq"], ["grid3", "14", 3, "q_count_sq"]
+  ].forEach(function (r, i) { add({ id: "cnt" + (i + 1), cat: "visual", d: r[2], type: "keypad", q: r[3], body: figureSVG(r[0]), ans: r[1] }); });
+  [[5, 6, 1], [3, 4, 1], [6, 2, 1]].forEach(function (r, i) {
+    add({ id: "dice" + (i + 1), cat: "visual", d: r[2], type: "keypad", q: "q_dots", body: diceSVG(r[0], r[1]), ans: String(r[0] + r[1]) });
+  });
+  // memory
+  [["4 7 2 9", 2600, "q_mem_code", "4729", 1], ["8 3 6 1 5", 2800, "q_mem_third", "6", 2], ["3 9 4 2", 2600, "q_mem_sum", "18", 2],
+   ["7 1 8 3 6", 2800, "q_mem_max", "8", 1], ["5 2 8", 2200, "q_mem_reverse", "825", 1], ["6 0 3 9 1 7", 3400, "q_mem_code", "603917", 3],
+   ["9 5 1 8", 2600, "q_mem_sum", "23", 2], ["2 9 4 7 1 6 3", 3600, "q_mem_third", "4", 3]
+  ].forEach(function (r, i) { add({ id: "mem" + (i + 1), cat: "memory", d: r[4], type: "keypad", q: r[2], body: "", mem: { show: r[0], ms: r[1] }, ans: r[3] }); });
+  [["🔑 🕯️ 💀 🌙", 2600, "q_mem_second", ["🕯️", "🔑", "💀", "🌙"], 1], ["⬆️ ➡️ ⬇️ ⬅️ ⬆️ ➡️", 3000, "q_mem_last", ["➡️", "⬆️", "⬇️", "⬅️"], 2],
+   ["🔺 🟦 🟢 ⭐", 2600, "q_mem_order", ["🔺🟦🟢⭐", "🔺🟢🟦⭐", "🟦🔺🟢⭐", "🔺🟦⭐🟢"], 2]
+  ].forEach(function (r, i) { add({ id: "memc" + (i + 1), cat: "memory", d: r[4], type: "choice", q: r[2], body: "", mem: { show: r[0], ms: r[1] }, opts: r[3], ans: "0" }); });
 
-  var MATH = [
-    { id: "m01", category: "math", difficulty: 1, inputType: "keypad", prompt: "ഒരു മുറിയിൽ 4 കോണുകൾ. ഓരോ കോണിലും 1 പൂച്ച. ഓരോ പൂച്ചയുടെ മുന്നിലും 3 പൂച്ചകൾ. ആകെ എത്ര പൂച്ചകൾ?", answer: "4", wrongOption: "12", hint: "ഒരേ പൂച്ചകളാണ് പരസ്പരം മുന്നിൽ നിൽക്കുന്നത്.", badHint: "4 × 3 ചെയ്താൽ ഉത്തരം കിട്ടും." },
-    { id: "m02", category: "math", difficulty: 1, inputType: "keypad", prompt: "12 + 18 ÷ 3 = ?", answer: "18", wrongOption: "10", hint: "ആദ്യം ഹരണം (18 ÷ 3), പിന്നെ കൂട്ടുക.", badHint: "ഇടത്തുനിന്ന് വലത്തോട്ട് കൂട്ടിയാൽ 30 ÷ 3 കിട്ടും." },
-    { id: "m03", category: "math", difficulty: 2, inputType: "keypad", prompt: "ക്ലോക്കിൽ സമയം കൃത്യം 3:00. മിനിറ്റ് സൂചിയും മണിക്കൂർ സൂചിയും തമ്മിലുള്ള ചെറിയ കോണളവ് എത്ര ഡിഗ്രി?", answer: "90", wrongOption: "45", hint: "ക്ലോക്കിൽ 12-നും 3-നും ഇടയിൽ കാൽ വട്ടമാണ് (360 ÷ 4).", badHint: "ഒരു മണിക്കൂർ 15 ഡിഗ്രി വീതം 45." },
-    { id: "m04", category: "math", difficulty: 2, inputType: "keypad", prompt: "ഒരു സംഖ്യയുടെ ഇരട്ടിയോട് 6 കൂട്ടിയാൽ 24 കിട്ടും. ആ സംഖ്യ ഏത്?", answer: "9", wrongOption: "12", hint: "24-ൽ നിന്ന് 6 കുറച്ച് പകുതി എടുക്കുക.", badHint: "24-ന്റെ പകുതിയാണ് ഉത്തരം." },
-    { id: "m05", category: "math", difficulty: 1, inputType: "keypad", prompt: "5 മെഷീനുകൾ 5 മിനിറ്റിൽ 5 ലോക്കുകൾ ഉണ്ടാക്കും. 50 മെഷീനുകൾ 50 ലോക്കുകൾ ഉണ്ടാക്കാൻ എത്ര മിനിറ്റ്?", answer: "5", wrongOption: "50", hint: "ഓരോ മെഷീനും ഒരേ സമയം കൊണ്ട് ഒരു ലോക്ക് ഉണ്ടാക്കുന്നു.", badHint: "50 ലോക്കുകൾക്ക് 50 മിനിറ്റ് വേണം." },
-    { id: "m06", category: "math", difficulty: 2, inputType: "keypad", prompt: "അമ്മയ്ക്ക് 36 വയസ്സ്, മകന് 6. എത്ര വർഷം കഴിയുമ്പോൾ അമ്മയ്ക്ക് മകന്റെ 4 മടങ്ങ് പ്രായമാകും?", answer: "4", wrongOption: "6", hint: "4 വർഷം കഴിഞ്ഞാൽ 40 ഉം 10 ഉം ആകും.", badHint: "36 ÷ 6 = 6 വർഷം." },
-    { id: "m07", category: "math", difficulty: 2, inputType: "keypad", prompt: "ഒരു ബുക്കിൽ 1 മുതൽ 20 വരെ പേജുകൾ. ആകെ എത്ര തവണ '1' എന്ന അക്കം വരും?", answer: "12", wrongOption: "11", hint: "1, 10, 11(രണ്ടു തവണ!), 12..19 എണ്ണുക.", badHint: "1-ഉം 10 മുതൽ 19 വരെയും 11 തവണ മാത്രം." },
-    { id: "m08", category: "math", difficulty: 1, inputType: "keypad", prompt: "7 × 8 − 9 = ?", answer: "47", wrongOption: "49", hint: "7 × 8 = 56, അതിൽ നിന്ന് 9 കുറയ്ക്കുക.", badHint: "7 × 7 = 49." },
-    { id: "m09", category: "math", difficulty: 2, inputType: "keypad", prompt: "ഒരു പാത്രത്തിലെ ബാക്ടീരിയ ഓരോ മിനിറ്റിലും ഇരട്ടിയാകും. 20 മിനിറ്റിൽ പാത്രം നിറയും. പകുതി നിറയാൻ എത്ര മിനിറ്റ്?", answer: "19", wrongOption: "10", hint: "പകുതിയിൽ നിന്ന് ഇരട്ടിയാകാൻ 1 മിനിറ്റ് മാത്രം മതി.", badHint: "20-ന്റെ പകുതി 10 മിനിറ്റ്." },
-    { id: "m10", category: "math", difficulty: 2, inputType: "keypad", prompt: "A + B = 15, A − B = 3. എങ്കിൽ A എത്ര?", answer: "9", wrongOption: "6", hint: "15 + 3 = 18, അതിന്റെ പകുതി.", badHint: "15 − 3 = 12, പകുതി 6." },
-    { id: "m11", category: "math", difficulty: 1, inputType: "keypad", prompt: "30-നെ ½ കൊണ്ട് ഹരിച്ച് 10 കൂട്ടിയാൽ എത്ര?", answer: "70", wrongOption: "25", hint: "പകുതി കൊണ്ട് ഹരിക്കുക എന്നത് 2 കൊണ്ട് ഗുണിക്കലാണ്.", badHint: "30-ന്റെ പകുതി 15, അതിനോട് 10 കൂട്ടിയാൽ 25." },
-    { id: "m12", category: "math", difficulty: 2, inputType: "keypad", prompt: "ഒരു വരിയിൽ അനിൽ മുന്നിൽ നിന്ന് 5-ാമനും പിന്നിൽ നിന്ന് 7-ാമനുമാണ്. വരിയിൽ ആകെ എത്ര പേർ?", answer: "11", wrongOption: "12", hint: "5 + 7 − 1 (അനിലിനെ രണ്ടുതവണ എണ്ണരുത്).", badHint: "5 + 7 = 12 പേർ." },
-    { id: "m13", category: "math", difficulty: 2, inputType: "keypad", prompt: "ഒരു സംഖ്യയുടെ 25% എന്നാൽ 14 ആണ്. ആ സംഖ്യ എത്ര?", answer: "56", wrongOption: "42", hint: "25% എന്നാൽ കാൽ ഭാഗം. 14 × 4.", badHint: "14 × 3 = 42." },
-    { id: "m14", category: "math", difficulty: 3, inputType: "keypad", prompt: "1 + 2 + 3 + ... + 10 വരെ കൂട്ടിയാൽ തുക എത്ര?", answer: "55", wrongOption: "50", hint: "10 × 11 ÷ 2.", badHint: "10 × 5 = 50." },
-    { id: "m15", category: "math", difficulty: 2, inputType: "keypad", prompt: "ഒരു പേനയും ബുക്കും കൂടി ₹110. ബുക്കിന് പേനയേക്കാൾ ₹100 കൂടുതൽ. പേനയ്ക്ക് എത്ര രൂപ?", answer: "5", wrongOption: "10", hint: "5 + 105 = 110 (വ്യത്യാസം 100).", badHint: "110 − 100 = 10 രൂപ." },
-    { id: "m16", category: "math", difficulty: 1, inputType: "keypad", prompt: "81-ന്റെ വർഗ്ഗമൂലം (√81) + 4 = ?", answer: "13", wrongOption: "14", hint: "9 × 9 = 81.", badHint: "10 + 4 = 14." },
-    { id: "m17", category: "math", difficulty: 2, inputType: "keypad", prompt: "3 കോഴികൾ 3 ദിവസത്തിൽ 3 മുട്ടയിടും. 12 കോഴികൾ 12 ദിവസത്തിൽ എത്ര മുട്ടയിടും?", answer: "48", wrongOption: "12", hint: "1 കോഴി 3 ദിവസത്തിൽ 1 മുട്ട. 12 ദിവസത്തിൽ 4 മുട്ട. 12 × 4.", badHint: "3,3,3 പോലെ 12,12,12." },
-    { id: "m18", category: "math", difficulty: 2, inputType: "keypad", prompt: "45 മിനിറ്റിൽ ഒരു കാർ 60 കി.മീ ഓടും. ഇതേ വേഗത്തിൽ 1 മണിക്കൂറിൽ എത്ര കി.മീ?", answer: "80", wrongOption: "75", hint: "15 മിനിറ്റിൽ 20 കി.മീ. 60 മിനിറ്റിൽ 20 × 4.", badHint: "60 + 15 = 75." },
-    { id: "m19", category: "math", difficulty: 3, inputType: "keypad", prompt: "2³ + 3² = ?", answer: "17", wrongOption: "12", hint: "8 + 9.", badHint: "6 + 6 = 12." },
-    { id: "m20", category: "math", difficulty: 2, inputType: "keypad", prompt: "5, 9, 13 ഇവയുടെ ശരാശരി (Average) എത്ര?", answer: "9", wrongOption: "8", hint: "മൂന്നും കൂട്ടി 3 കൊണ്ട് ഹരിക്കുക.", badHint: "രണ്ടാമത്തേതിനേക്കാൾ ഒന്നു കുറവ്." },
-    { id: "m21", category: "math", difficulty: 3, inputType: "keypad", prompt: "ഒരു ഇരുമ്പുകമ്പി 6 കഷണങ്ങളാക്കാൻ എത്ര തവണ മുറിക്കണം?", answer: "5", wrongOption: "6", hint: "അവസാനത്തെ മുറിയിൽ രണ്ട് കഷണങ്ങൾ ഒരുമിച്ച് കിട്ടും.", badHint: "ഓരോ കഷണത്തിനും ഓരോ മുറി = 6." },
-    { id: "m22", category: "math", difficulty: 1, inputType: "keypad", prompt: "100-ൽ നിന്ന് 13 പരമാവധി എത്ര തവണ കുറയ്ക്കാം (0-ന് മുകളിൽ)?", answer: "7", wrongOption: "8", hint: "13 × 7 = 91.", badHint: "13 × 8 = 104, ഏകദേശം 8." }
-  ];
+  /* ---------- Per-language concept puzzles ----------
+   * t[lang] = [question-or-word, correctOption, wrong1, wrong2, wrong3]  (canonical option 0 is correct)
+   */
+  var C = [];
+  function concept(id, cat, d, q, t) { C.push({ id: id, cat: cat, d: d, q: q, t: t }); }
+  concept("r_shadow", "riddle", 1, null, {
+    en: ["In sunlight I follow you everywhere, but in darkness I vanish. What am I?", "Shadow", "Wind", "Sound", "Dream"],
+    ml: ["വെയിലത്ത് ഞാൻ നിന്റെ പിന്നാലെ എല്ലായിടത്തും വരും, ഇരുട്ടിൽ മാഞ്ഞുപോകും. ഞാൻ ആര്?", "നിഴൽ", "കാറ്റ്", "ശബ്ദം", "സ്വപ്നം"],
+    ta: ["வெயிலில் நான் உங்களை எங்கும் பின்தொடர்வேன், இருட்டில் மறைந்துவிடுவேன். நான் யார்?", "நிழல்", "காற்று", "ஒலி", "கனவு"],
+    te: ["ఎండలో నేను మీ వెంటే ఎక్కడికైనా వస్తాను, చీకటిలో మాయమవుతాను. నేను ఎవరు?", "నీడ", "గాలి", "శబ్దం", "కల"],
+    kn: ["ಬಿಸಿಲಿನಲ್ಲಿ ನಾನು ನಿಮ್ಮನ್ನು ಎಲ್ಲೆಡೆ ಹಿಂಬಾಲಿಸುತ್ತೇನೆ, ಕತ್ತಲಲ್ಲಿ ಮಾಯವಾಗುತ್ತೇನೆ. ನಾನು ಯಾರು?", "ನೆರಳು", "ಗಾಳಿ", "ಶಬ್ದ", "ಕನಸು"] });
+  concept("r_candle", "riddle", 1, null, {
+    en: ["The longer I burn, the shorter I become. What am I?", "Candle", "Rope", "River", "Mountain"],
+    ml: ["കത്തുംതോറും ഞാൻ ചെറുതായിക്കൊണ്ടിരിക്കും. ഞാൻ ആര്?", "മെഴുകുതിരി", "കയർ", "പുഴ", "മല"],
+    ta: ["எரிய எரிய நான் சிறியதாகிக்கொண்டே போவேன். நான் யார்?", "மெழுகுவர்த்தி", "கயிறு", "ஆறு", "மலை"],
+    te: ["కాలే కొద్దీ నేను చిన్నదాన్నవుతాను. నేను ఎవరు?", "కొవ్వొత్తి", "తాడు", "నది", "కొండ"],
+    kn: ["ಉರಿದಂತೆಲ್ಲಾ ನಾನು ಚಿಕ್ಕದಾಗುತ್ತಾ ಹೋಗುತ್ತೇನೆ. ನಾನು ಯಾರು?", "ಮೇಣದಬತ್ತಿ", "ಹಗ್ಗ", "ನದಿ", "ಬೆಟ್ಟ"] });
+  concept("r_river", "riddle", 1, null, {
+    en: ["I run day and night without legs, and never stop until I reach the sea. What am I?", "River", "Horse", "Clock", "Train"],
+    ml: ["കാലില്ലാതെ രാവും പകലും ഓടും, കടലിലെത്തും വരെ നിൽക്കില്ല. ഞാൻ ആര്?", "പുഴ", "കുതിര", "ക്ലോക്ക്", "തീവണ്ടി"],
+    ta: ["கால் இல்லாமல் இரவும் பகலும் ஓடுவேன், கடலை அடையும் வரை நிற்கமாட்டேன். நான் யார்?", "ஆறு", "குதிரை", "கடிகாரம்", "ரயில்"],
+    te: ["కాళ్ళు లేకుండా రాత్రింబవళ్ళు పరుగెడతాను, సముద్రం చేరే వరకు ఆగను. నేను ఎవరు?", "నది", "గుర్రం", "గడియారం", "రైలు"],
+    kn: ["ಕಾಲಿಲ್ಲದೆ ಹಗಲು ರಾತ್ರಿ ಓಡುತ್ತೇನೆ, ಸಮುದ್ರ ಸೇರುವವರೆಗೆ ನಿಲ್ಲುವುದಿಲ್ಲ. ನಾನು ಯಾರು?", "ನದಿ", "ಕುದುರೆ", "ಗಡಿಯಾರ", "ರೈಲು"] });
+  concept("r_coconut", "riddle", 1, null, {
+    en: ["High up on a tree, I keep sweet water inside a hard shell. What am I?", "Coconut", "Mango", "Egg", "Bottle"],
+    ml: ["ഉയരത്തിൽ മരത്തിൽ, കട്ടിയുള്ള തോടിനുള്ളിൽ മധുരമുള്ള വെള്ളം സൂക്ഷിക്കും. ഞാൻ ആര്?", "തേങ്ങ", "മാങ്ങ", "മുട്ട", "കുപ്പി"],
+    ta: ["உயரமான மரத்தில், கடினமான ஓட்டுக்குள் இனிப்பான நீரை வைத்திருப்பேன். நான் யார்?", "தேங்காய்", "மாம்பழம்", "முட்டை", "பாட்டில்"],
+    te: ["ఎత్తైన చెట్టుపై, గట్టి చిప్ప లోపల తియ్యని నీళ్ళు దాచుకుంటాను. నేను ఎవరు?", "కొబ్బరికాయ", "మామిడి పండు", "గుడ్డు", "సీసా"],
+    kn: ["ಎತ್ತರದ ಮರದ ಮೇಲೆ, ಗಟ್ಟಿ ಚಿಪ್ಪಿನೊಳಗೆ ಸಿಹಿ ನೀರನ್ನು ಇಟ್ಟುಕೊಂಡಿರುತ್ತೇನೆ. ನಾನು ಯಾರು?", "ತೆಂಗಿನಕಾಯಿ", "ಮಾವಿನಹಣ್ಣು", "ಮೊಟ್ಟೆ", "ಬಾಟಲಿ"] });
+  concept("r_key", "riddle", 1, null, {
+    en: ["I have teeth but I never bite. I open doors for you. What am I?", "Key", "Comb", "Saw", "Lock"],
+    ml: ["എനിക്ക് പല്ലുണ്ട്, പക്ഷേ കടിക്കില്ല. നിനക്കായി വാതിൽ തുറക്കും. ഞാൻ ആര്?", "താക്കോൽ", "ചീപ്പ്", "അറക്കവാൾ", "പൂട്ട്"],
+    ta: ["எனக்குப் பற்கள் உண்டு, ஆனால் கடிக்கமாட்டேன். உங்களுக்காகக் கதவைத் திறப்பேன். நான் யார்?", "சாவி", "சீப்பு", "ரம்பம்", "பூட்டு"],
+    te: ["నాకు పళ్ళు ఉన్నాయి, కానీ కొరకను. మీ కోసం తలుపులు తెరుస్తాను. నేను ఎవరు?", "తాళంచెవి", "దువ్వెన", "రంపం", "తాళం"],
+    kn: ["ನನಗೆ ಹಲ್ಲುಗಳಿವೆ, ಆದರೆ ಕಚ್ಚುವುದಿಲ್ಲ. ನಿಮಗಾಗಿ ಬಾಗಿಲು ತೆರೆಯುತ್ತೇನೆ. ನಾನು ಯಾರು?", "ಕೀಲಿ ಕೈ", "ಬಾಚಣಿಗೆ", "ಗರಗಸ", "ಬೀಗ"] });
+  concept("r_table", "riddle", 1, null, {
+    en: ["I have four legs but never walk. You eat on me, but I never eat. What am I?", "Table", "Horse", "Cow", "Door"],
+    ml: ["എനിക്ക് നാല് കാലുണ്ട്, പക്ഷേ നടക്കില്ല. നീ എന്റെ മേൽ വെച്ച് കഴിക്കും, ഞാൻ ഒന്നും കഴിക്കില്ല. ഞാൻ ആര്?", "മേശ", "കുതിര", "പശു", "വാതിൽ"],
+    ta: ["எனக்கு நான்கு கால்கள், ஆனால் நடக்கமாட்டேன். என் மேல் வைத்து நீங்கள் சாப்பிடுவீர்கள், நான் சாப்பிடமாட்டேன். நான் யார்?", "மேசை", "குதிரை", "பசு", "கதவு"],
+    te: ["నాకు నాలుగు కాళ్ళు, కానీ నడవను. నా మీద పెట్టుకుని మీరు తింటారు, నేను తినను. నేను ఎవరు?", "బల్ల", "గుర్రం", "ఆవు", "తలుపు"],
+    kn: ["ನನಗೆ ನಾಲ್ಕು ಕಾಲುಗಳು, ಆದರೆ ನಡೆಯುವುದಿಲ್ಲ. ನನ್ನ ಮೇಲೆ ಇಟ್ಟು ನೀವು ತಿನ್ನುತ್ತೀರಿ, ನಾನು ತಿನ್ನುವುದಿಲ್ಲ. ನಾನು ಯಾರು?", "ಮೇಜು", "ಕುದುರೆ", "ಹಸು", "ಬಾಗಿಲು"] });
+  concept("r_mirror", "riddle", 2, null, {
+    en: ["I show your face but have no eyes. I copy every move but never speak. What am I?", "Mirror", "Photo", "Wall", "Shadow"],
+    ml: ["എനിക്ക് കണ്ണില്ല, പക്ഷേ നിന്റെ മുഖം കാണിക്കും. നിന്റെ ഓരോ ചലനവും അനുകരിക്കും, മിണ്ടില്ല. ഞാൻ ആര്?", "കണ്ണാടി", "ഫോട്ടോ", "ചുവര്", "നിഴൽ"],
+    ta: ["எனக்குக் கண்கள் இல்லை, ஆனால் உங்கள் முகத்தைக் காட்டுவேன். உங்கள் ஒவ்வொரு அசைவையும் பின்பற்றுவேன், பேசமாட்டேன். நான் யார்?", "கண்ணாடி", "புகைப்படம்", "சுவர்", "நிழல்"],
+    te: ["నాకు కళ్ళు లేవు, కానీ మీ ముఖం చూపిస్తాను. మీ ప్రతి కదలికను అనుకరిస్తాను, మాట్లాడను. నేను ఎవరు?", "అద్దం", "ఫోటో", "గోడ", "నీడ"],
+    kn: ["ನನಗೆ ಕಣ್ಣಿಲ್ಲ, ಆದರೆ ನಿಮ್ಮ ಮುಖ ತೋರಿಸುತ್ತೇನೆ. ನಿಮ್ಮ ಪ್ರತಿ ಚಲನೆಯನ್ನು ಅನುಕರಿಸುತ್ತೇನೆ, ಮಾತನಾಡುವುದಿಲ್ಲ. ನಾನು ಯಾರು?", "ಕನ್ನಡಿ", "ಫೋಟೋ", "ಗೋಡೆ", "ನೆರಳು"] });
+  concept("r_rain", "riddle", 1, null, {
+    en: ["I fall from the sky without wings and make everything wet. What am I?", "Rain", "Leaf", "Bird", "Star"],
+    ml: ["ചിറകില്ലാതെ ആകാശത്തുനിന്ന് വീഴും, എല്ലാം നനയ്ക്കും. ഞാൻ ആര്?", "മഴ", "ഇല", "പക്ഷി", "നക്ഷത്രം"],
+    ta: ["இறக்கை இல்லாமல் வானத்திலிருந்து விழுவேன், எல்லாவற்றையும் நனைப்பேன். நான் யார்?", "மழை", "இலை", "பறவை", "நட்சத்திரம்"],
+    te: ["రెక్కలు లేకుండా ఆకాశం నుండి పడతాను, అన్నిటినీ తడిపేస్తాను. నేను ఎవరు?", "వర్షం", "ఆకు", "పక్షి", "నక్షత్రం"],
+    kn: ["ರೆಕ್ಕೆಗಳಿಲ್ಲದೆ ಆಕಾಶದಿಂದ ಬೀಳುತ್ತೇನೆ, ಎಲ್ಲವನ್ನೂ ಒದ್ದೆ ಮಾಡುತ್ತೇನೆ. ನಾನು ಯಾರು?", "ಮಳೆ", "ಎಲೆ", "ಹಕ್ಕಿ", "ನಕ್ಷತ್ರ"] });
+  concept("r_steps", "riddle", 2, null, {
+    en: ["The more you walk, the more of me you leave behind. What am I?", "Footsteps", "Money", "Food", "Books"],
+    ml: ["നീ എത്രയധികം നടക്കുന്നുവോ, അത്രയധികം എന്നെ പിന്നിൽ ഉപേക്ഷിക്കും. ഞാൻ ആര്?", "കാൽപ്പാടുകൾ", "പണം", "ഭക്ഷണം", "പുസ്തകങ്ങൾ"],
+    ta: ["நீங்கள் எவ்வளவு அதிகம் நடக்கிறீர்களோ, அவ்வளவு அதிகம் என்னைப் பின்னால் விட்டுச் செல்வீர்கள். நான் யார்?", "காலடித் தடங்கள்", "பணம்", "உணவு", "புத்தகங்கள்"],
+    te: ["మీరు ఎంత ఎక్కువ నడిస్తే, అంత ఎక్కువగా నన్ను వెనుక వదిలేస్తారు. నేను ఎవరు?", "అడుగుజాడలు", "డబ్బు", "ఆహారం", "పుస్తకాలు"],
+    kn: ["ನೀವು ಎಷ್ಟು ಹೆಚ್ಚು ನಡೆಯುತ್ತೀರೋ, ಅಷ್ಟು ಹೆಚ್ಚು ನನ್ನನ್ನು ಹಿಂದೆ ಬಿಟ್ಟು ಹೋಗುತ್ತೀರಿ. ನಾನು ಯಾರು?", "ಹೆಜ್ಜೆ ಗುರುತುಗಳು", "ಹಣ", "ಆಹಾರ", "ಪುಸ್ತಕಗಳು"] });
+  concept("r_towel", "riddle", 2, null, {
+    en: ["The more I dry, the wetter I get. What am I?", "Towel", "Sun", "Fire", "Salt"],
+    ml: ["ഞാൻ എത്ര തുടയ്ക്കുന്നുവോ, അത്രയും ഞാൻ നനയും. ഞാൻ ആര്?", "തോർത്ത്", "സൂര്യൻ", "തീ", "ഉപ്പ്"],
+    ta: ["நான் எவ்வளவு துடைக்கிறேனோ, அவ்வளவு நனைகிறேன். நான் யார்?", "துண்டு", "சூரியன்", "நெருப்பு", "உப்பு"],
+    te: ["నేను ఎంత తుడిస్తే, అంత తడిసిపోతాను. నేను ఎవరు?", "తువ్వాలు", "సూర్యుడు", "నిప్పు", "ఉప్పు"],
+    kn: ["ನಾನು ಎಷ್ಟು ಒರೆಸುತ್ತೇನೋ, ಅಷ್ಟು ಒದ್ದೆಯಾಗುತ್ತೇನೆ. ನಾನು ಯಾರು?", "ಟವೆಲ್", "ಸೂರ್ಯ", "ಬೆಂಕಿ", "ಉಪ್ಪು"] });
+  concept("r_silence", "riddle", 2, null, {
+    en: ["Say my name and I disappear. What am I?", "Silence", "Darkness", "Shadow", "Secret"],
+    ml: ["എന്റെ പേര് പറഞ്ഞാൽ ഞാൻ ഇല്ലാതാകും. ഞാൻ ആര്?", "നിശ്ശബ്ദത", "ഇരുട്ട്", "നിഴൽ", "രഹസ്യം"],
+    ta: ["என் பெயரைச் சொன்னால் நான் இல்லாமல் போவேன். நான் யார்?", "மௌனம்", "இருள்", "நிழல்", "ரகசியம்"],
+    te: ["నా పేరు చెబితే నేను మాయమవుతాను. నేను ఎవరు?", "నిశ్శబ్దం", "చీకటి", "నీడ", "రహస్యం"],
+    kn: ["ನನ್ನ ಹೆಸರು ಹೇಳಿದರೆ ನಾನು ಇಲ್ಲವಾಗುತ್ತೇನೆ. ನಾನು ಯಾರು?", "ಮೌನ", "ಕತ್ತಲು", "ನೆರಳು", "ರಹಸ್ಯ"] });
+  concept("r_egg", "riddle", 1, null, {
+    en: ["You must break me before you can use me. What am I?", "Egg", "Bowl", "Spoon", "Stone"],
+    ml: ["എന്നെ ഉപയോഗിക്കണമെങ്കിൽ ആദ്യം പൊട്ടിക്കണം. ഞാൻ ആര്?", "മുട്ട", "പാത്രം", "സ്പൂൺ", "കല്ല്"],
+    ta: ["என்னைப் பயன்படுத்த வேண்டுமானால் முதலில் உடைக்க வேண்டும். நான் யார்?", "முட்டை", "கிண்ணம்", "கரண்டி", "கல்"],
+    te: ["నన్ను వాడాలంటే ముందు పగలగొట్టాలి. నేను ఎవరు?", "గుడ్డు", "గిన్నె", "చెంచా", "రాయి"],
+    kn: ["ನನ್ನನ್ನು ಬಳಸಬೇಕಾದರೆ ಮೊದಲು ಒಡೆಯಬೇಕು. ನಾನು ಯಾರು?", "ಮೊಟ್ಟೆ", "ಬಟ್ಟಲು", "ಚಮಚ", "ಕಲ್ಲು"] });
+  concept("r_age", "riddle", 2, null, {
+    en: ["I only go up, never down. What am I?", "Age", "Ball", "Kite", "Stairs"],
+    ml: ["ഞാൻ എന്നും മുകളിലേക്ക് മാത്രം പോകും, ഒരിക്കലും താഴേക്ക് വരില്ല. ഞാൻ ആര്?", "പ്രായം", "പന്ത്", "പട്ടം", "കോണിപ്പടി"],
+    ta: ["நான் எப்போதும் மேலே மட்டுமே போவேன், ஒருபோதும் கீழே வரமாட்டேன். நான் யார்?", "வயது", "பந்து", "பட்டம்", "படிக்கட்டு"],
+    te: ["నేను ఎప్పుడూ పైకి మాత్రమే వెళ్తాను, ఎప్పటికీ కిందికి రాను. నేను ఎవరు?", "వయసు", "బంతి", "గాలిపటం", "మెట్లు"],
+    kn: ["ನಾನು ಯಾವಾಗಲೂ ಮೇಲಕ್ಕೆ ಮಾತ್ರ ಹೋಗುತ್ತೇನೆ, ಎಂದಿಗೂ ಕೆಳಗೆ ಬರುವುದಿಲ್ಲ. ನಾನು ಯಾರು?", "ವಯಸ್ಸು", "ಚೆಂಡು", "ಗಾಳಿಪಟ", "ಮೆಟ್ಟಿಲು"] });
+  concept("r_dark", "riddle", 2, null, {
+    en: ["The more of me there is, the less you can see. What am I?", "Darkness", "Light", "Water", "Sound"],
+    ml: ["ഞാൻ എത്ര കൂടുന്നുവോ, അത്രയും കുറച്ചേ നിനക്ക് കാണാനാകൂ. ഞാൻ ആര്?", "ഇരുട്ട്", "വെളിച്ചം", "വെള്ളം", "ശബ്ദം"],
+    ta: ["நான் எவ்வளவு அதிகமாகிறேனோ, அவ்வளவு குறைவாகவே உங்களால் பார்க்க முடியும். நான் யார்?", "இருள்", "வெளிச்சம்", "நீர்", "ஒலி"],
+    te: ["నేను ఎంత ఎక్కువైతే, మీకు అంత తక్కువగా కనిపిస్తుంది. నేను ఎవరు?", "చీకటి", "వెలుగు", "నీరు", "శబ్దం"],
+    kn: ["ನಾನು ಎಷ್ಟು ಹೆಚ್ಚಾಗುತ್ತೇನೋ, ನಿಮಗೆ ಅಷ್ಟು ಕಡಿಮೆ ಕಾಣುತ್ತದೆ. ನಾನು ಯಾರು?", "ಕತ್ತಲು", "ಬೆಳಕು", "ನೀರು", "ಶಬ್ದ"] });
+  concept("r_comb", "riddle", 1, null, {
+    en: ["I have many teeth but never eat. I spend my day in your hair. What am I?", "Comb", "Key", "Saw", "Crocodile"],
+    ml: ["എനിക്ക് ഒരുപാട് പല്ലുകളുണ്ട്, പക്ഷേ ഒന്നും കഴിക്കില്ല. നിന്റെ മുടിയിലാണ് എന്റെ ജോലി. ഞാൻ ആര്?", "ചീപ്പ്", "താക്കോൽ", "അറക്കവാൾ", "മുതല"],
+    ta: ["எனக்குப் பல பற்கள், ஆனால் எதையும் சாப்பிடமாட்டேன். உங்கள் தலைமுடியில்தான் என் வேலை. நான் யார்?", "சீப்பு", "சாவி", "ரம்பம்", "முதலை"],
+    te: ["నాకు చాలా పళ్ళు, కానీ ఏమీ తినను. మీ జుట్టులోనే నా పని. నేను ఎవరు?", "దువ్వెన", "తాళంచెవి", "రంపం", "మొసలి"],
+    kn: ["ನನಗೆ ಬಹಳ ಹಲ್ಲುಗಳು, ಆದರೆ ಏನನ್ನೂ ತಿನ್ನುವುದಿಲ್ಲ. ನಿಮ್ಮ ಕೂದಲಿನಲ್ಲೇ ನನ್ನ ಕೆಲಸ. ನಾನು ಯಾರು?", "ಬಾಚಣಿಗೆ", "ಕೀಲಿ ಕೈ", "ಗರಗಸ", "ಮೊಸಳೆ"] });
+  concept("r_lamp", "riddle", 2, null, {
+    en: ["I sleep all day. At night I stand by the road with one glowing eye. What am I?", "Street lamp", "Owl", "Moon", "Star"],
+    ml: ["പകൽ മുഴുവൻ ഉറങ്ങും. രാത്രി ഒറ്റക്കണ്ണ് തിളക്കി വഴിയരികിൽ നിൽക്കും. ഞാൻ ആര്?", "തെരുവുവിളക്ക്", "മൂങ്ങ", "ചന്ദ്രൻ", "നക്ഷത്രം"],
+    ta: ["பகல் முழுவதும் தூங்குவேன். இரவில் ஒற்றைக் கண் ஒளிர சாலையோரம் நிற்பேன். நான் யார்?", "தெருவிளக்கு", "ஆந்தை", "நிலா", "நட்சத்திரம்"],
+    te: ["పగలంతా నిద్రపోతాను. రాత్రి ఒంటి కన్ను వెలిగిస్తూ రోడ్డు పక్కన నిలబడతాను. నేను ఎవరు?", "వీధి దీపం", "గుడ్లగూబ", "చంద్రుడు", "నక్షత్రం"],
+    kn: ["ಹಗಲೆಲ್ಲಾ ನಿದ್ದೆ ಮಾಡುತ್ತೇನೆ. ರಾತ್ರಿ ಒಂಟಿ ಕಣ್ಣು ಬೆಳಗಿಸುತ್ತಾ ರಸ್ತೆ ಬದಿ ನಿಲ್ಲುತ್ತೇನೆ. ನಾನು ಯಾರು?", "ಬೀದಿ ದೀಪ", "ಗೂಬೆ", "ಚಂದ್ರ", "ನಕ್ಷತ್ರ"] });
+  // word puzzles: odd one out (first element empty) and opposites (first element = the word)
+  concept("w_fruit", "word", 1, "q_oddword", {
+    en: ["", "Potato", "Mango", "Banana", "Apple"], ml: ["", "ഉരുളക്കിഴങ്ങ്", "മാങ്ങ", "പഴം", "ആപ്പിൾ"],
+    ta: ["", "உருளைக்கிழங்கு", "மாம்பழம்", "வாழைப்பழம்", "ஆப்பிள்"], te: ["", "బంగాళదుంప", "మామిడి", "అరటి", "ఆపిల్"],
+    kn: ["", "ಆಲೂಗಡ್ಡೆ", "ಮಾವು", "ಬಾಳೆಹಣ್ಣು", "ಸೇಬು"] });
+  concept("w_animal", "word", 1, "q_oddword", {
+    en: ["", "Parrot", "Dog", "Cat", "Cow"], ml: ["", "തത്ത", "നായ", "പൂച്ച", "പശു"], ta: ["", "கிளி", "நாய்", "பூனை", "பசு"],
+    te: ["", "చిలుక", "కుక్క", "పిల్లి", "ఆవు"], kn: ["", "ಗಿಳಿ", "ನಾಯಿ", "ಬೆಕ್ಕು", "ಹಸು"] });
+  concept("w_planet", "word", 2, "q_oddword", {
+    en: ["", "Moon", "Mars", "Jupiter", "Venus"], ml: ["", "ചന്ദ്രൻ", "ചൊവ്വ", "വ്യാഴം", "ശുക്രൻ"], ta: ["", "நிலா", "செவ்வாய்", "வியாழன்", "வெள்ளி"],
+    te: ["", "చంద్రుడు", "అంగారకుడు", "బృహస్పతి", "శుక్రుడు"], kn: ["", "ಚಂದ್ರ", "ಮಂಗಳ", "ಗುರು", "ಶುಕ್ರ"] });
+  concept("w_music", "word", 2, "q_oddword", {
+    en: ["", "Tabla", "Veena", "Violin", "Guitar"], ml: ["", "തബല", "വീണ", "വയലിൻ", "ഗിറ്റാർ"], ta: ["", "தபேலா", "வீணை", "வயலின்", "கிட்டார்"],
+    te: ["", "తబలా", "వీణ", "వయొలిన్", "గిటార్"], kn: ["", "ತಬಲಾ", "ವೀಣೆ", "ಪಿಟೀಲು", "ಗಿಟಾರ್"] });
+  concept("w_metal", "word", 2, "q_oddword", {
+    en: ["", "Diamond", "Gold", "Silver", "Iron"], ml: ["", "വജ്രം", "സ്വർണ്ണം", "വെള്ളി", "ഇരുമ്പ്"], ta: ["", "வைரம்", "தங்கம்", "வெள்ளி", "இரும்பு"],
+    te: ["", "వజ్రం", "బంగారం", "వెండి", "ఇనుము"], kn: ["", "ವಜ್ರ", "ಚಿನ್ನ", "ಬೆಳ್ಳಿ", "ಕಬ್ಬಿಣ"] });
+  concept("w_shape", "word", 2, "q_oddword", {
+    en: ["", "Cube", "Circle", "Triangle", "Square"], ml: ["", "ക്യൂബ്", "വൃത്തം", "ത്രികോണം", "സമചതുരം"], ta: ["", "கனசதுரம்", "வட்டம்", "முக்கோணம்", "சதுரம்"],
+    te: ["", "ఘనం (క్యూబ్)", "వృత్తం", "త్రిభుజం", "చతురస్రం"], kn: ["", "ಘನ (ಕ್ಯೂಬ್)", "ವೃತ್ತ", "ತ್ರಿಕೋನ", "ಚೌಕ"] });
+  concept("w_month", "word", 1, "q_oddword", {
+    en: ["", "Monday", "January", "March", "May"], ml: ["", "തിങ്കൾ", "ജനുവരി", "മാർച്ച്", "മെയ്"], ta: ["", "திங்கள்", "ஜனவரி", "மார்ச்", "மே"],
+    te: ["", "సోమవారం", "జనవరి", "మార్చి", "మే"], kn: ["", "ಸೋಮವಾರ", "ಜನವರಿ", "ಮಾರ್ಚ್", "ಮೇ"] });
+  concept("w_colour", "word", 1, "q_oddword", {
+    en: ["", "Salt", "Red", "Blue", "Green"], ml: ["", "ഉപ്പ്", "ചുവപ്പ്", "നീല", "പച്ച"], ta: ["", "உப்பு", "சிவப்பு", "நீலம்", "பச்சை"],
+    te: ["", "ఉప్పు", "ఎరుపు", "నీలం", "ఆకుపచ్చ"], kn: ["", "ಉಪ್ಪು", "ಕೆಂಪು", "ನೀಲಿ", "ಹಸಿರು"] });
+  concept("w_opp_dark", "word", 1, "q_opposite", {
+    en: ["Darkness", "Light", "Night", "Black", "Shadow"], ml: ["ഇരുട്ട്", "വെളിച്ചം", "രാത്രി", "കറുപ്പ്", "നിഴൽ"], ta: ["இருள்", "வெளிச்சம்", "இரவு", "கருப்பு", "நிழல்"],
+    te: ["చీకటి", "వెలుగు", "రాత్రి", "నలుపు", "నీడ"], kn: ["ಕತ್ತಲು", "ಬೆಳಕು", "ರಾತ್ರಿ", "ಕಪ್ಪು", "ನೆರಳು"] });
+  concept("w_opp_truth", "word", 1, "q_opposite", {
+    en: ["Truth", "Lie", "Story", "Secret", "Word"], ml: ["സത്യം", "കള്ളം", "കഥ", "രഹസ്യം", "വാക്ക്"], ta: ["உண்மை", "பொய்", "கதை", "ரகசியம்", "சொல்"],
+    te: ["నిజం", "అబద్ధం", "కథ", "రహస్యం", "మాట"], kn: ["ಸತ್ಯ", "ಸುಳ್ಳು", "ಕಥೆ", "ರಹಸ್ಯ", "ಮಾತು"] });
+  // Malayalam-only extra riddles
+  [["കണ്ണ്", "ചെവി", "മൂക്ക്", "വായ", "രണ്ടു ജനലുകൾ; രണ്ടും അടച്ചാൽ ലോകം മുഴുവൻ ഇരുട്ട്. എന്ത്?", 1],
+   ["കുരുമുളക്", "മുളക്", "ഏലം", "കാപ്പി", "പച്ചയായി ജനിക്കും, ചുവന്ന് പഴുക്കും, കറുത്ത് ഉണങ്ങും — കറിക്ക് എരിവ്. ഞാൻ ആര്?", 2],
+   ["പല്ലുകൾ", "മുല്ലപ്പൂ", "അരി", "മുത്ത്", "ചുവന്ന കുന്നിൽ മുപ്പത്തിരണ്ട് വെള്ളക്കുതിരകൾ — ചവയ്ക്കും, ചാടില്ല. എന്ത്?", 1],
+   ["മലയാളം", "തമിഴ്", "കന്നഡ", "തെലുങ്ക്", "ഇംഗ്ലീഷിൽ എഴുതിയാൽ മുന്നോട്ടും പിന്നോട്ടും ഒരുപോലെ വായിക്കാവുന്ന ഭാഷയുടെ പേര്?", 2],
+   ["തീപ്പെട്ടി", "മെഴുകുതിരി", "പെൻസിൽ ബോക്സ്", "വിളക്ക്", "ഒരു കൊച്ചുവീട്ടിൽ നിറയെ ചുവന്ന തലയുള്ള കുട്ടികൾ; തല ഉരച്ചാൽ തീ. ഞാൻ ആര്?", 1],
+   ["കുട", "ജനൽ", "വാതിൽ", "പുസ്തകം", "മഴ വന്നാലും വെയിൽ വന്നാലും തലയ്ക്കു മുകളിൽ വിടരും, വീട്ടിലെത്തിയാൽ മടങ്ങും. ഞാൻ ആര്?", 1],
+   ["ചക്ക", "തേങ്ങ", "മാങ്ങ", "പപ്പായ", "പുറത്ത് മുള്ള്, അകത്ത് തേൻ പോലെ മധുരമുള്ള ചുളകൾ. ഞാൻ ആര്?", 1]
+  ].forEach(function (r, i) {
+    var t = {}; t.ml = [r[4], r[0], r[1], r[2], r[3]];
+    C.push({ id: "mlr" + (i + 1), cat: "riddle", d: r[5], q: null, t: t, only: "ml" });
+  });
 
-  var SEQUENCES = [
-    { id: "s01", category: "sequence", difficulty: 1, inputType: "keypad", prompt: "അടുത്ത സംഖ്യ: 2, 6, 12, 20, 30, ?", answer: "42", wrongOption: "40", hint: "വ്യത്യാസം +4, +6, +8, +10, ഇനി +12.", badHint: "വ്യത്യാസം എപ്പോഴും +10 ആണ്." },
-    { id: "s02", category: "sequence", difficulty: 1, inputType: "keypad", prompt: "അടുത്ത സംഖ്യ: 1, 1, 2, 3, 5, 8, ?", answer: "13", wrongOption: "11", hint: "തൊട്ടുമുമ്പുള്ള രണ്ടെണ്ണം കൂട്ടുക (5 + 8).", badHint: "8 + 3 = 11." },
-    { id: "s03", category: "sequence", difficulty: 1, inputType: "keypad", prompt: "അടുത്ത സംഖ്യ: 3, 9, 27, ?", answer: "81", wrongOption: "54", hint: "ഓരോന്നും 3 കൊണ്ട് ഗുണിക്കുക.", badHint: "27-ന്റെ ഇരട്ടി 54." },
-    { id: "s04", category: "sequence", difficulty: 2, inputType: "keypad", prompt: "അടുത്ത സംഖ്യ: 1, 4, 9, 16, 25, ?", answer: "36", wrongOption: "35", hint: "6 × 6.", badHint: "25 + 10 = 35." },
-    { id: "s05", category: "sequence", difficulty: 2, inputType: "keypad", prompt: "അടുത്ത സംഖ്യ: 2, 3, 5, 7, 11, ?", answer: "13", wrongOption: "15", hint: "അഭാജ്യ സംഖ്യകൾ (Prime numbers).", badHint: "ഒറ്റസംഖ്യകൾ: 11 കഴിഞ്ഞ് 15." },
-    { id: "s06", category: "sequence", difficulty: 2, inputType: "keypad", prompt: "അടുത്ത സംഖ്യ: 5, 11, 23, 47, ?", answer: "95", wrongOption: "94", hint: "× 2 + 1.", badHint: "47-ന്റെ ഇരട്ടി മാത്രം: 94." },
-    { id: "s07", category: "sequence", difficulty: 2, inputType: "keypad", prompt: "വിട്ടുപോയ സംഖ്യ: 64, 32, 16, ?, 4", answer: "8", wrongOption: "12", hint: "പകുതിയാക്കി പോകുന്നു.", badHint: "16-ൽ നിന്ന് 4 കുറയ്ക്കുക." },
-    { id: "s08", category: "sequence", difficulty: 2, inputType: "keypad", prompt: "അടുത്ത സംഖ്യ: 10, 15, 13, 18, 16, ?", answer: "21", wrongOption: "19", hint: "+5, −2, +5, −2, ഇനി +5.", badHint: "16 + 3 = 19." },
-    { id: "s09", category: "sequence", difficulty: 3, inputType: "keypad", prompt: "അടുത്ത സംഖ്യ: 1, 8, 27, 64, ?", answer: "125", wrongOption: "100", hint: "5³ (5 × 5 × 5).", badHint: "10² = 100." },
-    { id: "s10", category: "sequence", difficulty: 2, inputType: "keypad", prompt: "അടുത്ത സംഖ്യ: 4, 7, 13, 25, 49, ?", answer: "97", wrongOption: "98", hint: "വ്യത്യാസം ഇരട്ടിക്കുന്നു: +3, +6, +12, +24, +48.", badHint: "49 × 2 = 98." },
-    { id: "s11", category: "sequence", difficulty: 1, inputType: "choice", prompt: "അടുത്ത അക്ഷരം: A, C, F, J, ?", options: ["N", "O", "M", "P"], answer: "O", wrongOption: "N", hint: "+2, +3, +4, ഇനി +5 (J കഴിഞ്ഞ് 5 അക്ഷരം).", badHint: "J കഴിഞ്ഞ് 4-ാമത്തെ അക്ഷരം." },
-    { id: "s12", category: "sequence", difficulty: 2, inputType: "choice", prompt: "അടുത്ത അക്ഷരം: Z, X, V, T, ?", options: ["S", "R", "Q", "P"], answer: "R", wrongOption: "S", hint: "രണ്ട് വീതം പിന്നോട്ട്.", badHint: "T-ക്ക് തൊട്ടുമുമ്പ്." },
-    { id: "s13", category: "sequence", difficulty: 2, inputType: "keypad", prompt: "അടുത്ത സംഖ്യ: 3, 4, 7, 11, 18, ?", answer: "29", wrongOption: "27", hint: "മുമ്പത്തെ രണ്ടെണ്ണം കൂട്ടുക (11 + 18).", badHint: "18 + 9 = 27." },
-    { id: "s14", category: "sequence", difficulty: 2, inputType: "keypad", prompt: "അടുത്ത സംഖ്യ: 99, 92, 85, 78, ?", answer: "71", wrongOption: "72", hint: "7 വീതം കുറയുന്നു.", badHint: "6 വീതം കുറയുന്നു." },
-    { id: "s15", category: "sequence", difficulty: 3, inputType: "keypad", prompt: "അടുത്ത സംഖ്യ: 0, 3, 8, 15, 24, ?", answer: "35", wrongOption: "34", hint: "1²−1, 2²−1, 3²−1... ഇനി 6²−1.", badHint: "24 + 10 = 34." },
-    { id: "s16", category: "sequence", difficulty: 2, inputType: "choice", prompt: "അടുത്തത് ഏത്: ▲, ■, ●, ▲, ■, ?", options: ["●", "▲", "◆", "■"], answer: "●", wrongOption: "▲", hint: "മൂന്ന് രൂപങ്ങൾ ആവർത്തിക്കുന്നു.", badHint: "രണ്ടാമതും ▲ വരും." },
-    { id: "s17", category: "sequence", difficulty: 2, inputType: "keypad", prompt: "വിട്ടുപോയത്: 7, 14, 28, ?, 112", answer: "56", wrongOption: "52", hint: "ഓരോ തവണയും ഇരട്ടി.", badHint: "28 + 24 = 52." },
-    { id: "s18", category: "sequence", difficulty: 3, inputType: "keypad", prompt: "അടുത്ത സംഖ്യ: 2, 5, 11, 20, 32, ?", answer: "47", wrongOption: "45", hint: "+3, +6, +9, +12, ഇനി +15.", badHint: "+13 കൂട്ടിയാൽ മതി." },
-    { id: "s19", category: "sequence", difficulty: 2, inputType: "choice", prompt: "അടുത്തത്: J, F, M, A, M, ?", options: ["J", "A", "S", "N"], answer: "J", wrongOption: "A", hint: "ഇംഗ്ലീഷ് മാസങ്ങളുടെ ആദ്യ അക്ഷരങ്ങൾ (June).", badHint: "അക്ഷരമാലയിൽ തുടർച്ചയായി." },
-    { id: "s20", category: "sequence", difficulty: 2, inputType: "keypad", prompt: "അടുത്ത സംഖ്യ: 120, 60, 20, 5, ?", answer: "1", wrongOption: "0", hint: "÷2, ÷3, ÷4, ഇനി ÷5.", badHint: "5 − 5 = 0." }
-  ];
+  // scrambles: real words split into akshara tiles
+  var SCR = {
+    en: ["E|S|C|A|P|E", "S|E|C|R|E|T", "P|U|Z|Z|L|E", "M|I|R|R|O|R", "S|H|A|D|O|W", "C|A|N|D|L|E"],
+    ml: ["താ|ക്കോ|ൽ", "കു|യി|ൽ", "മ|ല|യാ|ളം", "തീ|വ|ണ്ടി", "ര|ഹ|സ്യം", "വാ|തി|ൽ"],
+    ta: ["க|த|வு", "ர|க|சி|யம்", "க|ண்ணா|டி", "பு|த்த|கம்", "தொ|லை|பே|சி", "ஜ|ன்ன|ல்"],
+    te: ["త|లు|పు", "ర|హ|స్యం", "పు|స్త|కం", "కొ|వ్వొ|త్తి", "తా|ళం|చె|వి", "కి|టి|కీ"],
+    kn: ["ಬಾ|ಗಿ|ಲು", "ರ|ಹ|ಸ್ಯ", "ಪು|ಸ್ತ|ಕ", "ಕ|ನ್ನ|ಡಿ", "ಮೇ|ಣ|ದ|ಬ|ತ್ತಿ", "ಕಿ|ಟ|ಕಿ"]
+  };
 
-  var LOGIC = [
-    { id: "l01", category: "logic", difficulty: 1, inputType: "choice", prompt: "നീ ഒരു ഓട്ടമത്സരത്തിൽ രണ്ടാം സ്ഥാനത്തുള്ളയാളെ മറികടന്നു. ഇപ്പോൾ നിന്റെ സ്ഥാനം?", options: ["ഒന്നാമത്", "രണ്ടാമത്", "മൂന്നാമത്", "നാലാമത്"], answer: "രണ്ടാമത്", wrongOption: "ഒന്നാമത്", hint: "ഒന്നാമനെ മറികടന്നാലല്ലേ ഒന്നാമതാകൂ.", badHint: "രണ്ടാമനെ കടന്നാൽ മുന്നിൽ എത്തും, അതായത് ഒന്നാമത്." },
-    { id: "l02", category: "logic", difficulty: 2, inputType: "choice", prompt: "മൂന്ന് പെട്ടികളിൽ ഒരെണ്ണത്തിൽ കീ ഉണ്ട്. ചുവപ്പ് പറയുന്നു: 'എന്നിലല്ല'. നീല പറയുന്നു: 'സ്വർണത്തിലാണ്'. കൃത്യം ഒന്നു മാത്രം സത്യം. കീ എവിടെ?", options: ["ചുവപ്പ്", "നീല", "സ്വർണം", "അറിയില്ല"], answer: "ചുവപ്പ്", wrongOption: "സ്വർണം", hint: "സ്വർണത്തിലാണെങ്കിൽ രണ്ടും സത്യമാകും. നീലയിലാണെങ്കിൽ ചുവപ്പും സത്യമാകും.", badHint: "നീല പറയുന്നത് നേരാണ്, സ്വർണത്തിലാണ്." },
-    { id: "l03", category: "logic", difficulty: 2, inputType: "choice", prompt: "ഇന്നലെയുടെ നാളെ ഞായറാഴ്ച ആണെങ്കിൽ, നാളെയുടെ ഇന്നലെ ഏത് ദിവസം?", options: ["ശനി", "ഞായർ", "തിങ്കൾ", "വെള്ളി"], answer: "ഞായർ", wrongOption: "തിങ്കൾ", hint: "ഇന്നലെയുടെ നാളെയും നാളെയുടെ ഇന്നലെയും ഇന്ന് തന്നെയാണ്!", badHint: "ഞായർ കഴിഞ്ഞ് ഒരു ദിവസം." },
-    { id: "l04", category: "logic", difficulty: 2, inputType: "choice", prompt: "രാഹുൽ കിഴക്കോട്ട് നടന്ന് ഇടത്തോട്ട് തിരിഞ്ഞു, പിന്നെ വീണ്ടും ഇടത്തോട്ട് തിരിഞ്ഞു. ഇപ്പോൾ മുഖം ഏത് ദിശയിലേക്ക്?", options: ["വടക്ക്", "തെക്ക്", "പടിഞ്ഞാറ്", "കിഴക്ക്"], answer: "പടിഞ്ഞാറ്", wrongOption: "വടക്ക്", hint: "രണ്ട് തവണ ഇടത്തോട്ട് തിരിഞ്ഞാൽ 180° തിരിയും.", badHint: "കിഴക്കിൽ നിന്ന് ഇടത് വടക്കാണ്." },
-    { id: "l05", category: "logic", difficulty: 1, inputType: "choice", prompt: "1 കിലോ ഇരുമ്പാണോ 1 കിലോ പഞ്ഞിയാണോ കൂടുതൽ ഭാരം?", options: ["ഇരുമ്പ്", "പഞ്ഞി", "രണ്ടും തുല്യം", "പറയാനാകില്ല"], answer: "രണ്ടും തുല്യം", wrongOption: "ഇരുമ്പ്", hint: "രണ്ടും കൃത്യം 1 കിലോയാണ്.", badHint: "ഇരുമ്പിന് ഘനം കൂടുതലാണ്." },
-    { id: "l06", category: "logic", difficulty: 2, inputType: "choice", prompt: "അനിലിനേക്കാൾ ഉയരം രേഖയ്ക്ക്. മീരയേക്കാൾ പൊക്കം കുറവ് രേഖയ്ക്ക്. ഏറ്റവും ഉയരം കുറഞ്ഞയാൾ ആര്?", options: ["അനിൽ", "രേഖ", "മീര", "തുല്യം"], answer: "അനിൽ", wrongOption: "രേഖ", hint: "മീര > രേഖ > അനിൽ.", badHint: "രേഖയാണ് ഏറ്റവും താഴെ." },
-    { id: "l07", category: "logic", difficulty: 2, inputType: "choice", prompt: "എല്ലാ ലോക്കുകളും താക്കോലുകളാണ്. ചില താക്കോലുകൾ ഇരുമ്പാണ്. തീർച്ചയായും ശരിയായത് ഏത്?", options: ["എല്ലാ ലോക്കുകളും ഇരുമ്പാണ്", "ചില താക്കോലുകൾ ലോക്കുകളാണ്", "ഒരു ലോക്കും ഇരുമ്പല്ല", "എല്ലാം ഇരുമ്പാണ്"], answer: "ചില താക്കോലുകൾ ലോക്കുകളാണ്", wrongOption: "എല്ലാ ലോക്കുകളും ഇരുമ്പാണ്", hint: "എല്ലാ A-യും B ആണെങ്കിൽ ചില B-കൾ A ആയിരിക്കും.", badHint: "എല്ലാ ലോക്കുകളും ഇരുമ്പ് തന്നെയായിരിക്കും." },
-    { id: "l08", category: "logic", difficulty: 2, inputType: "choice", prompt: "മൂന്ന് സ്വിച്ചുകൾ പുറത്തുണ്ട്, അകത്ത് ഒരു ബൾബ്. മുറിയിൽ ഒറ്റത്തവണ മാത്രം കയറി ഏത് സ്വിച്ചാണ് ബൾബിന്റേതെന്ന് എങ്ങനെ അറിയാം?", options: ["സാധ്യമല്ല", "ഒന്ന് ഓൺ ചെയ്ത് ചൂടാക്കിയ ശേഷം ഓഫ് ചെയ്ത് മറ്റൊന്ന് ഓൺ ചെയ്യുക", "മൂന്നും ഒരുമിച്ച് ഇടുക", "നോക്കേണ്ട"], answer: "ഒന്ന് ഓൺ ചെയ്ത് ചൂടാക്കിയ ശേഷം ഓഫ് ചെയ്ത് മറ്റൊന്ന് ഓൺ ചെയ്യുക", wrongOption: "സാധ്യമല്ല", hint: "വെളിച്ചം മാത്രമല്ല, ബൾബിന്റെ ചൂടും ഒരു സൂചനയാണ്.", badHint: "ഒറ്റ തവണ കയറിയാൽ ഉറപ്പിക്കാൻ കഴിയില്ല." },
-    { id: "l09", category: "logic", difficulty: 1, inputType: "choice", prompt: "രണ്ട് അച്ഛന്മാരും രണ്ട് മക്കളും ഒരു കാറിൽ കയറി. പക്ഷേ കാറിൽ 3 പേർ മാത്രം. എങ്ങനെ?", options: ["ഒരാൾ ഇറങ്ങി", "മുത്തച്ഛനും അച്ഛനും മകനും", "ഡ്രൈവർ ഇല്ല", "തെറ്റാണ്"], answer: "മുത്തച്ഛനും അച്ഛനും മകനും", wrongOption: "ഒരാൾ ഇറങ്ങി", hint: "നടുവിലുള്ളയാൾ ഒരേ സമയം അച്ഛനും മകനുമാണ്.", badHint: "ഒരാൾ പുറത്ത് നിന്നു." },
-    { id: "l10", category: "logic", difficulty: 2, inputType: "choice", prompt: "അഞ്ചാം തീയതി വെള്ളിയാഴ്ച ആണെങ്കിൽ, അതേ മാസം 19-ാം തീയതി ഏത് ദിവസം?", options: ["വെള്ളി", "ശനി", "വ്യാഴം", "ഞായർ"], answer: "വെള്ളി", wrongOption: "ശനി", hint: "19 − 5 = 14 ദിവസം (കൃത്യം 2 ആഴ്ച).", badHint: "ഒരു ദിവസം മുന്നോട്ട് പോകും." },
-    { id: "l11", category: "logic", difficulty: 3, inputType: "choice", prompt: "അരുൺ എപ്പോഴും സത്യം പറയും. ബാലു എപ്പോഴും കള്ളം പറയും. അരുൺ പറഞ്ഞു: 'ഞാൻ സത്യമാണ്'. ബാലു എന്തു പറയും?", options: ["ഞാൻ കള്ളനാണ്", "ഞാൻ സത്യമാണ്", "അറിയില്ല", "ഒന്നും മിണ്ടില്ല"], answer: "ഞാൻ സത്യമാണ്", wrongOption: "ഞാൻ കള്ളനാണ്", hint: "കള്ളൻ ഒരിക്കലും 'ഞാൻ കള്ളനാണ്' എന്ന് സത്യം പറയില്ല.", badHint: "ബാലു തന്റെ സ്വഭാവം തുറന്നു പറയും." },
-    { id: "l12", category: "logic", difficulty: 2, inputType: "choice", prompt: "ഒരു ഇരുണ്ട മുറിയിൽ തീപ്പെട്ടിക്കൊള്ളി മാത്രമേ കയ്യിലുള്ളൂ. മെഴുകുതിരി, വിളക്ക്, അടുപ്പ് എന്നിവയുണ്ട്. ആദ്യം എന്ത് കത്തിക്കും?", options: ["മെഴുകുതിരി", "വിളക്ക്", "തീപ്പെട്ടിക്കൊള്ളി", "അടുപ്പ്"], answer: "തീപ്പെട്ടിക്കൊള്ളി", wrongOption: "മെഴുകുതിരി", hint: "മറ്റെല്ലാം കത്തിക്കാൻ ആദ്യം കയ്യിലുള്ളത് കത്തിക്കണം.", badHint: "ചെറിയ വെളിച്ചത്തിന് മെഴുകുതിരി നല്ലതാണ്." },
-    { id: "l13", category: "logic", difficulty: 2, inputType: "choice", prompt: "ഒരു കൂടയിൽ 5 ആപ്പിൾ ഉണ്ട്. 5 കൂട്ടുകാർക്ക് ഓരോന്ന് കൊടുത്തു. എന്നിട്ടും കൂടയിൽ 1 ആപ്പിൾ ബാക്കി. എങ്ങനെ?", options: ["ആറാമതൊരു ആപ്പിൾ ഉണ്ടായിരുന്നു", "അഞ്ചാമന് കൂടയോടുകൂടി കൊടുത്തു", "ഒരാൾ വാങ്ങിയില്ല", "മുറിച്ചു കൊടുത്തു"], answer: "അഞ്ചാമന് കൂടയോടുകൂടി കൊടുത്തു", wrongOption: "ഒരാൾ വാങ്ങിയില്ല", hint: "ആപ്പിൾ കൂടയിൽ നിന്ന് എടുക്കണമെന്നില്ലല്ലോ.", badHint: "ഒരാൾ വേണ്ട എന്ന് പറഞ്ഞു." },
-    { id: "l14", category: "logic", difficulty: 2, inputType: "choice", prompt: "മീര, സജീവ്, ദിവ്യ: ചുവപ്പ്, നീല, പച്ച. സജീവിന് നീലയല്ല, പച്ചയുമല്ല. ദിവ്യയ്ക്ക് നീലയല്ല. മീരയുടെ നിറം?", options: ["നീല", "പച്ച", "ചുവപ്പ്", "അറിയില്ല"], answer: "നീല", wrongOption: "പച്ച", hint: "സജീവ് = ചുവപ്പ്. ദിവ്യ ≠ നീല ആയതിനാൽ ദിവ്യ = പച്ച. അപ്പോൾ മീര = നീല.", badHint: "മീര പച്ചയാണ് ധരിച്ചത്." },
-    { id: "l15", category: "logic", difficulty: 2, inputType: "choice", prompt: "രാത്രി 12 മണിക്ക് മഴ പെയ്യുകയായിരുന്നു. കൃത്യം 72 മണിക്കൂർ കഴിഞ്ഞ് നല്ല വെയിലുണ്ടാകുമോ?", options: ["ഉറപ്പായും", "ഇല്ല, അപ്പോഴും രാത്രിയാണ്", "മഞ്ഞായിരിക്കും", "പറയാനാകില്ല"], answer: "ഇല്ല, അപ്പോഴും രാത്രിയാണ്", wrongOption: "ഉറപ്പായും", hint: "72 മണിക്കൂർ = കൃത്യം 3 ദിവസം. അപ്പോൾ സമയം വീണ്ടും അർദ്ധരാത്രി!", badHint: "മഴ മാറി വെയിൽ വരും." },
-    { id: "l16", category: "logic", difficulty: 1, inputType: "choice", prompt: "ഒരു ഇലക്ട്രിക് ട്രെയിൻ തെക്കോട്ട് ഓടുന്നു, കാറ്റ് വടക്കോട്ട്. പുക ഏത് ദിശയിലേക്ക്?", options: ["വടക്ക്", "തെക്ക്", "ഇലക്ട്രിക് ട്രെയിനല്ലേ പുകയില്ല", "കിഴക്ക്"], answer: "ഇലക്ട്രിക് ട്രെയിനല്ലേ പുകയില്ല", wrongOption: "വടക്ക്", hint: "ഇലക്ട്രിക് എഞ്ചിനിൽ പുക ഉണ്ടാകില്ല.", badHint: "കാറ്റിനൊപ്പം വടക്കോട്ട്." },
-    { id: "l17", category: "logic", difficulty: 3, inputType: "choice", prompt: "8 നാണയങ്ങളിൽ ഒന്ന് ഭാരം കുറഞ്ഞ കള്ളനാണയം. ഒരു തട്ടുകോൽ ത്രാസ് കുറഞ്ഞത് എത്ര തവണ ഉപയോഗിച്ച് ഉറപ്പിക്കാം?", options: ["2", "3", "4", "1"], answer: "2", wrongOption: "3", hint: "3-ഉം 3-ഉം തൂക്കുക, 2 മാറ്റി വെക്കുക.", badHint: "4-ഉം 4-ഉം പകുതിയാക്കിയാൽ 3 തവണ വേണം." },
-    { id: "l18", category: "logic", difficulty: 2, inputType: "choice", prompt: "എന്റെ അച്ഛന്റെ മകൻ എന്റെ ആരല്ല?", options: ["ഞാൻ", "സഹോദരൻ", "അമ്മാവൻ", "ആരുമാകാം"], answer: "അമ്മാവൻ", wrongOption: "സഹോദരൻ", hint: "ഞാനോ എന്റെ സഹോദരനോ ആകാം — പക്ഷേ അമ്മയുടെ സഹോദരനല്ല.", badHint: "സഹോദരൻ ആകാൻ കഴിയില്ല." }
-  ];
+  /* ---------- Index ---------- */
+  var BY = {};
+  N.forEach(function (p) { p.kind = "neutral"; p.langs = null; BY[p.id] = p; });
+  C.forEach(function (p) {
+    BY[p.id] = { id: p.id, kind: "concept", cat: p.cat, d: p.d, type: "choice", q: p.q, t: p.t, ans: "0",
+      langs: p.only ? [p.only] : LANG_CODES.filter(function (l) { return !!p.t[l]; }) };
+  });
+  Object.keys(SCR).forEach(function (l) {
+    SCR[l].forEach(function (w, i) {
+      var tiles = w.split("|");
+      BY["scr_" + l + (i + 1)] = { id: "scr_" + l + (i + 1), kind: "scramble", cat: "word", d: tiles.length >= 5 ? 3 : 2,
+        type: "tiles", q: "q_scramble", tiles: tiles, ans: tiles.join(""), langs: [l] };
+    });
+  });
+  var ALL_IDS = Object.keys(BY);
 
-  var CIPHERS = [
-    { id: "c01", category: "cipher", difficulty: 1, inputType: "keypad", prompt: "CAT = 3-1-20 എങ്കിൽ, BAD = ? (അക്കങ്ങൾ ഒരുമിച്ച്)", answer: "214", wrongOption: "213", hint: "A=1, B=2, C=3, D=4.", badHint: "D മൂന്നാമത്തെ അക്ഷരമാണ്." },
-    { id: "c02", category: "cipher", difficulty: 1, inputType: "choice", prompt: "സീസർ കോഡ് (+1): 'HAL' എന്നതിന്റെ അടുത്ത അക്ഷരങ്ങൾ എടുത്താൽ?", options: ["IBM", "GZK", "JCN", "HAK"], answer: "IBM", wrongOption: "GZK", hint: "H→I, A→B, L→M.", badHint: "ഒരു അക്ഷരം പിന്നോട്ട് പോകുക." },
-    { id: "c03", category: "cipher", difficulty: 2, inputType: "keypad", prompt: "★ + ★ = 14, ★ + ▲ = 11, ▲ × ● = 12. എങ്കിൽ ● = ?", answer: "3", wrongOption: "4", hint: "★=7, ▲=4, അപ്പോൾ 4 × ● = 12.", badHint: "▲=3, ●=4." },
-    { id: "c04", category: "cipher", difficulty: 2, inputType: "keypad", prompt: "532 → 5+3−2 = 6. 841 → 8+4−1 = 11. എങ്കിൽ 963 → ?", answer: "12", wrongOption: "18", hint: "ആദ്യ രണ്ടെണ്ണം കൂട്ടി മൂന്നാമത്തേത് കുറയ്ക്കുക (9 + 6 − 3).", badHint: "മൂന്നും കൂട്ടിയാൽ മതി." },
-    { id: "c05", category: "cipher", difficulty: 2, inputType: "choice", prompt: "REVERSE CODE: 'DOOR' → 'ROOD'. 'MIND' → ?", options: ["DNIM", "MNID", "DIMN", "NIDM"], answer: "DNIM", wrongOption: "MNID", hint: "പിന്നിൽ നിന്ന് മുന്നോട്ട് വായിക്കുക.", badHint: "ആദ്യത്തെയും അവസാനത്തെയും അക്ഷരങ്ങൾ മാത്രം മാറ്റുക." },
-    { id: "c06", category: "cipher", difficulty: 2, inputType: "keypad", prompt: "ബൈനറി കോഡ്: 1010 (Binary) എത്രയാണ്?", answer: "10", wrongOption: "12", hint: "8 + 0 + 2 + 0.", badHint: "8 + 4 = 12." },
-    { id: "c07", category: "cipher", difficulty: 2, inputType: "keypad", prompt: "ബൈനറി കോഡ്: 0111 എത്ര?", answer: "7", wrongOption: "6", hint: "4 + 2 + 1.", badHint: "4 + 2 = 6." },
-    { id: "c08", category: "cipher", difficulty: 1, inputType: "keypad", prompt: "റോമൻ അക്കങ്ങൾ: XIV + VI = ?", answer: "20", wrongOption: "22", hint: "14 + 6.", badHint: "16 + 6 = 22." },
-    { id: "c09", category: "cipher", difficulty: 2, inputType: "keypad", prompt: "ഫോൺ കീപാഡിൽ: LOCK = 5-6-2-5. എങ്കിൽ KEY = ? (അക്കങ്ങൾ ഒരുമിച്ച്)", answer: "539", wrongOption: "538", hint: "K=5 (JKL), E=3 (DEF), Y=9 (WXYZ).", badHint: "Y എട്ടാം ബട്ടണിലാണ്." },
-    { id: "c10", category: "cipher", difficulty: 2, inputType: "choice", prompt: "A=Z, B=Y, C=X... ഈ രീതിയിൽ 'CAT' എന്താകും?", options: ["XZG", "XZF", "YZG", "XAG"], answer: "XZG", wrongOption: "XZF", hint: "C→X, A→Z, T(20)→G(7).", badHint: "T→F." },
-    { id: "c11", category: "cipher", difficulty: 3, inputType: "keypad", prompt: "11 = 2, 23 = 6, 42 = 8, 53 = ?", answer: "15", wrongOption: "8", hint: "രണ്ട് അക്കങ്ങളും ഗുണിക്കുക (5 × 3).", badHint: "രണ്ട് അക്കങ്ങളും കൂട്ടുക (5 + 3)." },
-    { id: "c12", category: "cipher", difficulty: 2, inputType: "keypad", prompt: "SUN = 3, MOON = 4, LOCK = 4, ESCAPE = ?", answer: "6", wrongOption: "5", hint: "വാക്കിലെ അക്ഷരങ്ങളുടെ എണ്ണം.", badHint: "സ്വരാക്ഷരങ്ങളുടെ എണ്ണം." },
-    { id: "c13", category: "cipher", difficulty: 3, inputType: "keypad", prompt: "3 + 2 = 15, 4 + 3 = 17, 5 + 4 = 19, 7 + 5 = ?", answer: "212", wrongOption: "122", hint: "(7 − 5) ചേർത്ത് (7 + 5) → 2 ഉം 12 ഉം.", badHint: "ആദ്യം തുക, പിന്നെ വ്യത്യാസം." },
-    { id: "c14", category: "cipher", difficulty: 2, inputType: "choice", prompt: "മോഴ്സ്: '· · ·  − − −  · · ·' എന്ന അടിയന്തര സിഗ്നൽ ഏത്?", options: ["SOS", "OK", "END", "RUN"], answer: "SOS", wrongOption: "RUN", hint: "മൂന്ന് ഡോട്ട് (S), മൂന്ന് ഡാഷ് (O), മൂന്ന് ഡോട്ട് (S).", badHint: "ഓടാനുള്ള സിഗ്നൽ." },
-    { id: "c15", category: "cipher", difficulty: 2, inputType: "keypad", prompt: "■ = 4, ● = 9, ▲ = 1. കോഡ്: ● − ■ + ▲ = ?", answer: "6", wrongOption: "4", hint: "9 − 4 + 1.", badHint: "9 − (4 + 1) = 4." },
-    { id: "c16", category: "cipher", difficulty: 3, inputType: "choice", prompt: "'OPEN' → 'PQFO' (+1). എങ്കിൽ 'EXIT' → ?", options: ["FYJU", "DWHS", "FYIT", "FZJU"], answer: "FYJU", wrongOption: "DWHS", hint: "ഓരോ അക്ഷരത്തിനും അടുത്തത്: E→F, X→Y, I→J, T→U.", badHint: "ഒന്ന് പിന്നോട്ട് പോകുക." }
-  ];
+  function get(id) { var p = BY[id]; if (!p) throw new Error("Unknown puzzle " + id); return p; }
+  function availableIn(id, lang) { var p = BY[id]; return !!p && (!p.langs || p.langs.indexOf(lang) >= 0); }
+  function idsForLang(lang) { return ALL_IDS.filter(function (id) { return availableIn(id, lang); }); }
+  function optionLabels(p, lang) { return p.kind === "concept" ? p.t[lang].slice(1) : p.opts; }
 
-  var WORDS = [
-    { id: "w01", category: "word", difficulty: 1, inputType: "choice", prompt: "ചിതറിയ അക്ഷരങ്ങൾ ചേർത്ത് ശരിയായ വാക്ക് കണ്ടെത്തൂ: 'ൽ, ത, കോ, ക്ക, താ'", options: ["താക്കോൽ", "തോൽക്കൽ", "കാൽത്തള", "താലോലം"], answer: "താക്കോൽ", wrongOption: "കാൽത്തള", hint: "പൂട്ട് തുറക്കാൻ ഉപയോഗിക്കുന്നത്.", badHint: "കാൽച്ചിലമ്പ് പോലെ അണിയുന്നത്." },
-    { id: "w02", category: "word", difficulty: 1, inputType: "choice", prompt: "കൂട്ടത്തിൽ പെടാത്തത് ഏത്?", options: ["ആപ്പിൾ", "മാങ്ങ", "ഉരുളക്കിഴങ്ങ്", "ഓറഞ്ച്"], answer: "ഉരുളക്കിഴങ്ങ്", wrongOption: "മാങ്ങ", hint: "ബാക്കിയെല്ലാം പഴങ്ങളാണ്.", badHint: "മാങ്ങ മാത്രമാണ് മരത്തിൽ ഉണ്ടാകുന്നത്." },
-    { id: "w03", category: "word", difficulty: 1, inputType: "choice", prompt: "കൂട്ടത്തിൽ പെടാത്തത് ഏത്?", options: ["ത്രികോണം", "ചതുരം", "വൃത്തം", "ക്യൂബ്"], answer: "ക്യൂബ്", wrongOption: "വൃത്തം", hint: "ഒന്ന് 3D രൂപമാണ്, മറ്റുള്ളവ 2D.", badHint: "വൃത്തത്തിന് മൂലകളില്ല." },
-    { id: "w04", category: "word", difficulty: 2, inputType: "choice", prompt: "ചിതറിയ ഇംഗ്ലീഷ് അക്ഷരങ്ങൾ ശരിയാക്കൂ: 'S A C E P E'", options: ["ESCAPE", "SPACES", "CAPEES", "PEACES"], answer: "ESCAPE", wrongOption: "PEACES", hint: "ഈ മുറിയിൽ നിന്ന് ചെയ്യേണ്ടത്!", badHint: "സമാധാനം എന്നർത്ഥം." },
-    { id: "w05", category: "word", difficulty: 2, inputType: "choice", prompt: "ചിതറിയ മലയാളം അക്ഷരങ്ങൾ ചേർത്താൽ ഒരു പക്ഷി: 'ൽ, കു, യി'", options: ["കുയിൽ", "മയിൽ", "കാക്ക", "തത്ത"], answer: "കുയിൽ", wrongOption: "മയിൽ", hint: "മധുരമായി പാടുന്ന കറുത്ത പക്ഷി.", badHint: "നൃത്തം ചെയ്യുന്ന പക്ഷി." },
-    { id: "w06", category: "word", difficulty: 2, inputType: "choice", prompt: "ചിതറിയ മലയാളം അക്ഷരങ്ങൾ ചേർത്താൽ ഒരു രാജ്യം: 'ത, ഭാ, ം, ര'", options: ["ഭാരതം", "നേപ്പാൾ", "ഭൂട്ടാൻ", "ശ്രീലങ്ക"], answer: "ഭാരതം", wrongOption: "നേപ്പാൾ", hint: "നമ്മുടെ രാജ്യത്തിന്റെ പേര്.", badHint: "ഹിമാലയൻ രാജ്യം." },
-    { id: "w07", category: "word", difficulty: 1, inputType: "choice", prompt: "കൂട്ടത്തിൽ പെടാത്തത് ഏത്?", options: ["ജനുവരി", "മാർച്ച്", "തിങ്കൾ", "മെയ്"], answer: "തിങ്കൾ", wrongOption: "മാർച്ച്", hint: "മറ്റുള്ളവ മാസങ്ങളാണ്, ഒന്ന് ആഴ്ചയിലെ ദിവസം.", badHint: "മറ്റുള്ളവയെല്ലാം 31 ദിവസമുള്ളതല്ല." },
-    { id: "w08", category: "word", difficulty: 2, inputType: "choice", prompt: "ചിതറിയ അക്ഷരങ്ങൾ: 'R O R M I R'", options: ["MIRROR", "MORROW", "ROAMER", "RUMOUR"], answer: "MIRROR", wrongOption: "RUMOUR", hint: "മുഖം നോക്കുന്നത്.", badHint: "കിംവദന്തി എന്നർത്ഥം." },
-    { id: "w09", category: "word", difficulty: 2, inputType: "choice", prompt: "കൂട്ടത്തിൽ പെടാത്തത് ഏത്?", options: ["പമ്പ", "പെരിയാർ", "ഭാരതപ്പുഴ", "വേമ്പനാട്"], answer: "വേമ്പനാട്", wrongOption: "ഭാരതപ്പുഴ", hint: "ഒന്ന് കായലാണ്, മറ്റുള്ളവ നദികൾ.", badHint: "മറ്റുള്ളവ കേരളത്തിലല്ല." },
-    { id: "w10", category: "word", difficulty: 2, inputType: "choice", prompt: "ചിതറിയ അക്ഷരങ്ങൾ ചേർത്താൽ വാഹനം: 'ടി, വ, തീ, ണ്'", options: ["തീവണ്ടി", "കാളവണ്ടി", "കപ്പൽ", "വിമാനം"], answer: "തീവണ്ടി", wrongOption: "കാളവണ്ടി", hint: "പാളത്തിലൂടെ ഓടുന്നത്.", badHint: "മൃഗങ്ങൾ വലിക്കുന്നത്." },
-    { id: "w11", category: "word", difficulty: 2, inputType: "choice", prompt: "കൂട്ടത്തിൽ പെടാത്തത് ഏത്?", options: ["സ്വർണം", "വെള്ളി", "ചെമ്പ്", "വജ്രം"], answer: "വജ്രം", wrongOption: "വെള്ളി", hint: "മറ്റുള്ളവ ലോഹങ്ങളാണ്, ഒന്ന് രത്നം.", badHint: "വെള്ളി വിലകുറഞ്ഞതാണ്." },
-    { id: "w12", category: "word", difficulty: 2, inputType: "choice", prompt: "ചിതറിയ ഇംഗ്ലീഷ് അക്ഷരങ്ങൾ: 'T R E S E C'", options: ["SECRET", "CENTER", "STREET", "CREATE"], answer: "SECRET", wrongOption: "STREET", hint: "ആരോടും പറയാത്ത രഹസ്യം.", badHint: "നഗരത്തിലെ വഴി." },
-    { id: "w13", category: "word", difficulty: 1, inputType: "choice", prompt: "വിപരീതപദം: 'ഇരുട്ട്' × ?", options: ["വെളിച്ചം", "രാത്രി", "കറുപ്പ്", "നിഴൽ"], answer: "വെളിച്ചം", wrongOption: "നിഴൽ", hint: "അന്ധകാരത്തിന് എതിര് പ്രകാശം.", badHint: "വെയിലിൽ കൂടെ നടക്കുന്നത്." },
-    { id: "w14", category: "word", difficulty: 2, inputType: "choice", prompt: "ചിതറിയ മലയാളം അക്ഷരങ്ങൾ: 'യാ, മ, ള, മ, ം'", options: ["മലയാളം", "മലയാളി", "മലനാട്", "മാലയം"], answer: "മലയാളം", wrongOption: "മലനാട്", hint: "കേരളത്തിന്റെ ഭാഷ.", badHint: "മലയോര പ്രദേശം." },
-    { id: "w15", category: "word", difficulty: 2, inputType: "choice", prompt: "കൂട്ടത്തിൽ പെടാത്തത് ഏത്?", options: ["വയലിൻ", "വീണ", "ഗിറ്റാർ", "തബല"], answer: "തബല", wrongOption: "വീണ", hint: "മറ്റുള്ളവ തന്ത്രിവാദ്യങ്ങളാണ്.", badHint: "വീണ തുകൽ വാദ്യമാണ്." },
-    { id: "w16", category: "word", difficulty: 3, inputType: "choice", prompt: "ചിതറിയ അക്ഷരങ്ങൾ: 'Z P U Z L E'", options: ["PUZZLE", "MUZZLE", "DAZZLE", "NOZZLE"], answer: "PUZZLE", wrongOption: "DAZZLE", hint: "നിങ്ങൾ ഇപ്പോൾ കളിച്ചുകൊണ്ടിരിക്കുന്നത്!", badHint: "തിളങ്ങുക എന്നർത്ഥം." }
-  ];
-
-  var VISUALS = [
-    { id: "v01", category: "visual", difficulty: 1, inputType: "choice", prompt: "താഴെ കാണുന്നതിൽ കൂട്ടത്തിൽ പെടാത്തത് (A, B, C, D) ഏത്?", svg: oddGridSVG([{ kind: "tri" }, { kind: "sq" }, { kind: "cir" }, { kind: "hex" }]), options: ["A", "B", "C", "D"], answer: "C", wrongOption: "A", hint: "മറ്റുള്ളവയ്ക്ക് നേർവരകളും മൂലകളുമുണ്ട്.", badHint: "മൂന്ന് വശങ്ങൾ മാത്രമുള്ളതിനാലാണ് A വ്യത്യസ്തം." },
-    { id: "v02", category: "visual", difficulty: 2, inputType: "choice", prompt: "ഏത് അമ്പടയാളം (A, B, C, D) ആണ് വ്യത്യസ്ത ദിശയിൽ?", svg: oddGridSVG([{ kind: "arrow", rot: 90 }, { kind: "arrow", rot: 90 }, { kind: "arrow", rot: 270 }, { kind: "arrow", rot: 90 }]), options: ["A", "B", "C", "D"], answer: "C", wrongOption: "B", hint: "മൂന്നെണ്ണം വലത്തോട്ടാണ്, ഒന്ന് ഇടത്തോട്ട്.", badHint: "രണ്ടാമത്തേത് ചെരിഞ്ഞിരിക്കുന്നു." },
-    { id: "v03", category: "visual", difficulty: 2, inputType: "choice", prompt: "നിറം വ്യത്യസ്തമായ ചിഹ്നം ഏത്?", svg: oddGridSVG([{ kind: "star", color: "#e8c49a" }, { kind: "star", color: "#c45c4a" }, { kind: "star", color: "#e8c49a" }, { kind: "star", color: "#e8c49a" }]), options: ["A", "B", "C", "D"], answer: "B", wrongOption: "D", hint: "ഒന്ന് ചുവപ്പ് നിറത്തിലാണ്.", badHint: "അവസാനത്തേതിന്റെ രൂപം മാറിയിട്ടുണ്ട്." },
-    { id: "v04", category: "visual", difficulty: 2, inputType: "keypad", prompt: "ഈ ചിത്രത്തിൽ ആകെ എത്ര ത്രികോണങ്ങൾ (Triangles) കാണാം?", svg: countTrianglesSVG("divided_tri"), answer: "6", wrongOption: "4", hint: "മുകളിൽ 3 + മുഴുവൻ ഉയരത്തിൽ 3 = 6.", badHint: "ചെറിയ 4 ഭാഗങ്ങൾ മാത്രം." },
-    { id: "v05", category: "visual", difficulty: 2, inputType: "keypad", prompt: "ഈ ചിത്രത്തിൽ ആകെ എത്ര ത്രികോണങ്ങൾ ഉണ്ട്?", svg: countTrianglesSVG("fan_tri"), answer: "6", wrongOption: "3", hint: "3 ചെറുത് + 2 രണ്ടെണ്ണം ചേർന്നത് + 1 മുഴുവൻ = 6.", badHint: "മൂന്ന് ഭാഗങ്ങൾ ഉള്ളതിനാൽ 3." },
-    { id: "v06", category: "visual", difficulty: 2, inputType: "keypad", prompt: "ചിത്രത്തിലെ ചെറുതും വലുതുമായി ആകെ എത്ര സമചതുരങ്ങൾ (Squares) ഉണ്ട്?", svg: countTrianglesSVG("grid_2x2"), answer: "5", wrongOption: "4", hint: "4 ചെറിയ കളങ്ങൾ + പുറത്തെ 1 വലിയ സമചതുരം.", badHint: "നാല് കള്ളികൾ മാത്രം = 4." },
-    { id: "v07", category: "visual", difficulty: 2, inputType: "keypad", prompt: "ചിത്രത്തിലെ രണ്ട് ഡൈസുകളിലുമുള്ള ആകെ കുത്തുകൾ (Dots) എത്ര?", svg: countTrianglesSVG("dots_dice"), answer: "7", wrongOption: "6", hint: "ഇടതുവശത്ത് 3, വലതുവശത്ത് 4.", badHint: "രണ്ടും 3 വീതം 6." },
-    { id: "v08", category: "visual", difficulty: 3, inputType: "keypad", prompt: "ചതുരത്തിന് അകത്ത് X വരച്ചിരിക്കുന്നു. ആകെ എത്ര ത്രികോണങ്ങൾ ഉണ്ട്?", svg: countTrianglesSVG("square_x"), answer: "8", wrongOption: "4", hint: "4 ചെറിയ ത്രികോണങ്ങൾ + വികർണ്ണം വഴിയുള്ള 4 വലിയ ത്രികോണങ്ങൾ.", badHint: "നടുവിൽ കാണുന്ന 4 എണ്ണം മാത്രം." },
-    { id: "v09", category: "visual", difficulty: 1, inputType: "choice", prompt: "ചിഹ്നങ്ങളുടെ കൂട്ടത്തിൽ വ്യത്യസ്തമായത് ഏത്?", svg: oddGridSVG([{ kind: "dia", color: "#d4b483" }, { kind: "dia", color: "#d4b483" }, { kind: "dia", color: "#d4b483" }, { kind: "sq", color: "#d4b483" }]), options: ["A", "B", "C", "D"], answer: "D", wrongOption: "A", hint: "മൂന്നെണ്ണം ഡയമണ്ട് ആകൃതിയാണ്.", badHint: "ആദ്യത്തേത് തിരിഞ്ഞിരിക്കുന്നു." },
-    { id: "v10", category: "visual", difficulty: 2, inputType: "choice", prompt: "തിരിഞ്ഞിരിക്കുന്ന ചിഹ്നം (Rotated) ഏത്?", svg: oddGridSVG([{ kind: "crescent", rot: 0 }, { kind: "crescent", rot: 180 }, { kind: "crescent", rot: 0 }, { kind: "crescent", rot: 0 }]), options: ["A", "B", "C", "D"], answer: "B", wrongOption: "C", hint: "ചന്ദ്രക്കലയുടെ ദിശ ശ്രദ്ധിക്കുക.", badHint: "C-യുടെ വലിപ്പം ചെറുതാണ്." },
-    { id: "v11", category: "visual", difficulty: 1, inputType: "choice", prompt: "കൂട്ടത്തിൽ പെടാത്ത രൂപം ഏത്?", svg: oddGridSVG([{ kind: "cross", rot: 0 }, { kind: "cross", rot: 0 }, { kind: "cross", rot: 45 }, { kind: "cross", rot: 0 }]), options: ["A", "B", "C", "D"], answer: "C", wrongOption: "A", hint: "മൂന്നെണ്ണം '+' ആണ്, ഒന്ന് '×' ആണ്.", badHint: "ആദ്യത്തേതാണ് ×." },
-    { id: "v12", category: "visual", difficulty: 2, inputType: "choice", prompt: "രൂപം മാറിയ കാർഡ് ഏത്?", svg: oddGridSVG([{ kind: "hex", color: "#7da87a" }, { kind: "hex", color: "#7da87a" }, { kind: "tri", color: "#7da87a" }, { kind: "hex", color: "#7da87a" }]), options: ["A", "B", "C", "D"], answer: "C", wrongOption: "D", hint: "ഒന്ന് ത്രികോണമാണ്, മറ്റുള്ളവ ഷഡ്ഭുജം.", badHint: "അവസാനത്തേത് വ്യത്യസ്തമാണ്." }
-  ];
-
-  var MEMORY = [
-    { id: "mem01", category: "memory", difficulty: 1, inputType: "keypad", prompt: "ഈ നമ്പർ ഓർമ്മിക്കുക — ഉടനെ മറയും!", flashText: "4 7 2", flashMs: 2400, askPrompt: "മിന്നിമറഞ്ഞ 3 അക്ക കോഡ് നൽകുക:", answer: "472", wrongOption: "427", hint: "നാലിൽ തുടങ്ങി രണ്ടിൽ അവസാനിച്ചു.", badHint: "427 എന്നാണ് കാണിച്ചത്." },
-    { id: "mem02", category: "memory", difficulty: 1, inputType: "keypad", prompt: "ഈ നമ്പർ ഓർമ്മിക്കുക!", flashText: "8 1 9", flashMs: 2400, askPrompt: "കണ്ട 3 അക്ക കോഡ് ഏതായിരുന്നു?", answer: "819", wrongOption: "891", hint: "8, പിന്നെ 1, പിന്നെ 9.", badHint: "അവസാനം 1 ആയിരുന്നു." },
-    { id: "mem03", category: "memory", difficulty: 2, inputType: "keypad", prompt: "ശ്രദ്ധിച്ചു നോക്കൂ — 4 അക്കങ്ങൾ!", flashText: "3 5 9 2", flashMs: 2500, askPrompt: "മൂന്നാമത്തെ അക്കം ഏതായിരുന്നു?", answer: "9", wrongOption: "5", hint: "ആദ്യം 3, രണ്ടാമത് 5, മൂന്നാമത് 9.", badHint: "മൂന്നാമത്തേത് 5 ആയിരുന്നു." },
-    { id: "mem04", category: "memory", difficulty: 2, inputType: "choice", prompt: "നിറങ്ങളുടെ ക്രമം ഓർമ്മിക്കുക!", flashText: "🔴 🔵 🟡", flashMs: 2300, askPrompt: "ശരിയായ ക്രമം ഏതായിരുന്നു?", options: ["🔴 🔵 🟡", "🔵 🔴 🟡", "🔴 🟡 🔵", "🟡 🔵 🔴"], answer: "🔴 🔵 🟡", wrongOption: "🔴 🟡 🔵", hint: "ചുവപ്പിൽ തുടങ്ങി മഞ്ഞയിൽ അവസാനിച്ചു.", badHint: "നടുവിൽ മഞ്ഞയായിരുന്നു." },
-    { id: "mem05", category: "memory", difficulty: 2, inputType: "choice", prompt: "ചിഹ്നങ്ങളുടെ ക്രമം ശ്രദ്ധിക്കുക!", flashText: "🔑 🕯️ 👁️", flashMs: 2300, askPrompt: "രണ്ടാമത്തെ ചിഹ്നം ഏതായിരുന്നു?", options: ["🔑", "🕯️", "👁️", "🔒"], answer: "🕯️", wrongOption: "👁️", hint: "താക്കോലിനും കണ്ണിനും ഇടയിൽ മെഴുകുതിരി.", badHint: "നടുവിൽ കണ്ണായിരുന്നു." },
-    { id: "mem06", category: "memory", difficulty: 2, inputType: "keypad", prompt: "ഈ അക്കങ്ങളുടെ തുക (Sum) കണ്ടെത്തൂ!", flashText: "6  4  5", flashMs: 2400, askPrompt: "കണ്ട മൂന്ന് അക്കങ്ങളുടെ തുക എത്ര?", answer: "15", wrongOption: "14", hint: "6 + 4 + 5.", badHint: "6 + 3 + 5 = 14." },
-    { id: "mem07", category: "memory", difficulty: 3, inputType: "keypad", prompt: "അക്കങ്ങൾ ശ്രദ്ധിക്കൂ — ഏറ്റവും വലിയത് ഏത്?", flashText: "2  9  4  7", flashMs: 2200, askPrompt: "ഇതിൽ ഏറ്റവും വലിയ അക്കം ഏതായിരുന്നു?", answer: "9", wrongOption: "7", hint: "രണ്ടാമത് വന്ന അക്കം.", badHint: "7 ആയിരുന്നു ഏറ്റവും വലുത്." },
-    { id: "mem08", category: "memory", difficulty: 2, inputType: "choice", prompt: "ഈ വാക്ക് ഓർമ്മിക്കുക!", flashText: "നിഴൽ", flashMs: 2000, askPrompt: "സ്ക്രീനിൽ തെളിഞ്ഞ വാക്ക് ഏതായിരുന്നു?", options: ["നിഴൽ", "നിലാവ്", "മിന്നൽ", "ഇരുട്ട്"], answer: "നിഴൽ", wrongOption: "നിലാവ്", hint: "'നി' യിൽ തുടങ്ങുന്ന 3 അക്ഷര വാക്ക്.", badHint: "നിലാവ് എന്നാണ് കാണിച്ചത്." },
-    { id: "mem09", category: "memory", difficulty: 3, inputType: "keypad", prompt: "മിന്നുന്ന അക്കങ്ങൾ പിന്നിൽ നിന്ന് മുന്നോട്ട് (Reverse) എഴുതുക!", flashText: "1  6  8", flashMs: 2300, askPrompt: "തിരിച്ചെഴുതിയാൽ കിട്ടുന്ന 3 അക്ക നമ്പർ:", answer: "861", wrongOption: "168", hint: "8-ൽ തുടങ്ങി 1-ൽ അവസാനിക്കും.", badHint: "നേരെ 168 തന്നെയാണ്." },
-    { id: "mem10", category: "memory", difficulty: 2, inputType: "choice", prompt: "ദിശകൾ ഓർമ്മിക്കുക!", flashText: "⬆️ ➡️ ⬇️", flashMs: 2200, askPrompt: "അവസാനത്തെ അമ്പടയാളം ഏതായിരുന്നു?", options: ["⬆️", "➡️", "⬇️", "⬅️"], answer: "⬇️", wrongOption: "⬅️", hint: "മുകളിൽ നിന്ന് വലത്തോട്ട്, പിന്നെ താഴേക്ക്.", badHint: "ഇടത്തോട്ടായിരുന്നു അവസാനം." }
-  ];
-
-  var EXTRA = [
-    { id: "x01", category: "math", difficulty: 1, inputType: "keypad", prompt: "ഒരാഴ്ചയിൽ എത്ര മണിക്കൂറുകൾ ഉണ്ട്? (24 × 7)", answer: "168", wrongOption: "148", hint: "24 × 7 = 140 + 28.", badHint: "24 × 6 = 144 പോലെ 148." },
-    { id: "x02", category: "math", difficulty: 1, inputType: "keypad", prompt: "ഒരു ത്രികോണത്തിന്റെ മൂന്ന് കോണുകളുടെ തുക എത്ര ഡിഗ്രി?", answer: "180", wrongOption: "360", hint: "നേർവരയുടെ കോണളവ്.", badHint: "വൃത്തം പോലെ 360 ഡിഗ്രി." },
-    { id: "x03", category: "math", difficulty: 2, inputType: "keypad", prompt: "999 + 1 − 50 = ?", answer: "950", wrongOption: "949", hint: "1000 − 50.", badHint: "999 − 50 = 949." },
-    { id: "x04", category: "math", difficulty: 2, inputType: "keypad", prompt: "ഒരു ഡസൻ മുട്ടയുടെ വില ₹72. എങ്കിൽ 4 മുട്ടയ്ക്ക് എത്ര രൂപ?", answer: "24", wrongOption: "18", hint: "12-ൽ 4 എന്നാൽ മൂന്നിലൊന്ന് (72 ÷ 3).", badHint: "72 ÷ 4 = 18." },
-    { id: "x05", category: "riddle", difficulty: 2, inputType: "choice", prompt: "വെള്ളത്തിൽ വീണാലും നനയാത്തത് എന്ത്?", options: ["നിഴൽ", "തുണി", "പഞ്ഞി", "കടലാസ്"], answer: "നിഴൽ", wrongOption: "കടലാസ്", hint: "അതിനൊരു ഭൗതിക ശരീരമില്ല.", badHint: "വെള്ളത്തിൽ പൊങ്ങിക്കിടക്കും." },
-    { id: "x06", category: "riddle", difficulty: 2, inputType: "choice", prompt: "ഒരുപാട് കണ്ണുകളുണ്ടെങ്കിലും കാണാൻ കഴിയില്ല — എന്ത്?", options: ["ചക്ക", "ഉരുളക്കിഴങ്ങ്", "തേങ്ങ", "മാങ്ങ"], answer: "ഉരുളക്കിഴങ്ങ്", wrongOption: "തേങ്ങ", hint: "മുളയ്ക്കുന്ന ഭാഗങ്ങളെ 'കണ്ണ്' എന്നു വിളിക്കുന്ന കിഴങ്ങ്.", badHint: "തേങ്ങയ്ക്ക് മൂന്ന് കണ്ണുണ്ട്." },
-    { id: "x07", category: "logic", difficulty: 2, inputType: "choice", prompt: "ഇരുമ്പ്, സ്വർണം, ചെമ്പ്, മരം — വെള്ളത്തിൽ പൊങ്ങിക്കിടക്കുന്നത് ഏത്?", options: ["ഇരുമ്പ്", "സ്വർണം", "ചെമ്പ്", "മരം"], answer: "മരം", wrongOption: "ചെമ്പ്", hint: "തോണി ഉണ്ടാക്കാൻ ഉപയോഗിക്കുന്നത്.", badHint: "ചെമ്പ് കനം കുറഞ്ഞതിനാൽ പൊങ്ങും." },
-    { id: "x08", category: "sequence", difficulty: 2, inputType: "keypad", prompt: "അടുത്ത സംഖ്യ: 11, 22, 33, 44, ?", answer: "55", wrongOption: "66", hint: "11-ന്റെ ഗുണിതങ്ങൾ.", badHint: "44 കഴിഞ്ഞ് 66." },
-    { id: "x09", category: "cipher", difficulty: 2, inputType: "keypad", prompt: "TEN = 3, FOUR = 4, FIVE = 4, SEVEN = ?", answer: "5", wrongOption: "7", hint: "ഇംഗ്ലീഷ് വാക്കിലെ അക്ഷരങ്ങളുടെ എണ്ണം.", badHint: "സംഖ്യയുടെ വില തന്നെയാണ്." },
-    { id: "x10", category: "math", difficulty: 2, inputType: "keypad", prompt: "15 × 4 − 12 = ?", answer: "48", wrongOption: "52", hint: "60 − 12.", badHint: "60 − 8 = 52." },
-    { id: "x11", category: "riddle", difficulty: 1, inputType: "choice", prompt: "കൈയില്ലാതെ അടിക്കും, ചെവിയില്ലാതെ കേൾപ്പിക്കും — എന്ത്?", options: ["ഇടിമുഴക്കം", "അലാം", "കാറ്റ്", "കടൽ"], answer: "ഇടിമുഴക്കം", wrongOption: "അലാം", hint: "മഴക്കാറ് വരുമ്പോൾ ആകാശത്ത് കേൾക്കുന്ന വലിയ ശബ്ദം.", badHint: "രാവിലെ എഴുന്നേൽപ്പിക്കുന്നത്." },
-    { id: "x12", category: "logic", difficulty: 1, inputType: "choice", prompt: "എന്ത് വലുതാകുന്തോറും കാണാൻ ബുദ്ധിമുട്ടാകും?", options: ["ഇരുട്ട്", "മല", "വെളിച്ചം", "തീ"], answer: "ഇരുട്ട്", wrongOption: "വെളിച്ചം", hint: "കൂടുമ്പോൾ കാഴ്ച മങ്ങുന്നത്.", badHint: "വെളിച്ചം കൂടുമ്പോൾ കണ്ണു കാണില്ല." },
-    { id: "x13", category: "word", difficulty: 2, inputType: "choice", prompt: "കൂട്ടത്തിൽ പെടാത്തത് ഏത്?", options: ["ബുധൻ", "ശുക്രൻ", "ചന്ദ്രൻ", "ചൊവ്വ"], answer: "ചന്ദ്രൻ", wrongOption: "ബുധൻ", hint: "ഒന്ന് ഉപഗ്രഹമാണ്, മറ്റുള്ളവ ഗ്രഹങ്ങൾ.", badHint: "സൂര്യനോട് ഏറ്റവും അടുത്തത്." },
-    { id: "x14", category: "sequence", difficulty: 2, inputType: "keypad", prompt: "വിട്ടുപോയ സംഖ്യ: 4, 8, 16, 32, ?", answer: "64", wrongOption: "48", hint: "32 × 2.", badHint: "32 + 16 = 48." },
-    { id: "x15", category: "math", difficulty: 1, inputType: "keypad", prompt: "60 ÷ 5 + 8 = ?", answer: "20", wrongOption: "12", hint: "12 + 8.", badHint: "60 ÷ 5 = 12 മാത്രം." },
-    { id: "x16", category: "cipher", difficulty: 1, inputType: "choice", prompt: "പൂട്ട് തുറക്കാൻ ശരിയായ താക്കോൽ കോഡ്: '1-2-3' എന്നാൽ 'A-B-C'. എങ്കിൽ '4-5-6' = ?", options: ["DEF", "EFG", "CDE", "FGH"], answer: "DEF", wrongOption: "CDE", hint: "4=D, 5=E, 6=F.", badHint: "3-ൽ നിന്നാണ് തുടങ്ങുന്നത്." },
-    { id: "x17", category: "riddle", difficulty: 2, inputType: "choice", prompt: "തന്റെ വായ കൊണ്ട് മാത്രം കുടിക്കുകയും കാലുകൾ കൊണ്ട് മാത്രം ഭക്ഷിക്കുകയും ചെയ്യുന്നത്?", options: ["മരം", "ആന", "പാമ്പ്", "മത്സ്യം"], answer: "മരം", wrongOption: "ആന", hint: "വേരുകൾ മണ്ണിൽ നിന്ന് വെള്ളം വലിച്ചെടുക്കുന്നു.", badHint: "തുമ്പിക്കൈ കൊണ്ട് വെള്ളം കുടിക്കുന്നത്." },
-    { id: "x18", category: "math", difficulty: 2, inputType: "keypad", prompt: "ഒരു സംഖ്യയെ 7 കൊണ്ട് ഗുണിച്ചപ്പോൾ 91 കിട്ടി. ആ സംഖ്യ ഏത്?", answer: "13", wrongOption: "14", hint: "91 ÷ 7.", badHint: "7 × 14 = 98 അല്ല, 91." }
-  ];
-
-  var ALL_PUZZLES = [].concat(RIDDLES, MATH, SEQUENCES, LOGIC, CIPHERS, WORDS, VISUALS, MEMORY, EXTRA);
-
-  function byId(id) {
-    for (var i = 0; i < ALL_PUZZLES.length; i++) {
-      if (ALL_PUZZLES[i].id === id) return ALL_PUZZLES[i];
+  function shuffleIdx(n, rnd) {
+    var a = []; for (var i = 0; i < n; i++) a.push(i);
+    for (var j = n - 1; j > 0; j--) { var k = Math.floor(rnd() * (j + 1)); var tmp = a[j]; a[j] = a[k]; a[k] = tmp; }
+    return a;
+  }
+  function makePerm(id, rnd) {
+    var p = get(id);
+    if (p.type === "choice" && !p.fixed) return shuffleIdx(4, rnd);
+    if (p.type === "tiles") {
+      for (var tries = 0; tries < 50; tries++) {
+        var perm = shuffleIdx(p.tiles.length, rnd);
+        if (perm.map(function (i) { return p.tiles[i]; }).join("") !== p.ans) return perm;
+      }
+      var r = []; for (var i = p.tiles.length - 1; i >= 0; i--) r.push(i); return r;
     }
     return null;
   }
 
+  function view(id, lang, perm) {
+    var p = get(id), t = I.t;
+    var v = { id: id, cat: p.cat, d: p.d, type: p.type, q: "", body: p.body || "", mem: p.mem || null, options: null, tiles: null };
+    if (p.kind === "concept") {
+      if (p.q === "q_oddword") v.q = t(lang, "q_oddword");
+      else if (p.q === "q_opposite") v.q = t(lang, "q_opposite", { w: p.t[lang][0] });
+      else v.q = p.t[lang][0];
+    } else v.q = t(lang, p.q);
+    if (p.type === "choice") {
+      var labels = optionLabels(p, lang), order = perm && !p.fixed ? perm : [0, 1, 2, 3];
+      v.options = order.map(function (i) { return { k: String(i), label: labels[i] }; });
+    }
+    if (p.type === "tiles") {
+      var ord = perm || p.tiles.map(function (_, i) { return i; });
+      v.tiles = ord.map(function (i) { return { i: i, label: p.tiles[i] }; });
+    }
+    return v;
+  }
+  function norm(s) { s = String(s == null ? "" : s).trim(); return /^\d+$/.test(s) ? String(parseInt(s, 10)) : s; }
+  function answerOf(id) { return get(id).ans; }
+  function check(id, given) { return norm(given) === norm(get(id).ans); }
+  function wrongOf(id, rnd) {
+    var p = get(id); rnd = rnd || Math.random;
+    if (p.type === "choice") { var w = []; for (var i = 0; i < 4; i++) if (String(i) !== p.ans) w.push(String(i)); return w[Math.floor(rnd() * w.length)]; }
+    if (p.type === "keypad") {
+      var n = parseInt(p.ans, 10), deltas = [1, -1, 2, -2, 10, 3];
+      for (var k = 0; k < 10; k++) { var c = n + deltas[Math.floor(rnd() * deltas.length)]; if (c >= 0 && c !== n) return String(c); }
+      return String(n + 1);
+    }
+    return null;
+  }
+  function displayVal(id, lang, val) {
+    var p = get(id);
+    if (p.type === "choice") { var labels = optionLabels(p, lang); return labels[parseInt(val, 10)]; }
+    return String(val);
+  }
+  function firstTile(id) { var p = get(id); return p.tiles ? p.tiles[0] : null; }
+  function counts(lang) {
+    var by = {}, ids = idsForLang(lang);
+    ids.forEach(function (id) { var c = BY[id].cat; by[c] = (by[c] || 0) + 1; });
+    return { total: ids.length, byCat: by };
+  }
+
   return {
-    CATEGORIES: CATEGORIES,
-    ALL_PUZZLES: ALL_PUZZLES,
-    count: ALL_PUZZLES.length,
-    byId: byId,
-    shapeSVG: shapeSVG,
+    LANG_CODES: LANG_CODES, ids: ALL_IDS, get: get, idsForLang: idsForLang, availableIn: availableIn,
+    view: view, makePerm: makePerm, answerOf: answerOf, check: check, wrongOf: wrongOf, displayVal: displayVal,
+    firstTile: firstTile, counts: counts,
+    difficulty: function (id) { return get(id).d; }, cat: function (id) { return get(id).cat; }, type: function (id) { return get(id).type; },
+    shapeSVG: shapeSVG, clockSVG: clockSVG
   };
 });
