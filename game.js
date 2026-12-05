@@ -15,7 +15,7 @@
   if (st && st.status === "ended") st = null;
   var mp = null;                    // multiplayer session (MindNet.Session) or null for solo
   var ui = { screen: lang ? "title" : "lang", modal: null, sel: null, input: "", tiles: [], memDone: {}, memReplay: {},
-    ev: null, confirm: null, flash: null, marks: {}, seenSeq: 0, roleShown: false, mpCode: N.roomFromUrl() || "", mpErr: "" };
+    ev: null, confirm: null, flash: null, marks: {}, seenSeq: 0, roleShown: false, mpCode: N.roomFromUrl() || "", mpErr: "", emoOpen: false };
 
   function G() { return mp ? mp.myGame() : st; }
   function ME() { return mp ? mp.uid : "me"; }
@@ -277,7 +277,7 @@
     var tl = inRoom && g.room ? g.room.timeLeft : 0;
     return '<header class="hud"><div class="hud-l"><b>' + esc(roomTitle(g)) + "</b><small>" + heartsHTML(g) + ' · <span id="score">' + g.score + "</span> " + esc(T("score")) + "</small></div>" +
       (inRoom ? '<div class="hud-m"><div class="timer' + (tl < 20000 ? " low" : "") + '" id="timer">⏱ ' + fmtClock(tl) + '</div><div class="fuses" id="fuses">' + fuses + "</div></div>" : "") +
-      (mp ? '<button class="icon-btn" data-act="board" aria-label="' + esc(T("mpLeaderboard")) + '">🏆</button>' : "") +
+      (mp ? emojiBar() : "") + (mp ? '<button class="icon-btn" data-act="board" aria-label="' + esc(T("mpLeaderboard")) + '">🏆</button>' : "") +
       (!g.noCase || g.status === "accuse" ? '<button class="icon-btn" data-act="suspects" aria-label="' + esc(T("suspects")) + '">🔍' + (ev ? '<span class="badge">' + ev + "</span>" : "") + "</button>" : "") +
       '<button class="icon-btn" data-act="menu" aria-label="' + esc(T("menu")) + '">☰</button></header>' +
       '<div class="mods" id="mods">' + modsHTML(g) + "</div>";
@@ -370,7 +370,7 @@
       html += '<div class="hint' + (h.oracle ? " oracle" : "") + '">' + (b ? avatarSVG(b, 26) : "") + "<span><b>" + esc(b && b.uid === ME() ? T("you") : nameOf(h.botId)) + ":</b> " + esc(hintText(h)) + (h.oracle ? " 🔮" : "") + "</span></div>";
     }
     var blind = L.hasMod(g, "blind");
-    html += '<div class="pz-actions">' +
+    html += '</div><div class="pz-actions">' +
       (blind ? '<span class="muted small">' + esc(T("blindOn")) + "</span>" : '<button class="btn ghost sm" data-act="ask">🗣️ ' + esc(T("askTeam")) + "</button>") +
       (s.owner === "H" ? '<button class="btn ghost sm" data-act="swap"' + (g.room.swaps > 0 ? "" : " disabled") + ">🔄 " + esc(T("swap", { n: g.room.swaps })) + "</button>" : "") +
       (g.tokens.skip > 0 ? '<button class="btn ghost sm" data-act="skip">⏭️ ' + esc(T("skipBtn", { n: g.tokens.skip })) + "</button>" : "") +
@@ -378,7 +378,7 @@
       (mp && v.type === "keypad" ? '<button class="btn ghost sm" data-act="tip"' + (ui.input ? "" : " disabled") + ">💬 " + esc(T("mpShareClue")) + "</button>" : "") +
       (mp && L.isMind(g, ME()) ? '<button class="btn ghost sm mind-t" data-act="mislead">🌀 ' + esc(T("mpLie")) + "</button>" +
         '<button class="btn ghost sm mind-t" data-act="corrupt"' + (g.room.corruptUsed ? " disabled" : "") + ">☠️ " + esc(T("mpCorrupt")) + "</button>" : "") +
-      "</div></div>";
+      "</div>";
     return html;
   }
   function playScreen() {
@@ -510,7 +510,7 @@
     var g = G(), r = g.result || {}, mind = L.seat(g, g.mindId), mname = nameOf(g.mindId);
     var title = r.caught ? T("caughtTitle") : (mind.kind === "human" ? T("mpMindWins") : T("escapedTitle"));
     var body = r.caught ? T("caughtBody", { name: mname }) : T("escapedBody", { name: mname, wrong: r.accused ? nameOf(r.accused) : "—" });
-    return '<section class="screen center end-screen ' + (r.caught ? "win" : "lose") + '"><h1 class="title">' + (r.caught ? "🎯 " : "🌑 ") + esc(title) + "</h1>" +
+    return '<section class="screen center end-screen' + (mp ? ' has-emo' : '') + ' ' + (r.caught ? "win" : "lose") + '">' + (mp ? emojiBar(true) : '') + '<h1 class="title">' + (r.caught ? "🎯 " : "🌑 ") + esc(title) + "</h1>" +
       '<div class="reveal"><div class="reveal-ava glitch-ava">' + avatarSVG(mind, 110) + '</div><div class="mind-lbl">' + esc(T("mindWas")) + '</div><div class="glitch big-name" data-text="' + esc(mname) + '">' + esc(mname) + "</div></div>" +
       '<p class="center-t">' + esc(body) + "</p>" + statsHTML(g) + '<p class="center-t story">' + esc(T("endlessIntro")) + "</p>" +
       '<button class="btn primary big pulse" data-act="deeper">⬇️ ' + esc(T("deeper")) + "</button>" +
@@ -528,7 +528,7 @@
       var A = mp.games.A, B = mp.games.B;
       if (A && B) { var w = (A.depth * 1e6 + A.score) >= (B.depth * 1e6 + B.score) ? "A" : "B"; race = '<p class="race-win">🏁 ' + esc(T("mpWin", { t: T("mpTeam" + w) })) + "</p>"; }
     }
-    return '<section class="screen center end-screen ' + (r.runOver ? "lose" : "win") + '"><h1 class="title">' + (r.runOver ? "💀 " : "🏁 ") + esc(T("runOver")) + "</h1>" +
+    return '<section class="screen center end-screen' + (mp ? ' has-emo' : '') + ' ' + (r.runOver ? "lose" : "win") + '">' + (mp ? emojiBar(true) : '') + '<h1 class="title">' + (r.runOver ? "💀 " : "🏁 ") + esc(T("runOver")) + "</h1>" +
       '<p class="center-t">' + esc(T("runOverBody", { d: g.depth + 1, s: g.score })) + "</p>" + (ui.newBest ? '<p class="new-best">🏆 ' + esc(T("newBest")) + "</p>" : "") + race + statsHTML(g) +
       '<p class="muted">🏆 ' + esc(T("best")) + ": " + esc(T("depth")) + " " + best.depth + " · " + best.score + "</p>" + (mp ? boardInline(g) : "") +
       (mp ? (mp.isHost ? '<button class="btn primary big" data-act="mpAgain">🔁 ' + esc(T("playAgain")) + "</button>" : "") + '<button class="btn ghost" data-act="mpLeave">🚪 ' + esc(T("mpLeave")) + "</button>"
@@ -554,8 +554,12 @@
     var el = document.getElementById(id), r = el ? el.getBoundingClientRect() : null;
     FX.burst(r ? r.left + r.width / 2 : innerWidth / 2, r ? r.top + Math.min(r.height / 2, 120) : innerHeight / 2, big);
   }
-  function emojiBar() {
-    return '<div class="emoji-bar">' + ["👍", "😂", "😱", "🔥", "🤔", "👀"].map(function (e) { return '<button class="emo" data-act="emoji" data-v="' + e + '">' + e + "</button>"; }).join("") + "</div>";
+  function emojiBar(solo) {
+    if (!mp) return "";
+    var pop = ui.emoOpen ? '<div class="emo-pop" role="menu">' + ["👍", "😂", "😱", "🔥", "🤔", "👀"].map(function (e) {
+      return '<button type="button" class="emo" data-act="emoji" data-v="' + e + '">' + e + "</button>";
+    }).join("") + "</div>" : "";
+    return '<div class="emo-dock' + (solo ? " emo-dock-solo" : "") + '"><button type="button" class="icon-btn emo-tog" data-act="emoToggle" aria-expanded="' + (ui.emoOpen ? "true" : "false") + '" aria-label="' + esc(T("mpReact")) + '" title="' + esc(T("mpReact")) + '">😀</button>' + pop + "</div>";
   }
   function showEmoji(p) {
     var d = document.createElement("div"); d.className = "emo-float";
@@ -579,7 +583,6 @@
     else if (g.status === "accuse") h = accuseScreen();
     else if (g.status === "reveal") h = revealScreen();
     else h = endScreen();
-    if (mp && g && ui.screen === "game") h += emojiBar();
     if (ui.modal === "rules") h += rulesModal();
     else if (ui.modal === "menu") h += menuModal();
     else if (ui.modal === "ask" && g && g.room) h += askModal();
@@ -748,7 +751,9 @@
   }
 
   app.addEventListener("click", function (e) {
-    var el = e.target.closest("[data-act]"); if (!el || el.disabled) return;
+    var el = e.target.closest("[data-act]");
+    if (ui.emoOpen && !e.target.closest(".emo-dock")) { ui.emoOpen = false; if (!el) { render(); return; } }
+    if (!el || el.disabled) return;
     var act0 = el.getAttribute("data-act"), v = el.getAttribute("data-v"), n = parseInt(el.getAttribute("data-n"), 10);
     if (act0 === "backdrop") { if (e.target !== el) return; if (G() && G().tamper && !ui.modal) return; ui.modal = null; ui.confirm = null; render(); return; }
     if (act0 !== "key" && act0 !== "evkey" && act0 !== "mpSet") sfx("tap");
@@ -859,7 +864,8 @@
       case "mpTeam": mp.switchTeam(); break;
       case "mpStart": mp.start(lang); break;
       case "mpAgain": mp.restart(); ui.screen = "lobby"; render(); break;
-      case "emoji": mp.emoji(v); break;
+      case "emoToggle": ui.emoOpen = !ui.emoOpen; render(); break;
+      case "emoji": mp.emoji(v); ui.emoOpen = false; render(); break;
     }
   });
   document.addEventListener("visibilitychange", function () { if (document.hidden) save(); });

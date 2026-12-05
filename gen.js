@@ -93,26 +93,27 @@
     var total = terms.reduce(function (s, t) { return s + t.sign * t.v; }, 0);
     for (var j = 1; j < terms.length && total < 0; j++) if (terms[j].sign < 0) { terms[j].sign = 1; total += 2 * terms[j].v; }
     var body = terms.map(function (t, i) { return (i === 0 ? "" : t.sign > 0 ? " + " : " − ") + t.s; }).join("") + " = ?";
-    return { cat: "math", type: "keypad", q: "q_calc", body: body, ans: String(total) };
+    var span = Math.max(4, Math.abs(Math.round(total / 8)) || 4);
+    return { cat: "math", type: "keypad", q: "q_calc", body: body, ans: String(total), tip: { k: "arith", mid: terms[0].v, lo: total - span, hi: total + span } };
   };
 
   GEN.seq = function (d, x) {
     var fams = ["arith"];
     if (d >= 2) fams.push("geo"); if (d >= 3) fams.push("second", "sq"); if (d >= 4) fams.push("alt", "fib");
     if (d >= 5) fams.push("lin", "cube"); if (d >= 7) fams.push("fact");
-    var fam = x.pick(fams), L = d < 4 ? 5 : 6, t = [], i;
-    if (fam === "arith") { var k = x.int(2, 2 + d) * (d >= 3 && x.chance(0.3) ? -1 : 1), a = k < 0 ? -k * L + x.int(1, 10 + d) : x.int(1, 5 + 3 * d); for (i = 0; i < L; i++) t.push(a + k * i); }
-    else if (fam === "geo") { var r = x.int(2, d >= 6 ? 4 : 3), g = x.int(1, 3 + d); L = 5; for (i = 0; i < L; i++) t.push(g * Math.pow(r, i)); }
+    var fam = x.pick(fams), L = d < 4 ? 5 : 6, t = [], i, rk = 0;
+    if (fam === "arith") { var k = x.int(2, 2 + d) * (d >= 3 && x.chance(0.3) ? -1 : 1), a = k < 0 ? -k * L + x.int(1, 10 + d) : x.int(1, 5 + 3 * d); rk = k; for (i = 0; i < L; i++) t.push(a + k * i); }
+    else if (fam === "geo") { var r = x.int(2, d >= 6 ? 4 : 3), g = x.int(1, 3 + d); rk = r; L = 5; for (i = 0; i < L; i++) t.push(g * Math.pow(r, i)); }
     else if (fam === "second") { var v = x.int(1, 5 + d), df = x.int(1, 2 + d), inc = x.int(1, 1 + Math.floor(d / 2)); for (i = 0; i < L; i++) { t.push(v); v += df; df += inc; } }
     else if (fam === "sq") { var n0 = x.int(1, 2 + Math.floor(d / 2)), c = x.int(-Math.min(3, n0 * n0), 5 + d); for (i = 0; i < L; i++) t.push((n0 + i) * (n0 + i) + c); }
     else if (fam === "alt") { L = 8; var a1 = x.int(1, 9 + d), k1 = x.int(1, 3 + d), a2 = x.int(10, 30 + d * 2), k2 = -x.int(1, 3); if (x.chance(0.5)) k2 = x.int(2, 4 + d); for (i = 0; i < L; i++) t.push(i % 2 === 0 ? a1 + k1 * (i / 2) : a2 + k2 * ((i - 1) / 2)); if (t.some(function (y) { return y < 0; })) return GEN.seq(d, x); }
     else if (fam === "fib") { var f0 = x.int(1, 3 + d), f1 = x.int(1, 3 + d); t = [f0, f1]; while (t.length < L) t.push(t[t.length - 1] + t[t.length - 2]); }
-    else if (fam === "lin") { L = 5; var m = x.int(2, 3), cc = x.pick([-3, -2, -1, 1, 2, 3, 4, 5]), y = x.int(2, 5); for (i = 0; i < L; i++) { t.push(y); y = y * m + cc; } if (t.some(function (z) { return z <= 0; })) return GEN.seq(d, x); }
+    else if (fam === "lin") { L = 5; var m = x.int(2, 3), cc = x.pick([-3, -2, -1, 1, 2, 3, 4, 5]), y = x.int(2, 5); rk = m; for (i = 0; i < L; i++) { t.push(y); y = y * m + cc; } if (t.some(function (z) { return z <= 0; })) return GEN.seq(d, x); }
     else if (fam === "cube") { L = 5; var c0 = x.int(1, 3), off = x.int(0, d); for (i = 0; i < L; i++) t.push(Math.pow(c0 + i, 3) + off); }
     else if (fam === "fact") { L = 5; var st = x.int(1, 3), cur = st; t.push(cur); for (i = 2; t.length < L; i++) { cur *= i; t.push(cur); } }
     var miss = (d < 3 || fam === "alt") ? L - 1 : x.int(2, L - 1);
-    var ans = t[miss];
-    return { cat: "sequence", type: "keypad", q: "q_seq", body: t.map(function (v, k) { return k === miss ? "?" : v; }).join(", "), ans: String(ans) };
+    var ans = t[miss], prev = t[miss > 0 ? miss - 1 : 0];
+    return { cat: "sequence", type: "keypad", q: "q_seq", body: t.map(function (v, k) { return k === miss ? "?" : v; }).join(", "), ans: String(ans), tip: { k: "seq", fam: fam, rk: rk, prev: prev } };
   };
 
   var SYMSETS = [["🔺", "⬛", "🟢", "⭐"], ["🍎", "🍌", "🍇", "🍒"], ["🔑", "🔒", "🗝️", "🚪"], ["🕯️", "💀", "🦉", "🌙"], ["⚙️", "🔩", "🔧", "🧲"], ["🎲", "🎯", "🃏", "🎴"], ["👁️", "👄", "👂", "✋"], ["🐟", "🐸", "🐍", "🦂"]];
@@ -137,7 +138,8 @@
     var expr = syms[parts[0]]; for (var e = 1; e < len; e++) expr += " " + ops[e - 1] + " " + syms[parts[e]];
     if (lines.some(function (ln) { return ln.split(" = ")[0] === expr; }) || len < 2) return GEN.sym(d, x);
     lines.push(expr + " = ?");
-    return { cat: "logic", type: "keypad", q: "q_sym", body: lines.join("<br>"), ans: String(sum) };
+    var sp = Math.max(4, Math.abs(Math.round(sum / 8)) || 4);
+    return { cat: "logic", type: "keypad", q: "q_sym", body: lines.join("<br>"), ans: String(sum), tip: { k: "sym", first: lines[0], lo: sum - sp, hi: sum + sp } };
   };
 
   function toRoman(n) { var m = [[1000, "M"], [900, "CM"], [500, "D"], [400, "CD"], [100, "C"], [90, "XC"], [50, "L"], [40, "XL"], [10, "X"], [9, "IX"], [5, "V"], [4, "IV"], [1, "I"]], s = ""; m.forEach(function (p) { while (n >= p[0]) { s += p[1]; n -= p[0]; } }); return s; }
@@ -146,18 +148,18 @@
   GEN.code = function (d, x) {
     var vars = ["bin", "roman"]; if (d >= 2) vars.push("letters", "shift"); if (d >= 3) vars.push("rule");
     var kind = x.pick(vars);
-    if (kind === "bin") { var bits = cap(3 + Math.floor(d / 2), 12), val = x.int(Math.pow(2, bits - 1), Math.pow(2, bits) - 1); return { cat: "cipher", type: "keypad", q: "q_binary", body: val.toString(2) + "₂", ans: String(val) }; }
+    if (kind === "bin") { var bits = cap(3 + Math.floor(d / 2), 12), val = x.int(Math.pow(2, bits - 1), Math.pow(2, bits) - 1); return { cat: "cipher", type: "keypad", q: "q_binary", body: val.toString(2) + "₂", ans: String(val), tip: { k: "bin", bits: bits, even: val % 2 === 0, lo: Math.pow(2, bits - 1), hi: Math.pow(2, bits) - 1 } }; }
     if (kind === "roman") {
       var mx = cap(10 + d * 25, 3999);
-      if (d >= 4 && x.chance(0.4)) { var a = x.int(1, Math.floor(mx / 2)), b = x.int(1, Math.floor(mx / 2)); return { cat: "cipher", type: "keypad", q: "q_roman", body: toRoman(a) + " + " + toRoman(b) + " = ?", ans: String(a + b) }; }
-      var r = x.int(Math.max(4, Math.floor(mx / 3)), mx); return { cat: "cipher", type: "keypad", q: "q_roman", body: toRoman(r) + " = ?", ans: String(r) };
+      if (d >= 4 && x.chance(0.4)) { var a = x.int(1, Math.floor(mx / 2)), b = x.int(1, Math.floor(mx / 2)); var tot = a + b, sp = Math.max(6, Math.round(tot / 8) || 6); return { cat: "cipher", type: "keypad", q: "q_roman", body: toRoman(a) + " + " + toRoman(b) + " = ?", ans: String(tot), tip: { k: "roman", add: 1, lo: tot - sp, hi: tot + sp } }; }
+      var r = x.int(Math.max(4, Math.floor(mx / 3)), mx), sp = Math.max(6, Math.round(r / 8) || 6); return { cat: "cipher", type: "keypad", q: "q_roman", body: toRoman(r) + " = ?", ans: String(r), tip: { k: "roman", add: 0, lo: r - sp, hi: r + sp } };
     }
-    if (kind === "letters") { var len = cap(2 + Math.floor(d / 3), 7), w = "", s = 0; for (var i = 0; i < len; i++) { var c = x.int(1, 26); s += c; w += String.fromCharCode(64 + c); } return { cat: "cipher", type: "keypad", q: "q_letters", body: w + " → ?", ans: String(s) }; }
+    if (kind === "letters") { var len = cap(2 + Math.floor(d / 3), 7), w = "", s = 0, c0 = 0; for (var i = 0; i < len; i++) { var c = x.int(1, 26); if (!i) c0 = c; s += c; w += String.fromCharCode(64 + c); } return { cat: "cipher", type: "keypad", q: "q_letters", body: w + " → ?", ans: String(s), tip: { k: "letters", ch: w.charAt(0), n: c0, len: len, max: 26 * len } }; }
     if (kind === "shift") {
       var k = x.int(1, 9), L = cap(3 + Math.floor(d / 4), 7), mkNum = function () { var t = String(x.int(1, 9)); while (t.length < L) t += x.int(0, 9); return t; };
       var sh = function (t) { return t.split("").map(function (ch) { return (+ch + k) % 10; }).join(""); };
       var e1 = mkNum(), e2 = mkNum(), qn = mkNum();
-      return { cat: "cipher", type: "keypad", q: "q_shift", body: e1 + " → " + sh(e1) + "<br>" + e2 + " → " + sh(e2) + "<br>" + qn + " → ?", ans: sh(qn) };
+      return { cat: "cipher", type: "keypad", q: "q_shift", body: e1 + " → " + sh(e1) + "<br>" + e2 + " → " + sh(e2) + "<br>" + qn + " → ?", ans: sh(qn), tip: { k: "shift", rk: k, a: qn.charAt(0), b: sh(qn).charAt(0) } };
     }
     // rule: f(n) from a family; examples must pin down a single answer
     var fams = [];
@@ -174,7 +176,7 @@
       var answers = {};
       fams.forEach(function (fm) { if (ex.every(function (e) { return fm.f(e) === rule.f(e); })) answers[fm.f(qv)] = 1; });
       if (Object.keys(answers).length !== 1) continue;
-      return { cat: "cipher", type: "keypad", q: "q_code", body: ex.map(function (e) { return e + " → " + rule.f(e); }).join("<br>") + "<br>" + qv + " → ?", ans: String(rule.f(qv)) };
+      return { cat: "cipher", type: "keypad", q: "q_code", body: ex.map(function (e) { return e + " → " + rule.f(e); }).join("<br>") + "<br>" + qv + " → ?", ans: String(rule.f(qv)), tip: { k: "rule", id: rule.id, ex: ex[0] + " → " + rule.f(ex[0]), qv: qv } };
     }
     return GEN.code(Math.min(d, 2), x);
   };
@@ -185,22 +187,23 @@
     if (d >= 6 && x.chance(0.55)) {
       var ah = x.int(1, cap(2 + Math.floor(d / 3), 11)), am = d >= 9 ? x.int(1, 59) : x.int(1, 11) * 5;
       var tot = (h % 12) * 60 + m + ah * 60 + am, rh = Math.floor(tot / 60) % 12, rm = tot % 60; if (rh === 0) rh = 12;
-      return { cat: "clock", type: "keypad", q: "q_clock_add", qv: { h: ah, m: am }, body: clockSVG(h, m, 140), ans: String(rh * 100 + rm) };
+      return { cat: "clock", type: "keypad", q: "q_clock_add", qv: { h: ah, m: am }, body: clockSVG(h, m, 140), ans: String(rh * 100 + rm), tip: { k: "clock", add: 1, h: h, m: m, ah: ah, am: am, rm: rm } };
     }
-    return { cat: "clock", type: "keypad", q: "q_clock", body: clockSVG(h, m, 140), ans: String(h * 100 + m) };
+    return { cat: "clock", type: "keypad", q: "q_clock", body: clockSVG(h, m, 140), ans: String(h * 100 + m), tip: { k: "clock", add: 0, h: h, m: m } };
   };
 
   var LET = "ABCDEFGHI";
   GEN.odd = function (d, x) {
     var n = d <= 3 ? 4 : d <= 6 ? 6 : 9, odd = x.int(0, n - 1), items = [], i;
     var chiral = ["flag", "key", "ell"], all = ["tri", "sq", "cir", "hex", "star", "arrow", "flag", "key", "moon", "ell"];
+    var why = "shape";
     if (d <= 1) { var k1 = x.pick(all), k2; do { k2 = x.pick(all); } while (k2 === k1); for (i = 0; i < n; i++) items.push([i === odd ? k2 : k1, GOLD, 0, false]); }
-    else if (d === 2) { var k = x.pick(all), c2 = x.pick([RED, BLUE, GREEN]); for (i = 0; i < n; i++) items.push([k, i === odd ? c2 : GOLD, 0, false]); }
-    else if (d <= 5) { var kc = x.pick(chiral.concat(["arrow"])), base = x.pick([0, 90, 180, 270]), delta = d === 3 ? 180 : x.pick([90, 270]); for (i = 0; i < n; i++) items.push([kc, GOLD, i === odd ? (base + delta) % 360 : base, false]); }
-    else { var km = x.pick(chiral), step = d >= 9 ? 45 : 90; for (i = 0; i < n; i++) items.push([km, GOLD, x.int(0, 360 / step - 1) * step, i === odd]); }
+    else if (d === 2) { why = "color"; var k = x.pick(all), c2 = x.pick([RED, BLUE, GREEN]); for (i = 0; i < n; i++) items.push([k, i === odd ? c2 : GOLD, 0, false]); }
+    else if (d <= 5) { why = "turn"; var kc = x.pick(chiral.concat(["arrow"])), base = x.pick([0, 90, 180, 270]), delta = d === 3 ? 180 : x.pick([90, 270]); for (i = 0; i < n; i++) items.push([kc, GOLD, i === odd ? (base + delta) % 360 : base, false]); }
+    else { why = "flip"; var km = x.pick(chiral), step = d >= 9 ? 45 : 90; for (i = 0; i < n; i++) items.push([km, GOLD, x.int(0, 360 / step - 1) * step, i === odd]); }
     var cols = n === 4 ? 4 : 3;
     var body = '<div class="vis-grid c' + cols + '">' + items.map(function (it, idx) { return '<div class="vis-cell"><span class="vis-lbl">' + LET[idx] + "</span>" + shapeSVG(it[0], it[1], it[2], it[3]) + "</div>"; }).join("") + "</div>";
-    return { cat: "visual", type: "choice", q: "q_odd", body: body, opts: LET.slice(0, n).split(""), ans: String(odd), fixed: true };
+    return { cat: "visual", type: "choice", q: "q_odd", body: body, opts: LET.slice(0, n).split(""), ans: String(odd), fixed: true, tip: { k: "odd", why: why, letter: LET[odd] } };
   };
 
   GEN.count = function (d, x) {
@@ -211,7 +214,7 @@
       for (var i = 1; i <= k; i++) s += '<line x1="80" y1="10" x2="' + (10 + 140 * i / (k + 1)).toFixed(1) + '" y2="100"' + st + "/>";
       for (var h = 1; h <= m; h++) { var y = 10 + 90 * h / (m + 1), half = 70 * (y - 10) / 90; s += '<line x1="' + (80 - half).toFixed(1) + '" y1="' + y.toFixed(1) + '" x2="' + (80 + half).toFixed(1) + '" y2="' + y.toFixed(1) + '"' + st + "/>"; }
       // each horizontal band adds one triangle per pair of apex lines (k inner lines + 2 sides)
-      return { cat: "visual", type: "keypad", q: "q_count_tri", body: s + "</svg>", ans: String((m + 1) * (k + 1) * (k + 2) / 2) };
+      return { cat: "visual", type: "keypad", q: "q_count_tri", body: s + "</svg>", ans: String((m + 1) * (k + 1) * (k + 2) / 2), tip: { k: "tri", rays: k, bands: m } };
     }
     if (kind === "grid") {
       var gmax = cap(2 + Math.floor(d / 3), 6), r = d >= 4 ? x.int(2, gmax) : gmax, c = d >= 4 ? x.int(2, gmax) : gmax;
@@ -225,9 +228,9 @@
         for (var b = 1; b < r; b++) sv += '<line x1="' + x0.toFixed(1) + '" y1="' + (y0 + b * cs).toFixed(1) + '" x2="' + (x0 + W).toFixed(1) + '" y2="' + (y0 + b * cs).toFixed(1) + '"' + st + "/>";
       }
       var tot = 0; for (var q = 1; q <= Math.min(r, c); q++) tot += (r - q + 1) * (c - q + 1);
-      return { cat: "visual", type: "keypad", q: "q_count_sq", body: sv + "</svg>", ans: String(tot), rc: [r, c] };
+      return { cat: "visual", type: "keypad", q: "q_count_sq", body: sv + "</svg>", ans: String(tot), rc: [r, c], tip: { k: "sq", r: r, c: c, small: r * c } };
     }
-    if (kind === "dice") { var nd = cap(2 + Math.floor(d / 3), 6), vals = []; for (var v = 0; v < nd; v++) vals.push(x.int(1, 6)); return { cat: "visual", type: "keypad", q: "q_dots", body: diceSVG(vals), ans: String(vals.reduce(function (a, b) { return a + b; }, 0)) }; }
+    if (kind === "dice") { var nd = cap(2 + Math.floor(d / 3), 6), vals = []; for (var v = 0; v < nd; v++) vals.push(x.int(1, 6)); var totD = vals.reduce(function (a, b) { return a + b; }, 0), spD = Math.max(3, Math.round(totD / 5) || 3); return { cat: "visual", type: "keypad", q: "q_dots", body: diceSVG(vals), ans: String(totD), tip: { k: "dice", n: nd, one: vals[0], lo: totD - spD, hi: totD + spD } }; }
     var N = cap(6 + 2 * d, 34), cells = x.shuffle(Array.apply(null, Array(36)).map(function (_, i2) { return i2; })).slice(0, N), stars = 0, svg = '<svg class="vis-diagram wide" viewBox="0 0 240 240" aria-hidden="true">';
     cells.forEach(function (c) {
       var cx = (c % 6) * 40 + 20 + x.int(-6, 6), cy = Math.floor(c / 6) * 40 + 20 + x.int(-6, 6), kind2 = x.pick(["star", "star", "cir", "tri", d >= 5 ? "hex" : "sq"]), rot = d >= 4 ? x.int(0, 7) * 45 : 0, sc = d >= 6 ? 0.55 + x.f() * 0.25 : 0.75;
@@ -235,7 +238,8 @@
       svg += '<g transform="translate(' + (cx - 24 * sc) + " " + (cy - 24 * sc) + ") scale(" + sc.toFixed(2) + ')">' + shapeSVG(kind2, GOLD, rot).replace(/^<svg[^>]*>/, "").replace(/<\/svg>$/, "") + "</g>";
     });
     if (!stars) return GEN.count(d, x);
-    return { cat: "visual", type: "keypad", q: "q_count_star", body: svg + "</svg>", ans: String(stars) };
+    var loS = Math.max(1, stars - Math.max(2, Math.ceil(stars / 5))), hiS = stars + Math.max(2, Math.ceil(stars / 5));
+    return { cat: "visual", type: "keypad", q: "q_count_star", body: svg + "</svg>", ans: String(stars), tip: { k: "stars", lo: loS, hi: hiS } };
   };
 
   var MEMSYM = ["🔑", "🕯️", "💀", "🌙", "⭐", "🦉", "🔔", "🗝️", "🧪", "📜", "⚡", "👁️"];
@@ -244,7 +248,7 @@
     if (x.chance(0.25)) {
       var sl = cap(3 + Math.floor(d / 3), 8), seq = x.shuffle(MEMSYM).slice(0, sl), k = x.int(1, sl), right = seq[k - 1];
       var wrong = x.shuffle(seq.filter(function (s) { return s !== right; })).slice(0, 3), opts = x.shuffle([right].concat(wrong));
-      return { cat: "memory", type: "choice", q: "q_mem_kth_sym", qv: { k: k }, body: "", mem: { show: seq.join(" "), ms: ms }, opts: opts, ans: String(opts.indexOf(right)), fixed: true };
+      return { cat: "memory", type: "choice", q: "q_mem_kth_sym", qv: { k: k }, body: "", mem: { show: seq.join(" "), ms: ms }, opts: opts, ans: String(opts.indexOf(right)), fixed: true, tip: { k: "mem", n: sl, first: seq[0] } };
     }
     var digs = []; for (var i = 0; i < len; i++) digs.push(x.int(i === 0 ? 1 : 0, 9));
     var kinds = ["code", "max", "kth"]; if (d >= 2) kinds.push("reverse", "sum"); if (d >= 4) kinds.push("count");
@@ -255,7 +259,7 @@
     else if (kind === "max") out = { q: "q_mem_max", ans: String(Math.max.apply(null, digs)) };
     else if (kind === "kth") { var kk = x.int(1, len); out = { q: "q_mem_kth", qv: { k: kk }, ans: String(digs[kk - 1]) }; }
     else { var dg = digs[x.int(0, len - 1)]; digs[x.int(0, len - 1)] = dg; show = digs.join(" "); out = { q: "q_mem_count", qv: { x: dg }, ans: String(digs.filter(function (z) { return z === dg; }).length) }; }
-    return { cat: "memory", type: "keypad", q: out.q, qv: out.qv, body: "", mem: { show: show, ms: ms }, ans: out.ans };
+    return { cat: "memory", type: "keypad", q: out.q, qv: out.qv, body: "", mem: { show: show, ms: ms }, ans: out.ans, tip: { k: "mem", n: len, first: String(digs[0]) } };
   };
 
   function feedback(guess, secret) { var g = 0, y = 0; for (var i = 0; i < guess.length; i++) { if (guess[i] === secret[i]) g++; else if (secret.indexOf(guess[i]) >= 0) y++; } return g + "," + y; }
@@ -286,7 +290,9 @@
         for (var a = 0; a < g; a++) marks += "🟢"; for (var b = 0; b < y; b++) marks += "🟡"; if (!marks) marks = "❌";
         return '<div class="lock-row"><b>' + c[0].join(" ") + "</b><span>" + marks + "</span></div>";
       }).join("") + "</div>";
-      return { cat: "lock", type: "keypad", q: "q_lock", qv: { n: L }, note: "lock_legend", body: body, ans: secret.join("") };
+      var digs = [0,1,2,3,4,5,6,7,8,9].filter(function (d0) { return d0 !== secret[0]; });
+      var decoy = x.shuffle(digs).slice(0, 2);
+      return { cat: "lock", type: "keypad", q: "q_lock", qv: { n: L }, note: "lock_legend", body: body, ans: secret.join(""), tip: { k: "lock", n: L, pool: x.shuffle([secret[0]].concat(decoy)) } };
     }
     return GEN.lock(1, x);
   };
@@ -318,7 +324,7 @@
       var answers = {}; fits.forEach(function (r) { answers[r.f(rows[2][0], rows[2][1])] = 1; });
       if (Object.keys(answers).length !== 1) continue;
       var body = '<div class="matrix">' + rows.map(function (r, ri) { return r.map(function (v, ci) { return "<span" + (ri === 2 && ci === 2 ? ' class="q"' : "") + ">" + (ri === 2 && ci === 2 ? "?" : v) + "</span>"; }).join(""); }).join("") + "</div>";
-      return { cat: "matrix", type: "keypad", q: "q_matrix", body: body, ans: String(rows[2][2]) };
+      return { cat: "matrix", type: "keypad", q: "q_matrix", body: body, ans: String(rows[2][2]), tip: { k: "matrix", rule: rule.id, a: rows[2][0], b: rows[2][1] } };
     }
     return GEN.matrix(1, x);
   };
@@ -372,7 +378,8 @@
       if (clues.length < Math.min(k - 1, 2 + Math.floor(d / 4))) continue;
       var lines = x.shuffle(clues).map(function (c) { return c.g ? LETTERS[c.b] + " = " + LETTERS[c.a] + " + " + c.g : LETTERS[c.a] + " &gt; " + LETTERS[c.b]; });
       var opts = []; for (var i = 0; i < k; i++) opts.push(LETTERS[i]);
-      return { cat: "order", type: "choice", q: "q_order", qv: { p: p + 1 }, note: "order_legend", body: '<div class="logic-lines">' + lines.join("<br>") + "</div>", opts: opts, ans: String(target), fixed: true, clues: clues, k: k };
+      var wrongL = opts.filter(function (_, i) { return i !== target; });
+      return { cat: "order", type: "choice", q: "q_order", qv: { p: p + 1 }, note: "order_legend", body: '<div class="logic-lines">' + lines.join("<br>") + "</div>", opts: opts, ans: String(target), fixed: true, clues: clues, k: k, tip: { k: "order", pos: p + 1, not: x.pick(wrongL) } };
     }
     return GEN.seq(d, x);
   };
@@ -423,7 +430,8 @@
         if (s.t === "diff") return who + (s.y + 1) + " ≠ " + (s.z + 1);
         return who + "🤥 × " + s.v;
       });
-      return { cat: "liar", type: "keypad", q: "q_liar", note: "liar_legend", body: '<div class="logic-lines">' + lines.join("<br>") + "</div>", ans: liars.length ? liars.join("") : "0", stmts: stmts, n: n };
+      var truth = []; for (var ti = 0; ti < n; ti++) if (asg[ti]) truth.push(ti + 1);
+      return { cat: "liar", type: "keypad", q: "q_liar", note: "liar_legend", body: '<div class="logic-lines">' + lines.join("<br>") + "</div>", ans: liars.length ? liars.join("") : "0", stmts: stmts, n: n, tip: { k: "liar", n: n, nLiar: liars.length, truth: truth[0] || 0, liar: liars[0] || 0 } };
     }
     return GEN.seq(d, x);
   };
@@ -485,7 +493,7 @@
       if (valid !== wantYes) continue;
       var line = function (f) { return "{{s_" + f.t + "|" + sets[f.a] + "|" + sets[f.b] + "}}"; };
       return { cat: "syllog", type: "choice", q: "q_syl", body: '<div class="logic-lines">' + prem.map(line).join("<br>") + '</div><div class="syl-concl">➜ ' + line(concl) + "</div>",
-        opts: ["@r_yes", "@r_no"], ans: valid ? "0" : "1", fixed: true, prem: prem, concl: concl, nS: nS };
+        opts: ["@r_yes", "@r_no"], ans: valid ? "0" : "1", fixed: true, prem: prem, concl: concl, nS: nS, tip: { k: "syl" } };
     }
     return GEN.seq(d, x);
   };
@@ -547,7 +555,8 @@
       var opts = []; for (var k = 0; k < n; k++) opts.push(LETTERS[k]);
       return { cat: "grid", type: "choice", q: "q_grid", qv: { x: sym(askC, askI) }, note: "grid_legend",
         body: '<div class="grid-items">' + opts.join(" ") + " · " + items.join(" · ") + '</div><div class="logic-lines">' + lines.join("<br>") + "</div>",
-        opts: opts, ans: String(askP), fixed: true, clues: clues, n: n, nc: nc, askC: askC, askI: askI };
+        opts: opts, ans: String(askP), fixed: true, clues: clues, n: n, nc: nc, askC: askC, askI: askI,
+        tip: { k: "grid", item: sym(askC, askI), not: opts[(askP + 1) % n] } };
     }
     return GEN.seq(d, x);
   };

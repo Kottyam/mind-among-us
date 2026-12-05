@@ -57,6 +57,11 @@ button:disabled { cursor: default; opacity: .45; }
 
 /* ---- HUD ---- */
 .hud { display: flex; align-items: center; gap: 8px; background: rgba(22,17,20,.85); border: 1px solid var(--line-soft); border-radius: 14px; padding: 8px 10px; position: sticky; top: calc(4px + var(--safe-top)); z-index: 5; backdrop-filter: blur(6px); }
+html { scroll-padding-top: calc(76px + var(--safe-top)); }
+@media (max-width: 400px) {
+  .hud { gap: 5px; padding: 6px 8px; }
+}
+
 .hud-l { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.2; }
 .hud-l b { font-size: .98rem; color: var(--gold); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .hud-l small { color: var(--dim); font-size: .72rem; }
@@ -173,6 +178,23 @@ button:disabled { cursor: default; opacity: .45; }
 @keyframes shrink { from { transform: scaleX(1); } to { transform: scaleX(0); } }
 .hint { display: flex; gap: 8px; align-items: center; background: #1a1418; border: 1px solid var(--line); border-left: 3px solid var(--gold); border-radius: 10px; padding: 8px 10px; font-size: .9rem; animation: bubbleIn .35s ease; }
 .pz-actions { display: flex; gap: 8px; justify-content: space-between; flex-wrap: wrap; }
+/* Keep Ask / Swap / skip tappable on short phones instead of sitting under the fold. */
+.play-screen { padding-bottom: calc(62px + var(--safe-bot)); animation: playIn .45s ease both; }
+@keyframes playIn { from { opacity: 0; } to { opacity: 1; } }
+.play-screen .pz-actions {
+  position: fixed;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(560px, 100%);
+  box-sizing: border-box;
+  bottom: 0;
+  z-index: 6;
+  justify-content: center;
+  padding: 8px 12px calc(10px + var(--safe-bot));
+  background: rgba(14, 10, 12, .94);
+  border-top: 1px solid var(--line-soft);
+  backdrop-filter: blur(8px);
+}
 .big-ok { font-size: 1.2rem; color: var(--ok); margin: 0 0 6px; }
 .waiting { gap: 10px; }
 .spinner { width: 34px; height: 34px; border-radius: 50%; border: 3px solid var(--line); border-top-color: var(--gold); animation: spin 1s linear infinite; }
@@ -333,7 +355,9 @@ body { background-attachment: fixed; }
 .shake-s { animation: shake .4s ease; } .shake-l { animation: shakeL .5s ease; }
 @keyframes shakeL { 15% { transform: translate(-10px, 3px); } 35% { transform: translate(9px, -4px); } 55% { transform: translate(-6px, 2px); } 75% { transform: translate(4px, -1px); } }
 .pz-card { box-shadow: 0 0 0 1px var(--line-soft), 0 10px 40px -18px var(--room-glow); }
-body.fx-dark #app { filter: brightness(.9) contrast(1.05); }
+/* A filter on #app would turn position:fixed descendants (Ask/Swap bar) into
+   app-relative elements and park them under the fold on short phones. */
+body.fx-dark::after { content: ""; position: fixed; inset: 0; background: rgba(0,0,0,.1); pointer-events: none; z-index: 2; }
 /* HUD */
 .hud-m { display: flex; flex-direction: column; align-items: flex-end; gap: 1px; }
 .timer.low { color: #ff8a7a; animation: pulseT 1s infinite; font-weight: 700; }
@@ -415,10 +439,14 @@ body.fx-dark #app { filter: brightness(.9) contrast(1.05); }
 .race-t { display: flex; flex-direction: column; align-items: center; border: 1px solid; border-radius: 12px; padding: 8px; }
 .race-win { color: var(--gold); font-weight: 700; font-size: 1.1rem; }
 .new-best { color: var(--gold); font-weight: 800; animation: pinPop .5s ease; }
-.emoji-bar { position: fixed; right: 8px; bottom: calc(70px + var(--safe-bot)); z-index: 30; display: flex; flex-direction: column; gap: 4px; background: rgba(22,17,20,.75); border: 1px solid var(--line-soft); border-radius: 14px; padding: 4px; backdrop-filter: blur(4px); }
-.emo { background: none; border: 0; font-size: 1.25rem; padding: 4px; border-radius: 9px; }
-.emo:active { transform: scale(1.3); }
-#emofx { position: fixed; inset: 0; pointer-events: none; z-index: 45; overflow: hidden; }
+.emo-dock { position: relative; flex: none; }
+.emo-dock-solo { position: absolute; top: 0; right: 0; z-index: 6; }
+.screen.has-emo { position: relative; padding-top: max(52px, 6vh); }
+.emo-pop { position: absolute; top: 50%; right: calc(100% + 6px); transform: translateY(-50%); z-index: 8; display: flex; flex-wrap: wrap; width: 132px; gap: 2px; background: rgba(22,17,20,.96); border: 1px solid var(--line); border-radius: 14px; padding: 6px; box-shadow: var(--shadow); }
+.emo { background: none; border: 0; font-size: 1.3rem; width: 38px; height: 38px; padding: 0; border-radius: 9px; display: grid; place-items: center; }
+.emo:active { transform: scale(1.15); }
+#emofx { position: fixed; inset: 0; pointer-events: none !important; z-index: 45; overflow: hidden; }
+.emo-float, .emo-float * { pointer-events: none !important; }
 .emo-float { position: absolute; bottom: 70px; display: flex; flex-direction: column; align-items: center; animation: emoUp 2.6s ease-out forwards; }
 .emo-float .e { font-size: 2.2rem; } .emo-float small { font-size: .7rem; background: rgba(0,0,0,.6); border-radius: 6px; padding: 0 5px; color: #fff; }
 @keyframes emoUp { from { transform: translateY(0) scale(.6); opacity: 0; } 15% { opacity: 1; transform: translateY(-20px) scale(1.1); } to { transform: translateY(-55vh) scale(1); opacity: 0; } }
@@ -439,3 +467,19 @@ body.fx-dark #app { filter: brightness(.9) contrast(1.05); }
 .crowns li.got { opacity: 1; border-color: var(--gold); }
 .reason-play .pz-body { text-align: center; }
 @media (prefers-reduced-motion: reduce) { .card-pick, .emo-float, .mode-card, .shake-l, .shake-s { animation: none !important; } }
+
+/* ---- Infinite Reasoning clues ---- */
+.pz-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.clue-btn { flex: none; background: var(--gold-soft); border: 1px solid var(--gold); color: var(--gold); border-radius: 11px; padding: 6px 10px; min-height: 36px; font-weight: 700; font-size: .85rem; }
+.clue-btn[disabled] { opacity: .45; border-color: var(--line); color: var(--dim); background: transparent; }
+.r-taken { display: flex; flex-direction: column; gap: 6px; text-align: left; }
+.r-taken .cl { background: #0e0a0c; border: 1px solid var(--line-soft); border-radius: 10px; padding: 8px 10px; font-size: .9rem; }
+.r-taken .cl b { color: var(--gold); display: block; font-size: .75rem; margin-bottom: 2px; }
+.clue-sheet .clue-opt { width: 100%; text-align: left; display: flex; flex-direction: column; gap: 2px; padding: 12px 14px; }
+.clue-sheet .clue-opt .row { justify-content: space-between; width: 100%; }
+.clue-sheet .clue-opt .cost { color: var(--accent); font-weight: 700; font-variant-numeric: tabular-nums; }
+.clue-sheet .clue-opt.locked { opacity: .5; cursor: default; }
+.clue-sheet .clue-opt.got { border-color: var(--gold); }
+.clue-sheet .why { font-size: .8rem; color: var(--dim); font-weight: 400; }
+.clue-sheet .got-txt { margin-top: 4px; font-weight: 400; }
+.clean-tag { color: var(--gold); font-weight: 700; }

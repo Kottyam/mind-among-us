@@ -1,5 +1,5 @@
 /* node test.js — i18n, puzzle bank, procedural generators (validity, uniqueness, difficulty progression),
- * engine v4 (endless, hearts, modifiers), multiplayer logic, Infinite Reasoning core (progress persistence). */
+ * engine v4 (endless, hearts, modifiers), multiplayer logic, Infinite Reasoning core (progress persistence, tiered clues). */
 "use strict";
 var I = require("./i18n.js"), P = require("./puzzles.js"), L = require("./logic.js"), G = require("./gen.js"), RZ = require("./reason.js");
 var QUICK = process.argv.indexOf("--quick") >= 0;
@@ -392,6 +392,72 @@ ok(!RZ.dailyAnswer(pdc, "2026-12-05", "99999999", 1000).correct, "daily wrong an
 dA.forEach(function (id, i) { var r = RZ.dailyAnswer(pdc, "2026-12-05", P.answerOf(id), 5000); ok(r.correct && (i < RZ.DAILY_N - 1 ? !r.done : r.done), "daily step " + i); });
 ok(pdc.daily.done && pdc.daily.score > 0 && !RZ.dailyAnswer(pdc, "2026-12-05", "1", 1).ok, "daily completes once per day");
 RZ.touchDay(pdc, "2026-12-06"); ok(!pdc.daily.done && pdc.daily.idx === 0, "new day → new daily challenge");
+
+
+section("tiered clues: texts, deductions, level gating");
+ok(RZ.clueTiers(1).join(",") === "easy,medium,hard" && RZ.clueTiers(10).length === 3, "levels 1-10: all three tiers");
+ok(RZ.clueTiers(11).join(",") === "medium,hard" && RZ.clueTiers(25).length === 2, "levels 11-25: medium+hard");
+ok(RZ.clueTiers(26).join(",") === "hard" && RZ.clueTiers(50).length === 1, "levels 26-50: hard only");
+ok(RZ.clueTiers(51).length === 0 && RZ.clueTiers(100).length === 0, "levels 51+: no clues");
+ok(RZ.clueLocked("easy", 11) === "easy" && RZ.clueLocked("medium", 11) === null && RZ.clueLocked("hard", 40) === null, "lock flags by tier");
+ok(RZ.clueLocked("medium", 26) === "medium" && RZ.clueLocked("easy", 51) === "all", "later locks");
+ok(RZ.clueCost("hard", 10) < RZ.clueCost("medium", 10) && RZ.clueCost("medium", 10) < RZ.clueCost("easy", 10), "easy costs most, hard least");
+ok(RZ.clueCost("hard", 10) === Math.max(1, Math.round(10 * 10 * 0.15)), "hard cost is 15% of base 10d");
+var full = RZ.scoreFor(10, 1000, 60000, 0);
+ok(RZ.scoreAfterClues(full, ["hard"], 10) === full - RZ.clueCost("hard", 10), "one clue deducts its cost");
+ok(RZ.scoreAfterClues(full, ["hard", "medium", "easy"], 10) === Math.max(0, full - RZ.clueCost("hard", 10) - RZ.clueCost("medium", 10) - RZ.clueCost("easy", 10)), "cumulative deduction");
+ok(RZ.scoreAfterClues(5, ["easy", "medium", "hard"], 1) === 0, "score never goes below the floor of 0");
+var pc = RZ.newProfile("Clue", 9), tid = RZ.currentId(pc);
+var t1 = RZ.takeClue(pc, [], "hard", pc.level, P.get(tid).d);
+ok(t1.ok && t1.taken.join(",") === "hard" && pc.cluesUsed === 1, "take hard clue");
+ok(!RZ.takeClue(pc, t1.taken, "hard", pc.level).ok, "cannot take the same clue twice");
+pc.level = 12;
+ok(!RZ.takeClue(pc, [], "easy", 12).ok, "easy locked at level 12");
+pc.level = 51;
+ok(!RZ.takeClue(pc, [], "hard", 51).ok, "all locked at 51");
+// scoring with clues, clean bests
+var ps = RZ.newProfile("S", 3), sid = RZ.currentId(ps);
+var rClean = RZ.answer(ps, P.answerOf(sid), 8000, []);
+ok(rClean.correct && rClean.clean && rClean.pts === rClean.raw && ps.cleanSolved === 1 && ps.bestClean[1] === 8000, "no-clue solve recorded as clean");
+ps.level = 1; ps.attempt = 0;
+var rHint = RZ.answer(ps, P.answerOf(RZ.currentId(ps)), 4000, ["hard"]);
+ok(rHint.correct && !rHint.clean && rHint.pts < rHint.raw && ps.best[1] === 4000 && ps.bestClean[1] === 8000, "clued faster time beats best but clean best kept");
+// every generator type, many seeds, all langs: 3 non-empty graded clues
+var typesChecked = {};
+G.TYPES.forEach(function (t) {
+  var seeds = QUICK ? [1, 7, 19] : [1, 3, 7, 11, 19, 29, 41, 77, 99, 123];
+  var ds = QUICK ? [2, 6, 12] : [1, 2, 4, 6, 8, 12, 20];
+  ds.forEach(function (d) {
+    if ((G.typesFor(d).indexOf(t) < 0)) return;
+    seeds.forEach(function (sd) {
+      var id = "g." + t + "." + d + "." + sd;
+      P.LANG_CODES.forEach(function (l) {
+        var c = P.clues(id, l);
+        ok(c && c.hard && c.medium && c.easy, l + " " + id + " has 3 clues");
+        ok(c.hard !== c.medium && c.medium !== c.easy && c.hard !== c.easy, l + " " + id + " clues are distinct");
+        var ans = String(P.answerOf(id));
+        ["hard", "medium"].forEach(function (tier) {
+          var tokens = c[tier].split(/\s+/);
+          ok(tokens.indexOf(ans) < 0, l + " " + id + " " + tier + " does not state the answer");
+        });
+      });
+      typesChecked[t] = 1;
+    });
+  });
+});
+ok(Object.keys(typesChecked).length === G.TYPES.length, "all generator types produce clues");
+// handwritten puzzles in every available language
+P.LANG_CODES.forEach(function (l) {
+  P.idsForLang(l).forEach(function (id) {
+    var c = P.clues(id, l);
+    ok(c.hard && c.medium && c.easy, l + " handwritten " + id + " has 3 clues");
+    ok(c.hard !== c.medium && c.medium !== c.easy, l + " handwritten " + id + " clues distinct");
+  });
+});
+// i18n keys for clue UI exist
+["r_clue", "r_clueEasy", "r_clueMed", "r_clueHard", "r_clueCost", "r_clueLockEasy", "r_clueLockMed", "r_clueLockAll", "r_noClue", "b_clean", "mpReact"].forEach(function (k) {
+  P.LANG_CODES.forEach(function (l) { ok(!!I.S[l][k], l + " has " + k); });
+});
 
 console.log("\nPuzzle counts:", P.LANG_CODES.map(function (l) { return l + "=" + P.counts(l).total + " (handwritten " + P.handFor(l, false).length + ")"; }).join(" "), "+ unlimited procedural");
 console.log(passes + " passed, " + fails + " failed");
