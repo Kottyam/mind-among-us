@@ -483,3 +483,7 @@ body.fx-dark::after { content: ""; position: fixed; inset: 0; background: rgba(0
 .clue-sheet .why { font-size: .8rem; color: var(--dim); font-weight: 400; }
 .clue-sheet .got-txt { margin-top: 4px; font-weight: 400; }
 .clean-tag { color: var(--gold); font-weight: 700; }
+
+/* fun-content reveal line */
+.reveal { margin: 6px 0; padding: 10px 12px; border: 1px dashed var(--gold); border-radius: 12px; background: var(--gold-soft); color: var(--text); font-size: .95rem; line-height: 1.45; text-align: left; animation: fadeIn .4s ease; }
+.choices.list { grid-template-columns: 1fr; } .choices.list .btn.choice { padding: 12px 14px; line-height: 1.35; }

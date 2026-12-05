@@ -9,7 +9,7 @@
   if (node) module.exports = api; else root.MindReason = api;
 })(typeof globalThis !== "undefined" ? globalThis : this, function (G, P) {
   "use strict";
-  var KEY = "mau_reason_v1";
+  var KEY = "mau_reason_v1", SEEN_KEY = "mau_seen_fun_v1";
   var CROWNS = [{ id: "bronze", at: 10, ic: "🥉" }, { id: "silver", at: 25, ic: "🥈" }, { id: "gold", at: 50, ic: "🥇" }, { id: "diamond", at: 100, ic: "💎" }];
   var STREAK_BADGES = [5, 10, 25, 50, 100], DAY_BADGES = [3, 7, 30, 100];
   var DAILY_N = 5;
@@ -46,7 +46,7 @@
   function newProfile(name, seed) {
     return { v: 1, name: String(name || "").slice(0, 16), seed: (seed != null ? seed : Math.floor(Math.random() * 2147483646) + 1) >>> 0,
       level: 1, points: 0, streak: 0, bestStreak: 0, attempt: 0, solved: 0, wrong: 0, best: {}, crowns: [], badges: [],
-      days: { last: "", streak: 0, best: 0 }, daily: { date: "", idx: 0, score: 0, done: false }, startedAt: 0, cluesUsed: 0, cleanSolved: 0, bestClean: {} };
+      days: { last: "", streak: 0, best: 0 }, daily: { date: "", idx: 0, score: 0, done: false }, startedAt: 0, cluesUsed: 0, cleanSolved: 0, bestClean: {}, seenFun: [], cur: null };
   }
   function load(store) {
     try { var p = JSON.parse(store.getItem(KEY) || "null"); if (p && p.v === 1) return normalize(p); } catch (e) { /* ignore */ }
@@ -57,9 +57,11 @@
     if (p.cluesUsed == null) p.cluesUsed = 0;
     if (p.cleanSolved == null) p.cleanSolved = 0;
     if (!p.bestClean) p.bestClean = {};
+    if (!p.seenFun) p.seenFun = [];
+    if (p.cur === undefined) p.cur = null;
     return p;
   }
-  function save(store, p) { try { store.setItem(KEY, JSON.stringify(p)); } catch (e) { /* ignore */ } }
+  function save(store, p) { try { store.setItem(KEY, JSON.stringify(p)); store.setItem(SEEN_KEY, JSON.stringify((p.seenFun || []).slice(-500))); } catch (e) { /* ignore */ } }
 
   /* ---------- levels ---------- */
   function levelD(level) { return Math.max(1, level | 0); }   // difficulty rises with every level, forever
@@ -72,9 +74,51 @@
     var t = ts[h % ts.length]; if (t === prevT && ts.length > 1) t = ts[(h + 1) % ts.length];
     return "g." + t + "." + d + "." + ((h % 2000000000) + 1);
   }
-  function currentId(p) { return puzzleFor(p.seed, p.level, p.attempt); }
+  /* ---------- content mixer: ~45% fun (kadamkatha, riddles, trick, lateral, emoji, rebus, odd-one-out, trivia, mini-cases), rest reasoning ----------
+   * The plan is a pure function of (seed, level, language): no category appears more than twice in a row, and the fun share stays in 40-50%.
+   * Items already seen on this device (profile + localStorage list) are avoided until a whole category has been used up. */
+  var FUN_LOW = 0.40, FUN_HIGH = 0.50, PLAN = {};
+  function funTier(level) { return level <= 5 ? 1 : level <= 12 ? 2 : level <= 25 ? 3 : level <= 50 ? 4 : 5; }
+  function planFor(seed, lang) { var k = seed + ":" + lang; return PLAN[k] || (PLAN[k] = { cats: [], fun: 0 }); }
+  function catAt(seed, level, lang) {
+    var pl = planFor(seed, lang), fc = P.funCats(lang);
+    while (pl.cats.length < level) {
+      var L = pl.cats.length + 1, ratio = L > 1 ? pl.fun / (L - 1) : 0, d = levelD(L);
+      var wantFun = fc.length > 0 && (ratio < FUN_LOW ? true : ratio > FUN_HIGH ? false : hash(seed + ":g:" + L) % 100 < 45);
+      var group = wantFun ? fc : typesAt(d), a = pl.cats[L - 2], b = pl.cats[L - 3];
+      var cand = group.filter(function (c) { return !(a === c && b === c); });
+      var cand2 = cand.filter(function (c) { return c !== a; });
+      if (cand2.length) cand = cand2;
+      var pick = cand[hash(seed + ":c:" + L) % cand.length];
+      pl.cats.push(pick); if (wantFun) pl.fun++;
+    }
+    return pl.cats[level - 1];
+  }
+  function reasonId(seed, level, attempt, t) {
+    var d = levelD(level), h = hash(seed + ":" + level + ":" + attempt);
+    return "g." + t + "." + d + "." + ((h % 2000000000) + 1);
+  }
+  function pickFor(p, lang) {
+    var cat = catAt(p.seed, p.level, lang);
+    if (P.FUN_CATS.indexOf(cat) < 0) return reasonId(p.seed, p.level, p.attempt, cat);
+    var pool = P.funIds(lang, cat), seen = p.seenFun || [], tier = funTier(p.level);
+    var fresh = pool.filter(function (id) { return seen.indexOf(id) < 0; });
+    if (!fresh.length) { p.seenFun = seen.filter(function (id) { return pool.indexOf(id) < 0; }); fresh = pool.slice(); }
+    var best = 99; fresh.forEach(function (id) { best = Math.min(best, Math.abs(P.get(id).d - tier)); });
+    var near = fresh.filter(function (id) { return Math.abs(P.get(id).d - tier) === best; });
+    return near[hash(p.seed + ":f:" + p.level + ":" + p.attempt) % near.length];
+  }
+  function currentId(p, lang) {
+    if (p.cur && p.cur.s === p.seed && p.cur.l === p.level && p.cur.a === p.attempt) return p.cur.id;
+    var id = pickFor(p, lang || "en");
+    p.cur = { s: p.seed, l: p.level, a: p.attempt, id: id };
+    if (!P.isGen(id)) { if (!p.seenFun) p.seenFun = []; p.seenFun.push(id); if (p.seenFun.length > 500) p.seenFun.shift(); }
+    return id;
+  }
   function timeLimit(id) {
-    var pz = P.get(id), d = pz.d, extra = { grid: 25, liar: 25, lock: 20, syllog: 10, order: 10 }[pz.gtype] || 0;
+    var pz = P.get(id);
+    if (pz.kind === "fun") return (50 + 6 * pz.d) * 1000;
+    var d = pz.d, extra = { grid: 25, liar: 25, lock: 20, syllog: 10, order: 10 }[pz.gtype] || 0;
     return (35 + 6 * Math.min(d, 30) + extra) * 1000;
   }
   function scoreFor(d, ms, limit, streak) {
@@ -164,7 +208,7 @@
   var core = { KEY: KEY, CROWNS: CROWNS, STREAK_BADGES: STREAK_BADGES, DAY_BADGES: DAY_BADGES, DAILY_N: DAILY_N,
     CLUE_RATE: CLUE_RATE, CLUE_FLOOR: CLUE_FLOOR, CLUE_ORDER: CLUE_ORDER, CLEAN_BADGES: CLEAN_BADGES,
     clueCost: clueCost, clueTiers: clueTiers, clueLocked: clueLocked, scoreAfterClues: scoreAfterClues, takeClue: takeClue,
-    newProfile: newProfile, load: load, save: save, levelD: levelD, typesAt: typesAt, puzzleFor: puzzleFor, currentId: currentId,
+    newProfile: newProfile, load: load, save: save, levelD: levelD, typesAt: typesAt, puzzleFor: puzzleFor, currentId: currentId, catAt: catAt, funTier: funTier, FUN_LOW: FUN_LOW, FUN_HIGH: FUN_HIGH, SEEN_KEY: SEEN_KEY,
     timeLimit: timeLimit, scoreFor: scoreFor, crownsFor: crownsFor, nextCrown: nextCrown, answer: answer, timeout: timeout, skipPuzzle: skipPuzzle,
     touchDay: touchDay, dailyIds: dailyIds, dailyAnswer: dailyAnswer, dailySkip: dailySkip, dayStr: dayStr, prevDay: prevDay };
   if (typeof window === "undefined" || !window.document) return core;
@@ -195,7 +239,15 @@
     var ic = p.crowns.map(function (id) { var c = CROWNS.filter(function (x) { return x.id === id; })[0]; return c ? c.ic : "👑"; });
     return ic.slice(-6).join("");
   }
-  function curId() { var p = profile(); return R.view === "daily" ? dailyIds(p.daily.date)[p.daily.idx] : currentId(p); }
+  function curId() {
+    var p = profile();
+    if (R.view === "daily") return dailyIds(p.daily.date)[p.daily.idx];
+    var before = p.cur, id = currentId(p, U().lang());
+    if (p.cur !== before) save(store, p);   // remember the chosen item so a reload shows the same one
+    return id;
+  }
+  function clueD(p, id) { return R.view === "daily" ? P.get(id).d : levelD(p.level); }
+  function longest(opts) { return opts.reduce(function (m, o) { return Math.max(m, String(o.label).length); }, 0); }   // long answers (riddles) get one column
   function fmtS(ms) { return (Math.round(ms / 100) / 10).toFixed(1) + "s"; }
 
   function homeHTML() {
@@ -236,13 +288,15 @@
       '<p class="pz-q">' + esc(v.q) + "</p>" + (v.body ? '<div class="pz-body">' + v.body + "</div>" : "") + (v.note ? '<p class="pz-note">' + esc(v.note) + "</p>" : "") + takenHtml;
     R.shake = false;
     if (v.type === "keypad") html += U().keypadHTML(R.input).replace(/data-act="key"/g, 'data-act="r_key"');
-    else html += '<div class="choices' + (v.options.length > 2 ? " grid" + (v.options.length > 4 ? "3" : "4") : "") + '">' + v.options.map(function (o) { return '<button class="btn choice" data-act="r_choice" data-k="' + o.k + '">' + esc(o.label) + "</button>"; }).join("") + "</div>";
+    else html += '<div class="choices' + (v.options.length > 2 ? (longest(v.options) > 4 ? " list" : " grid" + (v.options.length > 4 ? "3" : "4")) : "") + '">' + v.options.map(function (o) { return '<button class="btn choice" data-act="r_choice" data-k="' + o.k + '">' + esc(o.label) + "</button>"; }).join("") + "</div>";
     return html + "</div></section>";
   }
   function resultHTML() {
     var r = R.last, p = profile();
     var extra = (r.crowns || []).concat(r.badges || []).map(function (id) { return '<div class="r-crown">' + esc(T("r_newCrown", { x: crownLabel(id) })) + "</div>"; }).join("");
+    var rv = r.id ? P.reveal(r.id, U().lang()) : "";
     return '<section class="screen center reason-res"><div class="big-ok">✅</div><h2>' + esc(T("r_correct", { n: r.pts, t: (Math.round(r.ms / 100) / 10).toFixed(1) })) + "</h2>" +
+      (rv ? '<p class="reveal">💬 ' + esc(rv) + "</p>" : "") +
       (r.newCleanBest ? '<p class="new-best clean-tag">✨ ' + esc(T("r_newBestClean")) + "</p>" : r.newBest ? '<p class="new-best">⏱ ' + esc(T("r_newBest")) + "</p>" : "") + extra +
       '<p class="muted">' + (r.clean || !(r.taken && r.taken.length) ? "✨ " + esc(T("r_noClue")) : "💡 " + esc(T("r_clueUsed", { n: (r.taken || []).length }))) +
       " · 🔥 " + esc(T("r_streak")) + " " + p.streak + " · " + p.points + " " + esc(T("r_points")) + "</p>" +
@@ -277,7 +331,7 @@
     return h;
   }
   function clueModal() {
-    var p = profile(), id = curId(), d = P.get(id).d, texts = P.clues(id, U().lang()), gate = p.level;
+    var p = profile(), id = curId(), d = clueD(p, id), texts = P.clues(id, U().lang()), gate = p.level;
     var rows = CLUE_ORDER.map(function (tier) {
       var lock = clueLocked(tier, gate), got = R.taken.indexOf(tier) >= 0, cost = clueCost(tier, d);
       var label = T(tier === "easy" ? "r_clueEasy" : tier === "medium" ? "r_clueMed" : "r_clueHard");
@@ -366,7 +420,7 @@
       case "r_close": if (el.tagName === "BUTTON" || (ev && ev.target === el)) { R.modal = null; U().render(); } break;
       case "r_clue": R.modal = "clue"; U().render(); break;
       case "r_take": {
-        var p2 = profile(), res = takeClue(p2, R.taken, v, p2.level, P.get(curId()).d);
+        var p2 = profile(), res = takeClue(p2, R.taken, v, p2.level, clueD(p2, curId()));
         if (res.ok) { R.taken = res.taken; save(store, p2); }
         U().render();
         break;

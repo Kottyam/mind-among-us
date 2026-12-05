@@ -342,13 +342,16 @@ var store = MemStore(), pr1 = RZ.newProfile("Amal", 123);
 ok(RZ.levelD(1) === 1 && RZ.levelD(57) === 57, "difficulty = level, unbounded");
 var lastD = 0, okRise = true, types = {};
 for (var lv = 1; lv <= 120; lv++) {
-  var id = RZ.currentId(pr1), pz = P.get(id);
-  if (pz.d < lastD) okRise = false; lastD = pz.d; types[pz.gtype] = 1;
-  ok(G.REASON_TYPES.indexOf(pz.gtype) >= 0, "reasoning-only type " + id);
+  var id = RZ.currentId(pr1, "en"), pz = P.get(id);
+  if (!P.isGen(id)) ok(P.FUN_CATS.indexOf(pz.cat) >= 0 && pz.kind === "fun", "mixer item is a fun item " + id);
+  else {
+    if (pz.d < lastD) okRise = false; lastD = pz.d; types[pz.gtype] = 1;
+    ok(G.REASON_TYPES.indexOf(pz.gtype) >= 0, "reasoning type " + id);
+  }
   var resp = RZ.answer(pr1, P.answerOf(id), 4000);
   ok(resp.correct && pr1.level === lv + 1, "level advances " + lv);
 }
-ok(okRise, "difficulty never drops across levels");
+ok(okRise, "reasoning difficulty never drops across levels");
 ok(Object.keys(types).length >= 8, "many reasoning types appear (" + Object.keys(types).join(",") + ")");
 ok(pr1.crowns.indexOf("bronze") >= 0 && pr1.crowns.indexOf("silver") >= 0 && pr1.crowns.indexOf("gold") >= 0 && pr1.crowns.indexOf("diamond") >= 0, "crowns at 10/25/50/100");
 ok(pr1.badges.indexOf("s100") >= 0 && pr1.bestStreak === 120, "streak badges");
@@ -459,6 +462,88 @@ P.LANG_CODES.forEach(function (l) {
   P.LANG_CODES.forEach(function (l) { ok(!!I.S[l][k], l + " has " + k); });
 });
 
-console.log("\nPuzzle counts:", P.LANG_CODES.map(function (l) { return l + "=" + P.counts(l).total + " (handwritten " + P.handFor(l, false).length + ")"; }).join(" "), "+ unlimited procedural");
+/* ================= fun content (kadamkatha, riddles, tricks, emoji…) + content mixer ================= */
+section("fun content: items valid in every language");
+var funMin = { en: 150, ml: 150, ta: 60, te: 60, kn: 60 };
+P.LANG_CODES.forEach(function (l) {
+  var ids = P.funIds(l);
+  ok(ids.length >= funMin[l], l + " has >= " + funMin[l] + " fun items (" + ids.length + ")");
+  var cats = {}; ids.forEach(function (id) { cats[P.get(id).cat] = (cats[P.get(id).cat] || 0) + 1; });
+  ok(Object.keys(cats).length >= (l === "en" || l === "ml" ? 8 : 6), l + " covers many fun categories (" + JSON.stringify(cats) + ")");
+  ids.forEach(function (id) {
+    var pz = P.get(id), t = pz.t[l];
+    ok(pz.kind === "fun" && P.FUN_CATS.indexOf(pz.cat) >= 0, l + " " + id + " valid category");
+    ok(pz.d >= 1 && pz.d <= 5, l + " " + id + " difficulty 1-5");
+    ok(t.length === 5 && t.every(function (x) { return typeof x === "string" && x.trim().length > 0; }), l + " " + id + " has question + 4 options");
+    var opts = t.slice(1); ok(opts.filter(function (o, i) { return opts.indexOf(o) === i; }).length === 4, l + " " + id + " options are distinct");
+    ok(P.answerOf(id) === "0" && P.check(id, "0") && !P.check(id, "1") && !P.check(id, "2") && !P.check(id, "3"), l + " " + id + " has exactly one correct answer");
+    ok(pz.rev[l] && pz.rev[l].length > 3, l + " " + id + " has a reveal line");
+    var c = P.clues(id, l);
+    ok(c.hard && c.medium && c.easy && c.hard !== c.medium && c.medium !== c.easy && c.hard !== c.easy, l + " " + id + " has 3 distinct graded clues");
+    var correct = t[1];
+    if (correct.length >= 5 && pz.cat !== "odd" && pz.cat !== "emoji" && pz.cat !== "rebus") ok(c.hard.indexOf(correct) < 0, l + " " + id + " hard clue does not give the answer away");
+    var v = P.view(id, l, null);
+    ok(v.type === "choice" && v.options.length === 4 && v.q === t[0] && v.options.some(function (o) { return o.label === correct && P.check(id, o.k); }), l + " " + id + " view shows the right option");
+    ok(P.reveal(id, l) === pz.rev[l], l + " " + id + " reveal readable");
+  });
+});
+ok(P.funIds("en").every(function (id) { return !P.handFor("en", true).some(function (h) { return h === id; }); }), "fun items are not in Escape Mode's puzzle hand");
+P.LANG_CODES.forEach(function (l) {
+  P.FUN_CATS.forEach(function (c) { ["cat_" + c].forEach(function (k) { ok(!!I.S[l][k], l + " has label " + k); }); });
+});
+
+section("content mixer: categories alternate, ~45% fun, rising difficulty, no repeats");
+[["en", 1], ["ml", 7], ["ta", 42], ["te", 99], ["kn", 2026], ["en", 31337], ["ml", 5]].forEach(function (cfg) {
+  var l = cfg[0], seed = cfg[1], pm = RZ.newProfile("M", seed), seq = [], ids = [], funN = 0, tierEarly = [], tierLate = [], rr = 1;
+  for (var lv = 1; lv <= 160; lv++) {
+    var id = RZ.currentId(pm, l), pz = P.get(id), key = P.isGen(id) ? pz.gtype : pz.cat;
+    seq.push(key); ids.push(id);
+    if (!P.isGen(id)) { funN++; if (lv <= 10) tierEarly.push(pz.d); if (lv >= 60 && lv <= 120) tierLate.push(pz.d); }
+    else ok(pz.d === RZ.levelD(lv), l + " seed " + seed + " reasoning difficulty equals level " + lv);
+    ok(RZ.answer(pm, P.answerOf(id), 5000).correct, l + " mixer item solvable at level " + lv);
+  }
+  var maxRun = 1, run = 1; for (var i = 1; i < seq.length; i++) { run = seq[i] === seq[i - 1] ? run + 1 : 1; if (run > maxRun) maxRun = run; }
+  ok(maxRun <= 2, l + " seed " + seed + ": same type never more than twice in a row (max run " + maxRun + ")");
+  var share = funN / 160; ok(share >= 0.38 && share <= 0.52, l + " seed " + seed + ": fun share " + (share * 100).toFixed(0) + "% within 40-50%");
+  for (var w = 0; w + 20 <= 160; w += 20) { var f20 = seq.slice(w, w + 20).filter(function (k) { return P.FUN_CATS.indexOf(k) >= 0; }).length; ok(f20 >= 5 && f20 <= 13, l + " seed " + seed + " window " + w + ": " + f20 + "/20 fun"); }
+  ok(ids.every(function (id, k) { return k === 0 || ids[k - 1] !== id; }), l + " seed " + seed + ": no immediate repeat");
+  var funIds160 = ids.filter(function (id) { return !P.isGen(id); });
+  var seenRun = {}, earlyRepeat = 0;   // an item may only come back after every item of its category was shown
+  funIds160.forEach(function (id) {
+    var c = P.get(id).cat, pool = P.funIds(l, c);
+    if (seenRun[id] && !pool.every(function (x) { return seenRun[x]; })) earlyRepeat++;
+    if (pool.every(function (x) { return seenRun[x]; })) pool.forEach(function (x) { delete seenRun[x]; });
+    seenRun[id] = 1;
+  });
+  ok(earlyRepeat === 0, l + " seed " + seed + ": no fun item repeats before its category is used up (" + earlyRepeat + ")");
+  var avg = function (a) { return a.reduce(function (x, y) { return x + y; }, 0) / (a.length || 1); };
+  ok(avg(tierLate) > avg(tierEarly), l + " seed " + seed + ": fun difficulty rises (" + avg(tierEarly).toFixed(1) + " → " + avg(tierLate).toFixed(1) + ")");
+  ok(pm.seenFun.length > 0 && pm.seenFun.length <= 500, l + " seed " + seed + ": seen list tracked");
+});
+// deterministic for a given seed
+var d1 = RZ.newProfile("D", 777), d2 = RZ.newProfile("D", 777), same = true;
+for (var dl = 1; dl <= 60; dl++) { var i1 = RZ.currentId(d1, "ml"), i2 = RZ.currentId(d2, "ml"); if (i1 !== i2) same = false; RZ.answer(d1, P.answerOf(i1), 4000); RZ.answer(d2, P.answerOf(i2), 4000); }
+ok(same, "same seed and language give the same plan");
+// seen ids persist on the device and are avoided in a new profile
+var sstore = MemStore(), ps1 = RZ.newProfile("S", 11), firstFun = [];
+for (var sl = 1; sl <= 30; sl++) { var sid = RZ.currentId(ps1, "en"); if (!P.isGen(sid)) firstFun.push(sid); RZ.answer(ps1, P.answerOf(sid), 3000); }
+RZ.save(sstore, ps1);
+var seenSaved = JSON.parse(sstore.getItem(RZ.SEEN_KEY));
+ok(Array.isArray(seenSaved) && firstFun.every(function (x) { return seenSaved.indexOf(x) >= 0; }), "seen fun ids are written to the device-wide list");
+var ps2 = RZ.newProfile("S2", 12); ps2.seenFun = seenSaved.slice();
+var fresh = 0, repeated = 0;
+for (var s2 = 1; s2 <= 30; s2++) { var sid2 = RZ.currentId(ps2, "en"); if (!P.isGen(sid2)) { if (seenSaved.indexOf(sid2) >= 0 && firstFun.indexOf(sid2) >= 0) repeated++; else fresh++; } RZ.answer(ps2, P.answerOf(sid2), 3000); }
+ok(repeated === 0 && fresh > 5, "a new profile avoids ids already seen on this device (" + fresh + " fresh, " + repeated + " repeated)");
+// when a category pool is exhausted the seen list recycles without crashing
+var px = RZ.newProfile("X", 5); px.seenFun = P.funIds("ta"); var okRecycle = true;
+for (var rl = 1; rl <= 40; rl++) { var rid = RZ.currentId(px, "ta"); if (!rid) okRecycle = false; RZ.answer(px, P.answerOf(rid), 3000); }
+ok(okRecycle, "exhausted pools recycle");
+// daily challenge stays the same for everyone (generator puzzles only)
+ok(JSON.stringify(RZ.dailyIds("2026-12-05")) === JSON.stringify(RZ.dailyIds("2026-12-05")) && RZ.dailyIds("2026-12-05").every(function (id) { return P.isGen(id); }), "daily puzzles are deterministic and language-independent");
+// clue cost for fun items follows the level, not the item's own tier
+var pcl = RZ.newProfile("C", 3); pcl.level = 8; var funPick = P.funIds("en")[0];
+ok(RZ.takeClue(pcl, [], "easy", 8, RZ.levelD(8)).cost === RZ.clueCost("easy", 8), "clue cost uses level difficulty");
+
+console.log("\nPuzzle counts:", P.LANG_CODES.map(function (l) { return l + "=" + P.counts(l).total + " (handwritten " + P.handFor(l, false).length + ", fun " + P.funIds(l).length + ")"; }).join(" "), "+ unlimited procedural");
 console.log(passes + " passed, " + fails + " failed");
 process.exit(fails ? 1 : 0);

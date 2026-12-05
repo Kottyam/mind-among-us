@@ -1522,6 +1522,80 @@
   };
   Object.keys(CL).forEach(function (l) { Object.keys(CL[l]).forEach(function (k) { S[l][k] = CL[l][k]; }); });
 
+  var FUNL = {
+  "en": {
+    "cat_kadam": "Kadamkatha",
+    "cat_funny": "Funny riddle",
+    "cat_trick": "Trick question",
+    "cat_lateral": "Lateral thinking",
+    "cat_emoji": "Emoji puzzle",
+    "cat_rebus": "Picture-word",
+    "cat_odd": "Odd one out",
+    "cat_trivia": "Did you know?",
+    "cat_mystery": "Mini mystery",
+    "modeReason": "Infinite Puzzles",
+    "r_title": "Infinite Puzzles",
+    "modeReasonSub": "Riddles, kadamkathas, emoji & trick puzzles plus logic. Endless levels, timers, crowns"
+  },
+  "ml": {
+    "cat_kadam": "കടംകഥ",
+    "cat_funny": "തമാശ കടങ്കഥ",
+    "cat_trick": "കുസൃതി ചോദ്യം",
+    "cat_lateral": "വേറിട്ട ചിന്ത",
+    "cat_emoji": "ഇമോജി പസിൽ",
+    "cat_rebus": "ചിത്രവാക്ക്",
+    "cat_odd": "കൂട്ടം തെറ്റിയത്",
+    "cat_trivia": "അറിയാമോ?",
+    "cat_mystery": "കുഞ്ഞു രഹസ്യം",
+    "modeReason": "അനന്ത പസിലുകൾ",
+    "r_title": "അനന്ത പസിലുകൾ",
+    "modeReasonSub": "കടംകഥ, കുസൃതിച്ചോദ്യം, ഇമോജി, ലോജിക്. അവസാനമില്ലാത്ത ലെവലുകൾ, ടൈമർ, കിരീടങ്ങൾ"
+  },
+  "ta": {
+    "cat_kadam": "விடுகதை",
+    "cat_funny": "நகைச்சுவை புதிர்",
+    "cat_trick": "குறும்புக் கேள்வி",
+    "cat_lateral": "மாற்றுச் சிந்தனை",
+    "cat_emoji": "எமோஜி புதிர்",
+    "cat_rebus": "படம்-சொல்",
+    "cat_odd": "வேறுபட்டது",
+    "cat_trivia": "தெரியுமா?",
+    "cat_mystery": "சிறு மர்மம்",
+    "modeReason": "முடிவில்லா புதிர்கள்",
+    "r_title": "முடிவில்லா புதிர்கள்",
+    "modeReasonSub": "விடுகதை, குறும்புக் கேள்வி, எமோஜி, தர்க்கம். முடிவில்லா நிலைகள், டைமர், கிரீடங்கள்"
+  },
+  "te": {
+    "cat_kadam": "చిక్కు ప్రశ్న",
+    "cat_funny": "సరదా పొడుపు",
+    "cat_trick": "చిలిపి ప్రశ్న",
+    "cat_lateral": "విభిన్న ఆలోచన",
+    "cat_emoji": "ఎమోజీ పజిల్",
+    "cat_rebus": "బొమ్మ-పదం",
+    "cat_odd": "భిన్నమైనది",
+    "cat_trivia": "తెలుసా?",
+    "cat_mystery": "చిన్న రహస్యం",
+    "modeReason": "అంతులేని పజిల్స్",
+    "r_title": "అంతులేని పజిల్స్",
+    "modeReasonSub": "పొడుపు కథలు, చిలిపి ప్రశ్నలు, ఎమోజీ, తర్కం. అంతులేని స్థాయిలు, టైమర్, కిరీటాలు"
+  },
+  "kn": {
+    "cat_kadam": "ಒಗಟು",
+    "cat_funny": "ತಮಾಷೆ ಒಗಟು",
+    "cat_trick": "ತರ್ಲೆ ಪ್ರಶ್ನೆ",
+    "cat_lateral": "ಬೇರೆ ರೀತಿಯ ಯೋಚನೆ",
+    "cat_emoji": "ಎಮೋಜಿ ಒಗಟು",
+    "cat_rebus": "ಚಿತ್ರ-ಪದ",
+    "cat_odd": "ಬೇರೆಯದು",
+    "cat_trivia": "ಗೊತ್ತೇ?",
+    "cat_mystery": "ಪುಟ್ಟ ರಹಸ್ಯ",
+    "modeReason": "ಅಂತ್ಯವಿಲ್ಲದ ಒಗಟುಗಳು",
+    "r_title": "ಅಂತ್ಯವಿಲ್ಲದ ಒಗಟುಗಳು",
+    "modeReasonSub": "ಒಗಟು, ತರ್ಲೆ ಪ್ರಶ್ನೆ, ಎಮೋಜಿ, ತರ್ಕ. ಕೊನೆಯಿಲ್ಲದ ಹಂತಗಳು, ಟೈಮರ್, ಕಿರೀಟಗಳು"
+  }
+};
+  Object.keys(FUNL).forEach(function (l) { Object.keys(FUNL[l]).forEach(function (k) { S[l][k] = FUNL[l][k]; }); });
+
   var LANGS = [
     { code: "en", name: "English", native: "English", font: "'Noto Sans', system-ui, sans-serif" },
     { code: "ml", name: "Malayalam", native: "മലയാളം", font: "'Noto Sans Malayalam', 'Noto Sans', sans-serif" },

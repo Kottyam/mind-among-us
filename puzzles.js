@@ -7,9 +7,10 @@
   var node = typeof module === "object" && module.exports;
   var I = node ? require("./i18n.js") : root.MindI18n;
   var G = node ? require("./gen.js") : root.MindGen;
-  if (node) module.exports = factory(I, G);
-  else root.MindPuzzles = factory(I, G);
-})(typeof globalThis !== "undefined" ? globalThis : this, function (I, G) {
+  var FUN = node ? [require("./fun_shared.js"), require("./fun_en.js"), require("./fun_ml.js")] : [root.MindFunShared, root.MindFunEn, root.MindFunMl];
+  if (node) module.exports = factory(I, G, FUN);
+  else root.MindPuzzles = factory(I, G, FUN);
+})(typeof globalThis !== "undefined" ? globalThis : this, function (I, G, FUN) {
   "use strict";
   var LANG_CODES = ["en", "ml", "ta", "te", "kn"];
   var GOLD = "#e8c49a", RED = "#e0604c", DIM = "#8a7a66";
@@ -453,7 +454,20 @@
         type: "tiles", q: "q_scramble", tiles: tiles, ans: tiles.join(""), langs: [l] };
     });
   });
+  /* ---------- fun content: kadamkathakal, funny/trick riddles, lateral thinking, emoji & rebus puzzles, curiosities, mini-cases ----------
+   * item = { id, cat, d (1-5), t: {lang: [question, correct, wrong1, wrong2, wrong3]}, rev: {lang: reveal line}, cl: {lang: [hard, medium, easy]} } */
+  var FUN_CATS = ["kadam", "funny", "trick", "lateral", "emoji", "rebus", "odd", "trivia", "mystery"];
+  (FUN || []).forEach(function (part) {
+    (part || []).forEach(function (it) {
+      if (BY[it.id]) throw new Error("duplicate fun id " + it.id);
+      BY[it.id] = { id: it.id, kind: "fun", cat: it.cat, d: it.d, type: "choice", q: null, t: it.t, ans: "0", rev: it.rev || {}, cl: it.cl || {},
+        langs: LANG_CODES.filter(function (l) { return !!it.t[l]; }) };
+    });
+  });
   var ALL_IDS = Object.keys(BY);
+  function funIds(lang, cat) { return ALL_IDS.filter(function (id) { var p = BY[id]; return p.kind === "fun" && p.langs.indexOf(lang) >= 0 && (!cat || p.cat === cat); }); }
+  function funCats(lang) { return FUN_CATS.filter(function (c) { return funIds(lang, c).length > 0; }); }
+  function reveal(id, lang) { var p = BY[id]; return p && p.kind === "fun" ? (p.rev[lang] || "") : ""; }
 
   function isGen(id) { return typeof id === "string" && id.slice(0, 2) === "g."; }
   function get(id) {
@@ -469,6 +483,7 @@
   function idsForLang(lang) { return ALL_IDS.filter(function (id) { return availableIn(id, lang); }); }
   function optionLabels(p, lang) {
     if (p.kind === "concept") return p.t[lang].slice(1);
+    if (p.kind === "fun") return p.t[lang].slice(1, 5);
     return p.opts.map(function (o) { return typeof o === "string" && o.charAt(0) === "@" ? I.t(lang, o.slice(1)) : o; });
   }
   function fillTemplates(body, lang) {   // generator bodies may contain {{key|a|b}} sentence templates
@@ -496,7 +511,8 @@
   function view(id, lang, perm) {
     var p = get(id), t = I.t;
     var v = { id: id, cat: p.cat, d: p.d, type: p.type, q: "", body: fillTemplates(p.body, lang), mem: p.mem || null, options: null, tiles: null };
-    if (p.kind === "concept") {
+    if (p.kind === "fun") v.q = p.t[lang][0];
+    else if (p.kind === "concept") {
       if (p.q === "q_oddword") v.q = t(lang, "q_oddword");
       else if (p.q === "q_opposite") v.q = t(lang, "q_opposite", { w: p.t[lang][0] });
       else v.q = p.t[lang][0];
@@ -637,6 +653,7 @@
     return tt(lang, "c_seq_generic");
   }
   function clues(id, lang) {
+    var pf = BY[id]; if (pf && pf.kind === "fun") { var c3 = pf.cl[lang] || pf.cl.en || []; return pack(c3[0], c3[1], c3[2]); }
     var p = get(id); lang = lang || "en";
     if (!isGen(id) && !availableIn(id, lang)) lang = (p.langs && p.langs[0]) || "en";
     var t = p.tip || {}, k = t.k, q = p.q;
@@ -752,6 +769,7 @@
     LANG_CODES: LANG_CODES, ids: ALL_IDS, get: get, idsForLang: idsForLang, availableIn: availableIn,
     view: view, makePerm: makePerm, answerOf: answerOf, check: check, wrongOf: wrongOf, displayVal: displayVal,
     firstTile: firstTile, counts: counts, isGen: isGen, handFor: handFor, GEN: G, clues: clues,
+    FUN_CATS: FUN_CATS, funIds: funIds, funCats: funCats, reveal: reveal,
     difficulty: function (id) { return get(id).d; }, cat: function (id) { return get(id).cat; }, type: function (id) { return get(id).type; },
     shapeSVG: shapeSVG, clockSVG: clockSVG
   };
