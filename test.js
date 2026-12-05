@@ -1,7 +1,9 @@
 /* node test.js — i18n, puzzle bank, procedural generators (validity, uniqueness, difficulty progression),
- * engine v4 (endless, hearts, modifiers), multiplayer logic, Infinite Reasoning core (progress persistence, tiered clues). */
+ * Detective Mode (case generator + solver: unique solution, no single-task give-away, no repeats, scoring, ranks,
+ * team reducer), Detective Training core (progress persistence, tiered clues, fun mixer). */
 "use strict";
-var I = require("./i18n.js"), P = require("./puzzles.js"), L = require("./logic.js"), G = require("./gen.js"), RZ = require("./reason.js");
+var I = require("./i18n.js"), DI = require("./det_i18n.js"), P = require("./puzzles.js"), G = require("./gen.js"), RZ = require("./reason.js");
+var C = require("./case.js"), V = require("./case_vocab.js"), NET = require("./net.js");
 var QUICK = process.argv.indexOf("--quick") >= 0;
 var fails = 0, passes = 0;
 function ok(cond, msg) { if (cond) passes++; else { fails++; console.error("FAIL:", msg); } }
@@ -22,9 +24,7 @@ P.LANG_CODES.forEach(function (l) {
   Object.keys(I.S[l]).forEach(function (k) { ok(k in I.S.en, l + " has extra key " + k); });
   ok(I.NAMES[l].length === 8, l + " has 8 names");
   // every attribute/fact key exists
-  L.ATTR_KEYS.forEach(function (a) { L.ATTRS[a].forEach(function (v) { ok(!!I.S[l]["v_" + a + "_" + v] && !!I.S[l]["f_" + a + "_" + v], l + " attr " + a + v); }); });
   for (var c = 0; c < 6; c++) ok(!!I.S[l]["ch" + c] && !!I.S[l]["chs" + c], l + " chamber " + c);
-  Object.keys(L.MODS).forEach(function (m) { ok(!!I.S[l]["m_" + m] && !!I.S[l]["md_" + m], l + " modifier text " + m); });
   G.TYPES.forEach(function (t) { var p = G.make(t, 6, 1); ok(!!I.S[l]["cat_" + p.cat], l + " category " + p.cat); });
 });
 ok(I.t("ml", "pinN", { n: 3 }) === "പിൻ 3", "t() substitution");
@@ -168,173 +168,6 @@ ok(G.typesFor(1).length < G.typesFor(6).length, "more puzzle types unlock as d r
 var lim1 = RZ.timeLimit("g.seq.1.5"), lim20 = RZ.timeLimit("g.seq.20.5"); ok(lim20 > lim1, "reasoning timer grows with difficulty");
 
 /* ================= engine v4 ================= */
-section("case generation & evidence (300 seeds)");
-for (var seed = 1; seed <= (QUICK ? 100 : 300); seed++) {
-  var g = L.createGame({ lang: P.LANG_CODES[seed % 5], seed: seed });
-  var sus = g.suspects.map(function (id) { return L.seat(g, id); }), facts = g.facts, mind = L.seat(g, g.mindId);
-  ok(g.seats.length === 5 && sus.length === 4 && facts.length === 5, "shape " + seed);
-  ok(facts.every(function (f) { return mind.attrs[f.cat] === f.val; }), "facts true about Mind " + seed);
-  var c1 = L.candidatesAfter(sus, facts, 1), c3 = L.candidatesAfter(sus, facts, 3), c5 = L.candidatesAfter(sus, facts, 5);
-  ok(c1.length >= 3 && c3.length >= 2, "mystery holds " + seed);
-  ok(c5.length === 1 && c5[0].id === g.mindId, "unique Mind after 5 facts " + seed);
-  ok(new Set(g.evidence.map(function (e) { return e.kind; })).size === 5, "5 evidence kinds " + seed);
-  g.evidence.forEach(function (e) {
-    if (e.kind === "cipher") { var map = {}; e.key.forEach(function (k) { map[k[0]] = String(k[1]); }); ok(e.code.map(function (c) { return map[c]; }).join("") === e.ans, "cipher " + seed); }
-    if (e.kind === "tap") ok(e.groups.join("") === e.ans, "tap " + seed);
-    if (e.kind === "photo") ok(e.start.join(",") !== e.ans, "photo " + seed);
-    if (e.kind === "print") ok(e.cands.filter(function (c) { return c.join() === e.target.join(); }).length === 1, "print " + seed);
-  });
-}
-
-section("story + endless playthroughs");
-function runRoom(st, opts) {
-  var guard = 0, tampers = 0;
-  while (st.status === "playing") {
-    if (++guard > 5000) { ok(false, "room stuck"); return -1; }
-    if (st.tamper) { tampers++; var r = L.answerTamper(st, st.tamper.ans); ok(r.correct, "tamper ok"); if (r.cleared) ok(r.cleared !== st.mindId, "bonus never clears Mind"); continue; }
-    st.room.slots.forEach(function (s, i) {
-      if (!L.canAnswer(st, i)) return;
-      if (opts && opts.ask && !L.hasMod(st, "blind")) { st.room.lastHelpAt = -1e9; var b = L.bots(st)[i % 4]; if (b) ok(L.askHelp(st, i, b.id).ok, "hint"); }
-      ok(L.submitAnswer(st, i, P.answerOf(s.pid)).correct, "correct accepted " + s.pid);
-    });
-    L.tick(st, 500);
-    if (L.allSolved(st)) L.unlockChamber(st);
-  }
-  return tampers;
-}
-var totalT = 0, seen = 0, dupes = 0;
-for (var s2 = 1; s2 <= (QUICK ? 10 : 30); s2++) {
-  var st = L.createGame({ lang: P.LANG_CODES[s2 % 5], seed: s2 * 7 }), used = {};
-  for (var room = 0; room < 16 && st.status !== "ended"; room++) {
-    if (st.status === "map") ok(L.enterRoom(st).ok, "enter room " + room);
-    ok(st.status === "playing" && st.room.d >= 1, "playing room " + room);
-    st.room.slots.forEach(function (s) { seen++; var k = P.get(s.pid).gtype ? JSON.stringify([P.get(s.pid).q, P.get(s.pid).qv, P.get(s.pid).body]) : s.pid; if (used[k]) dupes++; used[k] = 1; });
-    var depthBefore = st.depth;
-    totalT += runRoom(st, { ask: s2 % 3 === 0 });
-    if (st.status === "evidence") { ok(!L.solveEvidence(st, "x").correct, "wrong evidence rejected"); ok(L.solveEvidence(st, L.currentEvidence(st).ans).correct, "evidence"); ok(L.continueToMap(st).ok, "to perk"); }
-    if (st.status === "accuse") {
-      var cons = st.suspects.filter(function (id) { return L.consistent(st, id); });
-      ok(cons.length === 1 && cons[0] === st.mindId, "evidence board identifies Mind");
-      var right = s2 % 2 === 0, target = right ? st.mindId : st.suspects.filter(function (id) { return id !== st.mindId; })[0];
-      var ac = L.accuse(st, target); ok(ac.ok && ac.caught === right && st.status === "reveal", "accusation → reveal");
-      ok(L.goDeeper(st).ok && st.status === "perk", "go deeper → card pick");
-    }
-    if (st.status === "perk") { ok(st.perk.cards.length === 3 && new Set(st.perk.cards).size === 3, "3 distinct cards"); var rp = L.pickPerk(st, s2 % 3); ok(rp.ok, "pick card"); }
-    ok(st.depth === depthBefore + 1, "depth advanced");
-    var rt = L.deserialize(L.serialize(st)); ok(rt && JSON.stringify(rt) === JSON.stringify(st), "JSON roundtrip"); st = rt;
-  }
-  ok(st.depth >= 16 && st.status === "playing", "reached endless depth 16 (" + st.depth + ")");
-  ok(st.room.d > L.CHAMBERS.length, "endless rooms are harder (d=" + st.room.d + ")");
-}
-ok(totalT > 5, "tamper events occur (" + totalT + ")");
-ok(dupes / seen < 0.01, "no repeated puzzles within a run (" + dupes + "/" + seen + ")");
-var e1 = L.createGame({ seed: 9, mode: "endless" }); ok(e1.depth === 6 && e1.noCase, "quick endless mode starts in endless");
-ok(L.baseD({ depth: 30 }) > L.baseD({ depth: 10 }) && L.baseD({ depth: 10 }) > L.baseD({ depth: 0 }), "difficulty rises with depth");
-
-section("hearts, timer, blackout");
-var hb = L.createGame({ seed: 12345, mode: "endless" }); L.enterRoom(hb);
-var h0 = hb.hearts, tm = hb.room.timeLeft;
-L.tick(hb, 1000); ok(hb.room.timeLeft === tm - 1000, "timer counts down");
-L.tick(hb, hb.room.timeLeft + 10); ok(hb.hearts === h0 - 1 && hb.room.timeLeft > 0, "time out costs a life and refills time");
-var hi = hb.room.slots.findIndex(function (s) { return s.owner === "H"; }), before = hb.room.slots[hi].pid;
-for (var f = 0; f < hb.room.maxFuses; f++) L.submitAnswer(hb, hi, "99999999");
-ok(hb.hearts === h0 - 2 && hb.room.fuses === hb.room.maxFuses && hb.room.slots[hi].pid !== before, "blackout: life lost, fuses refilled, puzzle rerolled");
-L.tick(hb, hb.room.timeLeft + 10);
-ok(hb.status === "ended" && hb.result.runOver, "0 lives → run over");
-var sw = L.createGame({ seed: 3, mode: "endless" }); L.enterRoom(sw); var swi = sw.room.slots.findIndex(function (s) { return s.owner === "H"; });
-ok(L.swapPuzzle(sw, swi).ok && L.swapPuzzle(sw, swi).ok && !L.swapPuzzle(sw, swi).ok, "swap limit");
-var hc = L.createGame({ seed: 3 }); L.enterRoom(hc); var hci = hc.room.slots.findIndex(function (s) { return s.owner === "H"; });
-ok(L.askHelp(hc, hci, L.bots(hc)[0].id).ok && !L.askHelp(hc, hci, L.bots(hc)[1].id).ok, "help cooldown");
-var honest = 0, honestN = 0, mindT = 0, mindN = 0;
-for (var k = 0; k < 300; k++) {
-  var g2 = L.createGame({ seed: 5000 + k }); L.enterRoom(g2);
-  var si = g2.room.slots.findIndex(function (s) { return s.owner === "H"; });
-  L.bots(g2).forEach(function (bt) {
-    g2.room.lastHelpAt = -1e9;
-    var h = L.askHelp(g2, si, bt.id).hint, ans = P.answerOf(h.pid), tr;
-    if (h.key === "hSure") tr = P.check(h.pid, h.val); else if (h.key === "hNot") tr = !P.check(h.pid, h.val);
-    else if (h.key === "hEven") tr = parseInt(ans, 10) % 2 === 0; else if (h.key === "hOdd") tr = parseInt(ans, 10) % 2 === 1; else tr = h.val === P.firstTile(h.pid);
-    if (bt.id === g2.mindId) { mindN++; if (tr) mindT++; } else { honestN++; if (tr) honest++; }
-  });
-}
-ok(honest === honestN, "honest teammates never lie (" + honest + "/" + honestN + ")");
-ok(mindT / mindN < 0.45, "Mind usually lies (" + mindT + "/" + mindN + ")");
-
-section("modifiers");
-function fresh() { var x = L.createGame({ seed: 77 }); return x; }
-var m = fresh(); L.applyMod(m, "time"); L.enterRoom(m); var t1 = m.room.timeMax;
-var m2 = fresh(); L.enterRoom(m2); ok(t1 === m2.room.timeMax + 30000, "time: +30s per room");
-m = fresh(); L.applyMod(m, "fuse"); L.enterRoom(m); ok(m.room.maxFuses === L.MAX_FUSES + 1, "fuse: +1");
-m = fresh(); L.applyMod(m, "fuse"); L.applyMod(m, "fuse"); ok(!L.eligible(m, "fuse"), "fuse capped at 2");
-m = fresh(); var hh = m.hearts; L.applyMod(m, "heart"); ok(m.hearts === hh + 1 && !m.mods.length, "heart: instant +1");
-m.hearts = L.MAX_HEARTS; ok(!L.eligible(m, "heart"), "heart not offered at max");
-m = fresh(); L.applyMod(m, "skip"); L.enterRoom(m); var ski = m.room.slots.findIndex(function (s) { return s.owner === "H"; });
-ok(L.useSkip(m, ski).ok && m.room.slots[ski].solved && m.tokens.skip === 0 && !L.useSkip(m, ski).ok, "skip token cracks one pin once");
-m = fresh(); L.applyMod(m, "oracle"); L.enterRoom(m);
-var oi = m.room.slots.findIndex(function (s) { return s.owner === "H"; }), allTrue = true;
-for (var q = 0; q < 3; q++) { m.room.lastHelpAt = -1e9; var oh = L.askHelp(m, oi, m.mindId).hint; if (!oh.oracle || oh.lie || oh.key !== "hSure" || !P.check(oh.pid, oh.val)) allTrue = false; }
-ok(allTrue && m.tokens.oracle === 0, "oracle: 3 hints true even from the Mind");
-m = fresh(); L.applyMod(m, "swap"); L.enterRoom(m); ok(m.room.swaps === 4, "swap: +2");
-m = fresh(); L.applyMod(m, "slow"); L.enterRoom(m); var sl0 = m.room.timeLeft; L.tick(m, 1000); ok(Math.abs(sl0 - m.room.timeLeft - 700) < 1, "slow: timer 30% slower");
-m = fresh(); var inn = L.innocentsLeft(m).length; var rr = L.applyMod(m, "reveal"); ok(rr.cleared && rr.cleared !== m.mindId && L.innocentsLeft(m).length === inn - 1, "reveal clears an innocent");
-m = fresh(); m.depth = 10; var d0 = L.roomD(m); L.applyMod(m, "easy"); ok(L.roomD(m) === d0 - 2, "easy: -2 difficulty");
-m = fresh(); m.depth = 10; L.applyMod(m, "double"); ok(L.roomD(m) === d0 + 2 && L.multiplier(m) === 2, "double: +2 d, x2");
-m = fresh(); hh = m.hearts; L.applyMod(m, "glass"); ok(m.hearts === hh - 1 && L.multiplier(m) === 2, "glass: -1 life, x2");
-m = fresh(); m.hearts = 1; ok(!L.eligible(m, "glass"), "glass never offered at 1 life");
-m = fresh(); L.applyMod(m, "blind"); L.enterRoom(m); ok(L.askHelp(m, 0, L.bots(m)[0].id).blind, "blind: no hints");
-m = fresh(); L.applyMod(m, "dark"); ok(L.memMs(m, 2000) < 2000, "dark: shorter memory flash");
-m = fresh(); hh = m.hearts; var t0r = (function () { var z = fresh(); L.enterRoom(z); return z.room.timeMax; })(); L.applyMod(m, "rush"); L.enterRoom(m); ok(m.hearts === hh + 1 && m.room.timeMax < t0r, "rush: less time, +1 life");
-m = fresh(); L.applyMod(m, "double"); ok(m.mods[0].left === 3, "duration set"); L.ageMods(m); L.ageMods(m); ok(m.mods.length === 1, "still active after 2 rooms"); L.ageMods(m); ok(m.mods.length === 0, "expires after 3 rooms");
-m = fresh(); L.applyMod(m, "time"); for (var a2 = 0; a2 < 10; a2++) L.ageMods(m); ok(m.mods.length === 1, "permanent mods stay");
-m = fresh(); L.applyMod(m, "double"); L.applyMod(m, "blind"); ok(L.multiplier(m) === 3, "multipliers stack");
-var cardStats = { curse: 0, n: 0 };
-for (var cs = 1; cs <= 300; cs++) { var cg = L.createGame({ seed: cs }); var cards = L.dealCards(cg); ok(cards.length === 3 && new Set(cards).size === 3 && cards.every(function (c) { return L.eligible(cg, c); }), "deal 3 eligible unique"); cardStats.n++; if (cards.some(function (c) { return L.CURSES.indexOf(c) >= 0; })) cardStats.curse++; }
-ok(cardStats.curse > 120 && cardStats.curse < 240, "about 60% of picks offer a risk card (" + cardStats.curse + "/300)");
-var sc = L.createGame({ seed: 8, mode: "endless" }); L.enterRoom(sc); var sci = sc.room.slots.findIndex(function (s) { return s.owner === "H"; });
-var pts1 = L.submitAnswer(sc, sci, P.answerOf(sc.room.slots[sci].pid)).pts; ok(pts1 === Math.round(10 * sc.room.slots[sci].d), "points = 10 x difficulty");
-
-/* ================= multiplayer logic ================= */
-section("multiplayer (host-authoritative engine)");
-var HS = [{ uid: "u1", name: "Anu" }, { uid: "u2", name: "Binu" }, { uid: "u3", name: "Chinnu" }, { uid: "u4", name: "Devi" }];
-var mpg = L.createGame({ seed: 4242, humans: HS, mp: true, humanMind: true });
-ok(L.humans(mpg).length === 4 && mpg.seats.length === 6, "4 humans + 2 bots");
-ok(L.mindUid(mpg) !== null && HS.some(function (h) { return h.uid === L.mindUid(mpg); }), "Mind is a real player");
-ok(mpg.suspects.length === 6, "all seats are suspects when the Mind can be human");
-var mpCase = L.candidatesAfter(mpg.suspects.map(function (id) { return L.seat(mpg, id); }), mpg.facts, 5); ok(mpCase.length === 1 && mpCase[0].id === mpg.mindId, "evidence still pins the human Mind");
-var noHM = L.createGame({ seed: 4242, humans: HS.slice(0, 2), mp: true, humanMind: true }); ok(noHM.mindIsBot, "human Mind needs 3+ players");
-L.enterRoom(mpg);
-ok(L.roomCfg(mpg).mine === 2 + 3, "more players → more pins");
-var hp = mpg.room.slots.findIndex(function (s) { return s.owner === "H"; }), hpid = mpg.room.slots[hp].pid;
-L.claim(mpg, hp, "u2");
-var first = L.submitAnswer(mpg, hp, P.answerOf(hpid), "u1"), second = L.submitAnswer(mpg, hp, P.answerOf(hpid), "u3");
-ok(first.correct && first.stole && !second.ok && second.already, "first correct answer wins the pin; steal bonus when claimed by another");
-ok(mpg.players.u1.cracks === 1 && mpg.players.u1.steals === 1 && mpg.feed[mpg.feed.length - 1].key === "mpCracked", "race feed + stats");
-var mindU = L.mindUid(mpg), detU = HS.filter(function (h) { return h.uid !== mindU; })[0].uid;
-var hp2 = mpg.room.slots.findIndex(function (s, i) { return s.owner === "H" && !s.solved; });
-ok(L.mislead(mpg, hp2, mindU).ok && mpg.hints[hp2].lie && !L.mislead(mpg, hp2, detU).ok, "only the Mind can mislead");
-ok(L.tip(mpg, hp2, "42", detU).ok && mpg.hints[hp2].val === "42", "players can share a clue");
-ok(!L.corrupt(mpg, detU).ok && L.corrupt(mpg, mindU).ok && !L.corrupt(mpg, mindU).ok && mpg.room.tamperPlanned, "corrupt: Mind only, once per room, fails at the door");
-mpg.online = ["u1", "u2", "u3", "u4"];
-var late = L.addHuman(mpg, "u5", "Eli"); ok(late.ok && L.humanSeat(mpg, "u5") && L.seat(mpg, late.seat).id !== mpg.mindId, "late joiner takes a bot seat");
-ok(L.addHuman(mpg, "u5", "Eli").back, "reconnect keeps the same seat");
-ok(L.kick(mpg, "u5").ok && !L.humanSeat(mpg, "u5") && L.leaderboard(mpg).every(function (r) { return r.uid !== "u5"; }), "kick removes player");
-// perk votes
-var pv = L.createGame({ seed: 5, humans: HS.slice(0, 3), mp: true }); pv.online = ["u1", "u2", "u3"]; pv.status = "playing"; pv.room = { slots: [], timeLeft: 1000 }; pv.clock = 0;
-pv.status = "perk"; pv.perk = { cards: ["time", "fuse", "double"], votes: {}, deadline: 25000 };
-ok(L.pickPerk(pv, 1, "u1").waiting && L.pickPerk(pv, 2, "u2").waiting, "waits for all players");
-var pr = L.pickPerk(pv, 1, "u3"); ok(pr.ok && pr.applied.id === "fuse", "majority card applied");
-var pv2 = L.createGame({ seed: 6, humans: HS.slice(0, 3), mp: true }); pv2.online = ["u1", "u2", "u3"]; pv2.status = "perk"; pv2.perk = { cards: ["time", "swap", "slow"], votes: { u2: 2 }, deadline: 1000 }; pv2.clock = 0;
-L.tick(pv2, 1500); ok(pv2.lastPerk === "slow", "vote deadline resolves");
-// accusation votes exclude the Mind
-var av = L.createGame({ seed: 4242, humans: HS, mp: true, humanMind: true }); av.online = HS.map(function (h) { return h.uid; }); av.status = "accuse"; av.vote = null;
-var avMind = L.mindUid(av), dets = HS.filter(function (h) { return h.uid !== avMind; });
-ok(L.accuse(av, "b0", avMind).waiting, "Mind's vote doesn't end voting");
-L.accuse(av, av.mindId, dets[0].uid); L.accuse(av, av.mindId, dets[1].uid); var avr = L.accuse(av, "b0", dets[2].uid);
-ok(avr.ok && avr.caught && av.status === "reveal" && av.players[avMind].score === 0, "plurality vote catches the human Mind");
-// fairness: same seed → same puzzles for both teams
-var tA = L.createGame({ seed: 999, humans: [HS[0]], mp: true }), tB = L.createGame({ seed: 999, humans: [HS[1]], mp: true });
-L.enterRoom(tA); L.enterRoom(tB); ok(JSON.stringify(tA.room.slots.map(function (s) { return s.pid; })) === JSON.stringify(tB.room.slots.map(function (s) { return s.pid; })), "same seed → identical puzzles for every team");
-
 /* ================= Infinite Reasoning core ================= */
 section("Infinite Reasoning: progression, scoring, crowns, persistence");
 function MemStore() { var d = {}; return { getItem: function (k) { return k in d ? d[k] : null; }, setItem: function (k, v) { d[k] = String(v); }, _d: d }; }
@@ -543,6 +376,132 @@ ok(JSON.stringify(RZ.dailyIds("2026-12-05")) === JSON.stringify(RZ.dailyIds("202
 // clue cost for fun items follows the level, not the item's own tier
 var pcl = RZ.newProfile("C", 3); pcl.level = 8; var funPick = P.funIds("en")[0];
 ok(RZ.takeClue(pcl, [], "easy", 8, RZ.levelD(8)).cost === RZ.clueCost("easy", 8), "clue cost uses level difficulty");
+
+/* ================= Detective Mode ================= */
+section("detective: vocabulary + strings parallel in 5 languages");
+var DL = ["en", "ml", "ta", "te", "kn"];
+DL.forEach(function (l) { ok(Object.keys(DI[l]).length === Object.keys(DI.en).length, l + " det strings count"); });
+Object.keys(V.PLACES).forEach(function (k) { var p = V.PLACES[k]; ok(p.length === 10 && p.every(function (x) { return typeof x === "string" && x.trim(); }), "place " + k); });
+V.SETTINGS.forEach(function (s) { ok(s.name.length === 5 && s.vrole.length === 5 && s.places.length >= 5 && s.places.every(function (p) { return !!V.PLACES[p]; }), "setting " + s.id); });
+V.NAMES.forEach(function (n) { ok(n.length === 6 && (n[0] === "m" || n[0] === "f"), "name " + n[1]); });
+ok(new Set(V.NAMES.map(function (n) { return n[1]; })).size === V.NAMES.length, "names unique");
+V.ROLES.forEach(function (r) { ok(r.length === 10 && r.every(Boolean), "role " + r[0]); });
+V.MOTIVES.forEach(function (m) { ok(m.label.length === 5 && m.phrase.length === 5 && m.cat >= 0 && m.cat <= 2, "motive " + m.id); });
+V.WEAPONS.forEach(function (w) { ok(w.n.length === 5 && w.cat >= 0 && w.cat <= 3 && w.e, "weapon " + w.id); });
+ok(V.CAUSES.length === 4 && V.MOTIVE_CATS.length === 3 && V.ITEMS.every(function (x) { return x.n.length === 5; }), "causes/cats/items");
+[0, 1, 2].forEach(function (cat) { ok(V.MOTIVES.filter(function (m) { return m.cat === cat; }).length >= 2, "motive category " + cat + " has 2+ motives"); });
+
+section("detective: every case uniquely solvable, no single task gives it away (thousands of seeds × levels)");
+var NSEED = QUICK ? 120 : 600, LEVELS = [1, 2, 3, 4, 5, 6, 7, 8, 10, 12, 15, 20, 30];
+var nCases = 0, fps = {}, dupFp = 0, sizeOk = true, accSeen = 0, crossSeen = 0, frameSeen = 0, altSeen = 0, minTasksSum = {}, minTasksN = {};
+LEVELS.forEach(function (lv) {
+  var pr = C.params(lv);
+  for (var sd = 0; sd < NSEED; sd++) {
+    var c = C.generate("t" + lv + ":" + sd, lv); nCases++;
+    var all = C.solve(c, C.factsOf(c));
+    ok(all.length === 1 && all[0] === c.killer, "unique killer lv" + lv + " seed " + sd);
+    c.tasks.forEach(function (t) { if (t !== "cross") ok(C.solve(c, c.facts[t]).length > 1, "task " + t + " alone not decisive lv" + lv + " s" + sd); });
+    if (lv >= 4 && sd < 150) for (var pa = 0; pa < c.tasks.length; pa++) for (var pb = pa + 1; pb < c.tasks.length; pb++) {
+      var ta = c.tasks[pa], tb = c.tasks[pb];
+      if ((ta === "cross" || tb === "cross") && (lv < 6 || (ta !== "talk" && tb !== "talk"))) continue;
+      ok(C.solve(c, c.facts[ta].concat(c.facts[tb])).length > 1, "pair " + ta + "+" + tb + " not decisive lv" + lv + " s" + sd);
+    }
+    // soundness: no subset of facts ever rules out the real killer (innocents never lie, killer may)
+    ok(C.solve(c, c.facts.talk.concat(c.facts.cctv)).indexOf(c.killer) >= 0, "killer never eliminated by statements+logs");
+    if (c.sus.length !== pr.n) sizeOk = false;
+    ok(c.tasks.indexOf("scene") >= 0 && c.tasks.indexOf("money") >= 0 && c.tasks.indexOf("talk") >= 0, "core tasks present");
+    ok(c.opts.weapons.indexOf(c.weapon) >= 0 && c.opts.motives.indexOf(c.sus[c.killer].motive) >= 0, "answer in accusation options");
+    ok(new Set(c.opts.weapons).size === c.opts.weapons.length && new Set(c.opts.motives).size === c.opts.motives.length, "options distinct");
+    ok(c.pos[c.killer][c.K] === c.crime && c.sus.every(function (s, i) { return i === c.killer || c.pos[i][c.K] !== c.crime; }), "truth: killer alone with victim at K");
+    ok(c.facts.cctv.every(function (f) { return !(f.s === c.killer && f.slot === c.K); }), "no log of the killer at the crime");
+    ok(c.facts.talk.every(function (f) { return (f.s === c.killer || f.s === c.acc) && f.slot === c.K ? f.place === c.fake : f.place === c.pos[f.s][f.slot]; }), "innocents truthful, liars lie only at K");
+    // HOW and WHY derivable: weapon via scene (+autopsy cause when 2 weapons); motive via finance
+    if (c.alt >= 0) { altSeen++; ok(V.WEAPONS[c.alt].cat !== V.WEAPONS[c.weapon].cat, "alt weapon resolvable by cause"); }
+    if (c.tasks.indexOf("phone") >= 0) ok(c.sus.filter(function (s) { return V.MOTIVES[s.motive].cat === V.MOTIVES[c.sus[c.killer].motive].cat; }).length >= 2, "phone note not a give-away");
+    if (c.acc >= 0) { accSeen++; ok(lv >= 6 && c.accRule, "accomplice only at high levels"); }
+    if (c.tasks.indexOf("cross") >= 0) { crossSeen++; ok(c.pz.cross.opts.filter(function (f) { return f.s === c.crossLiar && f.slot === c.K; }).length === 1, "cross has exactly one impossible statement"); }
+    if (c.framed >= 0) { frameSeen++; ok(c.framed !== c.killer, "framed is innocent"); }
+    // puzzles are solvable & consistent
+    ok(Math.abs((37 - c.pz.autopsy.temp) / c.pz.autopsy.rate - (c.found - c.slots[c.K]) / 60) < 1e-6, "autopsy temperature encodes time of death");
+    ok(c.pz.foot.opts.indexOf(c.sus[c.killer].shoe) >= 0 && c.pz.foot.cm === c.sus[c.killer].shoe + 18, "footprint options");
+    var nets = c.pz.money.rows.map(function (r) { return { s: r.s, v: r.items.reduce(function (a, b) { return a + b; }, 0) }; }).sort(function (a, b) { return b.v - a.v; });
+    ok(nets[0].s === c.pz.money.ans && nets[0].v > nets[1].v, "ledger has a unique top debtor");
+    ok(P.view(c.pz.phone.id, "en").type === "keypad" && P.check(c.pz.phone.id, String(P.answerOf(c.pz.phone.id))), "phone PIN puzzle valid");
+    ok(c.pz.scene.cells.filter(function (x) { return x.clue; }).length === c.pz.scene.n, "scene clue count");
+    if (fps[c.fp]) dupFp++; fps[c.fp] = 1;
+    // minimum number of tasks needed (difficulty signal), small levels only to keep it fast
+    if (sd < 25) {
+      var best = 99, ts = c.tasks, nT = ts.length;
+      for (var mask = 1; mask < (1 << nT); mask++) {
+        var sub = ts.filter(function (t, i) { return mask & (1 << i); });
+        if (sub.length >= best) continue;
+        if (sub.indexOf("cross") >= 0 && sub.indexOf("talk") < 0) continue;
+        var r = C.solve(c, C.factsOf(c, sub)); if (r.length === 1) best = sub.length;
+      }
+      minTasksSum[lv] = (minTasksSum[lv] || 0) + best; minTasksN[lv] = (minTasksN[lv] || 0) + 1;
+    }
+  }
+});
+ok(sizeOk, "suspect count follows difficulty (4 → 5 → 6)");
+ok(accSeen > 0 && crossSeen > 0 && frameSeen > 0 && altSeen > 0, "advanced twists appear (accomplice " + accSeen + ", cross " + crossSeen + ", framed " + frameSeen + ", 2 weapons " + altSeen + ")");
+ok(dupFp < nCases * 0.002, "fingerprints practically unique across " + nCases + " cases (dups " + dupFp + ")");
+console.log("   cases checked: " + nCases + " · min tasks needed by level: " + LEVELS.filter(function (l) { return minTasksN[l]; }).map(function (l) { return l + "→" + (minTasksSum[l] / minTasksN[l]).toFixed(2); }).join(" "));
+ok(minTasksSum[1] / minTasksN[1] >= 2 && minTasksSum[10] / minTasksN[10] >= minTasksSum[1] / minTasksN[1], "harder levels need at least as many tasks");
+ok(C.params(1).minutes > C.params(10).minutes && C.params(1).n < C.params(10).n && C.params(10).q > C.params(1).q, "difficulty knobs rise (suspects, collisions, timer)");
+var dA = C.generate("same-seed", 4), dB = C.generate("same-seed", 4);
+ok(JSON.stringify(dA) === JSON.stringify(dB), "same seed → identical case (team play fairness)");
+
+section("detective: case text renders in every language");
+var badTxt = 0;
+for (var ts2 = 0; ts2 < (QUICK ? 15 : 60); ts2++) {
+  var ct = C.generate("txt" + ts2, 1 + (ts2 % 12));
+  DL.forEach(function (l) {
+    var TT = function (k, v) { return I.t(l, k, v); };
+    C.factsOf(ct).forEach(function (f) { var s = C.factText(ct, f, l, TT); if (!s || /[{}]|undefined|NaN/.test(s)) badTxt++; });
+    C.narrative(ct, l, TT).forEach(function (s) { if (!s || /[{}]|undefined|NaN/.test(s)) badTxt++; });
+    ct.tasks.forEach(function (t) { if (!/\S/.test(I.t(l, "dc_t_" + t)) || I.t(l, "dc_t_" + t) === "dc_t_" + t) badTxt++; });
+  });
+}
+ok(badTxt === 0, "no leftover placeholders in generated case text (" + badTxt + ")");
+ok(C.inflect("മീര", "soc", "ml") === "മീരയോടൊപ്പം" && C.inflect("രാഹുൽ", "acc", "ml") === "രാഹുലിനെ" && C.inflect("അർജുൻ", "soc", "ml") === "അർജുനോടൊപ്പം" && C.inflect("Meera", "soc", "en") === "Meera", "Malayalam name inflection");
+ok(C.timeOf(1290, "en", function (k) { return I.t("en", k); }) === "9:30 PM" && C.timeOf(1290, "ml", function (k) { return I.t("ml", k); }) === "രാത്രി 9:30", "time format");
+
+section("detective: no repeats, scoring, ranks");
+var profN = { base: "abc", caseNo: 1, fps: [] }, seenFp = {}, rep = 0;
+for (var cn = 0; cn < (QUICK ? 150 : 800); cn++) {
+  var nc = C.nextCase(profN, 1 + (cn % 3));
+  if (seenFp[nc.fp]) rep++; seenFp[nc.fp] = 1; profN.fps.push(nc.fp); profN.caseNo++;
+}
+ok(rep === 0, "no case repeats for one profile (" + rep + ")");
+var c0 = C.nextCase({ base: "zz", caseNo: 5, fps: [] }, 2), c1b = C.nextCase({ base: "zz", caseNo: 5, fps: [c0.fp] }, 2);
+ok(c0.fp !== c1b.fp, "a solved fingerprint is skipped");
+var full = C.score({ level: 1, who: true, how: true, why: true, timeFrac: 1, tasksUsed: 6, tasksTotal: 6, wrong: 0, hints: 0 });
+ok(full === 125, "base score level 1 (" + full + ")");
+ok(C.score({ level: 1, who: false, how: true, why: true, timeFrac: 1 }) === 0, "wrong WHO scores nothing");
+ok(C.score({ level: 5, who: true, how: true, why: true, timeFrac: 0.5, tasksUsed: 5, tasksTotal: 9 }) > C.score({ level: 5, who: true, how: true, why: true, timeFrac: 0.5, tasksUsed: 9, tasksTotal: 9 }), "fewer tasks score more");
+ok(C.score({ level: 5, who: true, how: true, why: true, timeFrac: 0.9, tasksUsed: 7, tasksTotal: 9 }) > C.score({ level: 5, who: true, how: true, why: true, timeFrac: 0.1, tasksUsed: 7, tasksTotal: 9 }), "faster scores more");
+ok(C.score({ level: 5, who: true, how: true, why: true, timeFrac: 0.5, tasksUsed: 7, tasksTotal: 9, wrong: 1 }) < C.score({ level: 5, who: true, how: true, why: true, timeFrac: 0.5, tasksUsed: 7, tasksTotal: 9 }), "wrong accusation costs");
+ok(C.score({ level: 5, who: true, how: false, why: false, timeFrac: 0.5, tasksUsed: 7, tasksTotal: 9 }) < C.score({ level: 5, who: true, how: true, why: true, timeFrac: 0.5, tasksUsed: 7, tasksTotal: 9 }), "HOW/WHY add points");
+ok(C.score({ level: 9, who: true, how: true, why: true, timeFrac: 0.5, tasksUsed: 7, tasksTotal: 9 }) > C.score({ level: 2, who: true, how: true, why: true, timeFrac: 0.5, tasksUsed: 7, tasksTotal: 9 }), "harder cases score more");
+ok(C.rankOf(0).idx === 0 && C.rankOf(0).stars === 1 && C.rankOf(299).idx === 0 && C.rankOf(300).idx === 1 && C.rankOf(899).stars === 3, "rank tiers + stars");
+ok(C.rankOf(8000).idx === 5 && C.rankOf(8000).next === null && C.rankOf(16000).stars === 3, "Legend stars keep growing");
+var lastIdx = 0, mono = true; for (var pt = 0; pt < 20000; pt += 50) { var rk = C.rankOf(pt); if (rk.idx < lastIdx) mono = false; lastIdx = rk.idx; } ok(mono, "rank never drops as points rise");
+DL.forEach(function (l) { for (var ri2 = 0; ri2 < 6; ri2++) ok(I.t(l, "dc_rk" + ri2) !== "dc_rk" + ri2, l + " rank name " + ri2); });
+ok(C.hintTokens(1) === 1 && C.hintTokens(10) === 2 && C.hintTokens(25) === 3 && C.hintTokens(999) === 3, "training gives hint tokens (max 3)");
+ok(C.levelFor(0) === 1 && C.levelFor(7) === 8, "difficulty rises with each solved case");
+
+section("detective: team play reducer (shared board, accusations)");
+var tc = C.generate("room:ABCDE:1:x", 3), kk = tc.killer, inn = (kk + 1) % tc.sus.length;
+var log = [{ id: "a1", t: 1, type: "solve", task: "foot", name: "A" }, { id: "b1", t: 2, type: "solve", task: "foot", name: "B" }, { id: "b2", t: 3, type: "mark", s: inn, on: true },
+  { id: "a2", t: 4, type: "accuse", who: inn }, { id: "a3", t: 5, type: "tamper", task: "foot", until: 99 }];
+var rs = NET.reduce(log, kk, 2);
+ok(rs.done.foot && rs.by.foot === "A" && rs.marks[inn] && rs.wrong === 1 && !rs.result && rs.tamper.foot === 99, "first solver credited, marks shared, one wrong accusation");
+var rs2 = NET.reduce(log.concat([{ id: "b3", t: 6, type: "accuse", who: kk }]), kk, 2);
+ok(rs2.result && rs2.result.ok, "team solves on correct accusation");
+var rs3 = NET.reduce(log.concat([{ id: "b3", t: 6, type: "accuse", who: (kk + 2) % tc.sus.length === kk ? (kk + 3) % tc.sus.length : (kk + 2) % tc.sus.length }]), kk, 2);
+ok(rs3.result && !rs3.result.ok, "two wrong accusations fail the case");
+ok(JSON.stringify(NET.reduce(log.slice().reverse(), kk, 2)) === JSON.stringify(rs), "reducer is order-independent (sorted by time)");
+ok(NET.cleanCode(" ab-c1 ") === "ABC1" && NET.newCode().length === 5, "room codes");
 
 console.log("\nPuzzle counts:", P.LANG_CODES.map(function (l) { return l + "=" + P.counts(l).total + " (handwritten " + P.handFor(l, false).length + ", fun " + P.funIds(l).length + ")"; }).join(" "), "+ unlimited procedural");
 console.log(passes + " passed, " + fails + " failed");
