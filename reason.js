@@ -1,0 +1,297 @@
+/* ഉള്ളിലെ ശത്രു — Infinite Reasoning mode.
+ * Core (pure, Node-testable): device-local profile, endless levels (difficulty = level), per-puzzle timer,
+ * speed x difficulty scoring, best time per level, streaks, crowns/badges, daily login streak + daily challenge.
+ * UI part only runs in the browser (uses window.MindUI from game.js).
+ */
+(function (root, factory) {
+  var node = typeof module === "object" && module.exports;
+  var api = factory(node ? require("./gen.js") : root.MindGen, node ? require("./puzzles.js") : root.MindPuzzles);
+  if (node) module.exports = api; else root.MindReason = api;
+})(typeof globalThis !== "undefined" ? globalThis : this, function (G, P) {
+  "use strict";
+  var KEY = "mau_reason_v1";
+  var CROWNS = [{ id: "bronze", at: 10, ic: "🥉" }, { id: "silver", at: 25, ic: "🥈" }, { id: "gold", at: 50, ic: "🥇" }, { id: "diamond", at: 100, ic: "💎" }];
+  var STREAK_BADGES = [5, 10, 25, 50, 100], DAY_BADGES = [3, 7, 30, 100];
+  var DAILY_N = 5;
+
+  function hash(str) { var h = 2166136261; for (var i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
+  function dayStr(date) { var d = date || new Date(); return d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2); }
+  function prevDay(s) { var p = s.split("-"); var d = new Date(+p[0], +p[1] - 1, +p[2] - 1, 12); return dayStr(d); }
+
+  function newProfile(name, seed) {
+    return { v: 1, name: String(name || "").slice(0, 16), seed: (seed != null ? seed : Math.floor(Math.random() * 2147483646) + 1) >>> 0,
+      level: 1, points: 0, streak: 0, bestStreak: 0, attempt: 0, solved: 0, wrong: 0, best: {}, crowns: [], badges: [],
+      days: { last: "", streak: 0, best: 0 }, daily: { date: "", idx: 0, score: 0, done: false }, startedAt: 0 };
+  }
+  function load(store) {
+    try { var p = JSON.parse(store.getItem(KEY) || "null"); if (p && p.v === 1) return p; } catch (e) { /* ignore */ }
+    return null;
+  }
+  function save(store, p) { try { store.setItem(KEY, JSON.stringify(p)); } catch (e) { /* ignore */ } }
+
+  /* ---------- levels ---------- */
+  function levelD(level) { return Math.max(1, level | 0); }   // difficulty rises with every level, forever
+  function typesAt(d) { return G.REASON_TYPES.filter(function (t) { return G.typesFor(d).indexOf(t) >= 0; }); }
+  function puzzleFor(seed, level, attempt) {
+    var d = levelD(level), ts = typesAt(d);
+    var h = hash(seed + ":" + level + ":" + attempt);
+    // avoid repeating the previous level's type
+    var prevT = level > 1 ? ts[hash(seed + ":" + (level - 1) + ":0") % ts.length] : null;
+    var t = ts[h % ts.length]; if (t === prevT && ts.length > 1) t = ts[(h + 1) % ts.length];
+    return "g." + t + "." + d + "." + ((h % 2000000000) + 1);
+  }
+  function currentId(p) { return puzzleFor(p.seed, p.level, p.attempt); }
+  function timeLimit(id) {
+    var pz = P.get(id), d = pz.d, extra = { grid: 25, liar: 25, lock: 20, syllog: 10, order: 10 }[pz.gtype] || 0;
+    return (35 + 6 * Math.min(d, 30) + extra) * 1000;
+  }
+  function scoreFor(d, ms, limit, streak) {
+    var speed = Math.max(0, (limit - ms) / limit);           // 1 = instant, 0 = at the buzzer
+    return Math.round(10 * d * (1 + speed) * (1 + Math.min(streak, 20) * 0.05));
+  }
+  function crownsFor(level) {   // crowns earned for having *reached* this level (cleared level-1)
+    var cleared = level - 1, out = [];
+    CROWNS.forEach(function (c) { if (cleared >= c.at) out.push(c.id); });
+    for (var m = 200; m <= cleared; m += 100) out.push("mythic" + m);
+    return out;
+  }
+  function award(p, list, ids) { var added = []; ids.forEach(function (id) { if (list.indexOf(id) < 0) { list.push(id); added.push(id); } }); return added; }
+  function nextCrown(p) {
+    var cleared = p.level - 1;
+    for (var i = 0; i < CROWNS.length; i++) if (cleared < CROWNS[i].at) return { id: CROWNS[i].id, level: CROWNS[i].at + 1 };
+    var m = Math.max(200, Math.ceil((cleared + 1) / 100) * 100); return { id: "mythic" + m, level: m + 1 };
+  }
+
+  /* answer the current level puzzle. ms = time taken. */
+  function answer(p, given, ms) {
+    var id = currentId(p), limit = timeLimit(id);
+    if (!P.check(id, given)) { p.wrong++; p.streak = 0; return { correct: false, id: id }; }
+    var d = levelD(p.level), lvl = p.level;
+    var pts = scoreFor(d, ms, limit, p.streak);
+    p.points += pts; p.streak++; p.solved++;
+    if (p.streak > p.bestStreak) p.bestStreak = p.streak;
+    var prevBest = p.best[lvl], newBest = prevBest == null || ms < prevBest;
+    if (newBest) p.best[lvl] = Math.round(ms);
+    p.level++; p.attempt = 0;
+    var crowns = award(p, p.crowns, crownsFor(p.level));
+    var badges = award(p, p.badges, STREAK_BADGES.filter(function (n) { return p.streak >= n; }).map(function (n) { return "s" + n; }));
+    return { correct: true, id: id, pts: pts, ms: ms, level: lvl, newBest: newBest && prevBest != null, firstTime: prevBest == null, crowns: crowns, badges: badges };
+  }
+  function timeout(p) { p.streak = 0; p.attempt++; return { timeout: true }; }
+  function skipPuzzle(p) { p.streak = 0; p.attempt++; }
+
+  /* ---------- daily login streak + daily challenge ---------- */
+  function touchDay(p, today) {
+    today = today || dayStr();
+    if (p.days.last === today) return { badges: [], same: true };
+    p.days.streak = p.days.last === prevDay(today) ? p.days.streak + 1 : 1;
+    p.days.last = today;
+    if (p.days.streak > p.days.best) p.days.best = p.days.streak;
+    if (p.daily.date !== today) p.daily = { date: today, idx: 0, score: 0, done: false };
+    var badges = award(p, p.badges, DAY_BADGES.filter(function (n) { return p.days.streak >= n; }).map(function (n) { return "d" + n; }));
+    return { badges: badges, streak: p.days.streak };
+  }
+  function dailyIds(today) {   // the same 5 puzzles for everyone on a date, rising difficulty
+    var h = hash("daily:" + today), out = [], ts = G.REASON_TYPES;
+    for (var i = 0; i < DAILY_N; i++) {
+      var d = 3 + i * 2 + (h % 3), t = ts[(h + i * 7) % ts.length];
+      if (G.typesFor(d).indexOf(t) < 0) t = "seq";
+      out.push("g." + t + "." + d + "." + ((hash(today + "#" + i) % 2000000000) + 1));
+    }
+    return out;
+  }
+  function dailyAnswer(p, today, given, ms) {
+    today = today || dayStr();
+    if (p.daily.date !== today) p.daily = { date: today, idx: 0, score: 0, done: false };
+    if (p.daily.done) return { ok: false };
+    var id = dailyIds(today)[p.daily.idx];
+    if (!P.check(id, given)) return { ok: true, correct: false };
+    var pts = scoreFor(P.get(id).d, ms, timeLimit(id), 0);
+    p.daily.score += pts; p.points += pts; p.daily.idx++;
+    if (p.daily.idx >= DAILY_N) p.daily.done = true;
+    return { ok: true, correct: true, pts: pts, done: p.daily.done };
+  }
+  function dailySkip(p, today) { if (p.daily.date === (today || dayStr()) && !p.daily.done) { p.daily.idx++; if (p.daily.idx >= DAILY_N) p.daily.done = true; } }
+
+  var core = { KEY: KEY, CROWNS: CROWNS, STREAK_BADGES: STREAK_BADGES, DAY_BADGES: DAY_BADGES, DAILY_N: DAILY_N,
+    newProfile: newProfile, load: load, save: save, levelD: levelD, typesAt: typesAt, puzzleFor: puzzleFor, currentId: currentId,
+    timeLimit: timeLimit, scoreFor: scoreFor, crownsFor: crownsFor, nextCrown: nextCrown, answer: answer, timeout: timeout, skipPuzzle: skipPuzzle,
+    touchDay: touchDay, dailyIds: dailyIds, dailyAnswer: dailyAnswer, dailySkip: dailySkip, dayStr: dayStr, prevDay: prevDay };
+  if (typeof window === "undefined" || !window.document) return core;
+
+  /* ======================= browser UI ======================= */
+  var U = function () { return window.MindUI; };
+  var store = window.localStorage;
+  var prof = null;
+  var R = { view: "home", t0: 0, input: "", last: null, modal: null, live: [], ch: null, client: null, shake: false, paused: 0 };
+  function T(k, v) { return U().T(k, v); }
+  function esc(s) { return U().esc(s); }
+  function profile() {
+    if (!prof) prof = load(store);
+    var nm = (U().lsGet("mau_name") || "").trim();
+    if (!prof) { prof = newProfile(nm); save(store, prof); }
+    if (nm && prof.name !== nm) { prof.name = nm; save(store, prof); }
+    return prof;
+  }
+  function crownLabel(id) {
+    if (id.indexOf("mythic") === 0) return "👑 " + T("cr_mythic") + " " + id.slice(6);
+    if (/^s\d+$/.test(id)) return "🔥 " + T("b_streak", { n: id.slice(1) });
+    if (/^d\d+$/.test(id)) return "📅 " + T("b_daily", { n: id.slice(1) });
+    var c = CROWNS.filter(function (x) { return x.id === id; })[0];
+    return (c ? c.ic : "👑") + " " + T("cr_" + id);
+  }
+  function crownIcons(p) {
+    var ic = p.crowns.map(function (id) { var c = CROWNS.filter(function (x) { return x.id === id; })[0]; return c ? c.ic : "👑"; });
+    return ic.slice(-6).join("");
+  }
+  function curId() { var p = profile(); return R.view === "daily" ? dailyIds(p.daily.date)[p.daily.idx] : currentId(p); }
+  function fmtS(ms) { return (Math.round(ms / 100) / 10).toFixed(1) + "s"; }
+
+  function homeHTML() {
+    var p = profile(), today = dayStr(), nc = nextCrown(p);
+    var dl = p.daily.date === today && p.daily.done ? '<p class="muted small">✅ ' + esc(T("r_dailyDone", { s: p.daily.score })) + "</p>" :
+      '<button class="btn big" data-act="r_daily">📅 ' + esc(T("r_daily")) + " <small>" + esc(T("r_dailySub")) + (p.daily.date === today && p.daily.idx ? " · " + p.daily.idx + "/" + DAILY_N : "") + "</small></button>";
+    return '<section class="screen center reason-home"><div class="logo-eye" aria-hidden="true">🧩</div><h1 class="title">' + esc(T("r_title")) + "</h1>" +
+      (p.solved ? '<p class="sub">' + esc(T("r_welcome", { name: p.name || "🙂", n: p.level })) + "</p>" : '<p class="sub">' + esc(T("modeReasonSub")) + "</p>") +
+      '<div class="r-stats"><div><b>' + p.level + "</b><small>" + esc(T("r_level", { n: "" }).trim()) + "</small></div><div><b>" + p.points + "</b><small>" + esc(T("r_points")) + "</small></div>" +
+      "<div><b>🔥" + p.days.streak + "</b><small>" + esc(T("r_dayStreak", { n: "" }).trim()) + "</small></div><div><b>" + p.bestStreak + "</b><small>" + esc(T("r_bestStreak")) + "</small></div></div>" +
+      (p.crowns.length ? '<div class="crown-row">' + crownIcons(p) + "</div>" : "") +
+      '<p class="muted small">' + esc(T("r_nextCrown", { x: crownLabel(nc.id), n: nc.level })) + "</p>" +
+      '<button class="btn primary big pulse" data-act="r_play">▶ ' + esc(T("r_play", { n: p.level })) + "</button>" + dl +
+      '<div class="row gap"><button class="btn ghost" data-act="r_crowns">👑 ' + esc(T("r_crowns")) + '</button><button class="btn ghost" data-act="r_live">🌐 ' + esc(T("r_live")) + "</button></div>" +
+      '<button class="btn ghost" data-act="r_back">' + esc(T("r_back")) + "</button></section>";
+  }
+  function playHTML() {
+    var p = profile(), id = curId(), v = P.view(id, U().lang(), null), lim = timeLimit(id), left = Math.max(0, lim - (Date.now() - R.t0));
+    var daily = R.view === "daily", best = !daily && p.best[p.level];
+    var head = daily ? T("r_dailyQ", { i: p.daily.idx + 1, n: DAILY_N }) : T("r_level", { n: p.level });
+    var html = '<section class="screen reason-play"><header class="hud"><div class="hud-l"><b>' + esc(head) + "</b><small>🔥 " + esc(T("r_streak")) + " " + p.streak + " · " + p.points + " " + esc(T("r_points")) +
+      (best ? " · ⏱ " + esc(T("r_bestTime")) + " " + fmtS(best) : "") + '</small></div><div class="timer" id="rTimer">⏱ ' + U().fmtClock(left) + '</div><button class="icon-btn" data-act="r_home" aria-label="' + esc(T("r_quit")) + '">✕</button></header>' +
+      '<div class="r-bar"><i id="rBar" style="width:' + (100 * left / lim).toFixed(1) + '%"></i></div>' +
+      '<div class="pz-card' + (R.shake ? " shake" : "") + '" id="pzcard"><div class="pz-head"><span class="cat">' + esc(T("cat_" + v.cat)) + ' <i class="lvl">' + esc(T("r_hard")) + " " + v.d + "</i></span></div>" +
+      '<p class="pz-q">' + esc(v.q) + "</p>" + (v.body ? '<div class="pz-body">' + v.body + "</div>" : "") + (v.note ? '<p class="pz-note">' + esc(v.note) + "</p>" : "");
+    R.shake = false;
+    if (v.type === "keypad") html += U().keypadHTML(R.input).replace(/data-act="key"/g, 'data-act="r_key"');
+    else html += '<div class="choices' + (v.options.length > 2 ? " grid" + (v.options.length > 4 ? "3" : "4") : "") + '">' + v.options.map(function (o) { return '<button class="btn choice" data-act="r_choice" data-k="' + o.k + '">' + esc(o.label) + "</button>"; }).join("") + "</div>";
+    return html + "</div></section>";
+  }
+  function resultHTML() {
+    var r = R.last, p = profile();
+    var extra = (r.crowns || []).concat(r.badges || []).map(function (id) { return '<div class="r-crown">' + esc(T("r_newCrown", { x: crownLabel(id) })) + "</div>"; }).join("");
+    return '<section class="screen center reason-res"><div class="big-ok">✅</div><h2>' + esc(T("r_correct", { n: r.pts, t: (Math.round(r.ms / 100) / 10).toFixed(1) })) + "</h2>" +
+      (r.newBest ? '<p class="new-best">⏱ ' + esc(T("r_newBest")) + "</p>" : "") + extra +
+      '<p class="muted">🔥 ' + esc(T("r_streak")) + " " + p.streak + " · " + p.points + " " + esc(T("r_points")) + "</p>" +
+      (r.daily ? (p.daily.done ? '<p>' + esc(T("r_dailyDone", { s: p.daily.score })) + '</p><button class="btn primary big" data-act="r_home">' + esc(T("r_back")) + "</button>" : '<button class="btn primary big pulse" data-act="r_nextDaily">' + esc(T("r_next")) + "</button>")
+        : '<button class="btn primary big pulse" data-act="r_next">' + esc(T("r_next")) + " <small>" + esc(T("r_level", { n: p.level })) + "</small></button>") +
+      '<button class="btn ghost" data-act="r_home">' + esc(T("r_back")) + "</button></section>";
+  }
+  function crownsModal() {
+    var p = profile(), all = CROWNS.map(function (c) { return c.id; }).concat(STREAK_BADGES.map(function (n) { return "s" + n; }), DAY_BADGES.map(function (n) { return "d" + n; }));
+    p.crowns.concat(p.badges).forEach(function (id) { if (all.indexOf(id) < 0) all.push(id); });
+    var have = p.crowns.concat(p.badges);
+    var rows = all.map(function (id) {
+      var c = CROWNS.filter(function (x) { return x.id === id; })[0];
+      var hint = c ? " · " + T("r_level", { n: c.at + 1 }) : "";
+      return '<li class="' + (have.indexOf(id) >= 0 ? "got" : "") + '">' + esc(crownLabel(id)) + '<small class="muted">' + esc(hint) + "</small></li>";
+    }).join("");
+    return '<div class="modal-back" data-act="r_close"><div class="modal" role="dialog"><h2>👑 ' + esc(T("r_crowns")) + '</h2><ul class="crowns">' + rows + '</ul><button class="btn" data-act="r_close">' + esc(T("close")) + "</button></div></div>";
+  }
+  function liveModal() {
+    var rows = R.live.length ? R.live.map(function (x, i) { return '<li><span class="rk">' + (i + 1) + "</span><b>" + esc(x.name || "?") + '</b><span class="muted small">' + esc(T("r_level", { n: x.level })) + '</span><span class="sc">' + x.points + "</span></li>"; }).join("")
+      : '<li class="muted">' + esc(R.liveErr ? T("r_liveOff") : T("mpConnecting")) + "</li>";
+    return '<div class="modal-back" data-act="r_close"><div class="modal" role="dialog"><h2>🌐 ' + esc(T("r_live")) + '</h2><p class="muted small">' + esc(T("r_liveSub")) + '</p><ol class="board">' + rows + '</ol><button class="btn" data-act="r_close">' + esc(T("close")) + "</button></div></div>";
+  }
+  function screen() {
+    var h;
+    if (R.view === "play" || R.view === "daily") h = playHTML();
+    else if (R.view === "res") h = resultHTML();
+    else h = homeHTML();
+    if (R.modal === "crowns") h += crownsModal(); else if (R.modal === "live") h += liveModal();
+    return h;
+  }
+  function openHome() {
+    var p = profile(), t = touchDay(p);
+    save(store, p);
+    if (t.badges && t.badges.length) U().toast(T("r_newCrown", { x: crownLabel(t.badges[0]) }), "ok");
+    R.view = "home";
+  }
+  function startPlay(view) { R.view = view; R.t0 = Date.now(); R.input = ""; U().render(); }
+  function submit(given) {
+    var p = profile(), ms = Date.now() - R.t0, r;
+    if (R.view === "daily") {
+      r = dailyAnswer(p, p.daily.date, given, ms);
+      if (r.correct) { R.last = { pts: r.pts, ms: ms, daily: true }; R.view = "res"; done(); } else wrong();
+    } else {
+      r = answer(p, given, ms);
+      if (r.correct) { R.last = r; R.view = "res"; done(); } else wrong();
+    }
+    save(store, p); trackLive(); U().render();
+  }
+  function done() { U().sfx("unlock"); setTimeout(function () { U().burstAt("app", true); }, 30); }
+  function wrong() { U().sfx("bad"); U().effect("flash-red"); U().toast(T("r_wrong"), "bad"); R.input = ""; R.shake = true; }
+  setInterval(function () {
+    if (!U() || U().ui.screen !== "reason" || (R.view !== "play" && R.view !== "daily") || document.hidden) { if (document.hidden && R.t0 && !R.paused) R.paused = Date.now(); return; }
+    if (R.paused) { R.t0 += Date.now() - R.paused; R.paused = 0; }   // pausing the tab pauses the timer
+    var id = curId(), lim = timeLimit(id), left = lim - (Date.now() - R.t0);
+    var tEl = document.getElementById("rTimer"), bar = document.getElementById("rBar");
+    if (tEl) { tEl.textContent = "⏱ " + U().fmtClock(left); tEl.classList.toggle("low", left < 10000); }
+    if (bar) bar.style.width = Math.max(0, 100 * left / lim).toFixed(1) + "%";
+    if (left <= 0) {
+      var p = profile();
+      if (R.view === "daily") dailySkip(p, p.daily.date); else timeout(p);
+      save(store, p);
+      U().sfx("bad"); U().toast(T("r_timeout"), "bad");
+      if (R.view === "daily" && p.daily.done) R.view = "home";
+      R.t0 = Date.now(); R.input = ""; U().render();
+    }
+  }, 250);
+
+  /* live board: Supabase Realtime presence only (no tables) */
+  function openLive() {
+    R.modal = "live"; R.live = []; R.liveErr = false; U().render();
+    if (!window.MindNet) return;
+    window.MindNet.loadSB().then(function (sb) {
+      if (!R.client) R.client = sb.createClient("https://mnmytssuuesjzdzahvve.supabase.co", "sb_publishable_JSS8UTTqkSFkHN5RHXq8KQ_mglL8gHX", { auth: { persistSession: false, autoRefreshToken: false } });
+      if (R.ch) { trackLive(); return; }
+      var p = profile();
+      R.ch = R.client.channel("mau:reason-live", { config: { presence: { key: window.MindNet.uid() } } });
+      R.ch.on("presence", { event: "sync" }, function () {
+        var ps = R.ch.presenceState(), list = [];
+        Object.keys(ps).forEach(function (k) { var m = ps[k][0]; if (m) list.push({ name: m.name, level: m.level, points: m.points }); });
+        list.sort(function (a, b) { return b.level - a.level || b.points - a.points; });
+        R.live = list.slice(0, 30);
+        if (R.modal === "live") U().render();
+      });
+      R.ch.subscribe(function (s) { if (s === "SUBSCRIBED") trackLive(); else if (s === "CHANNEL_ERROR" || s === "TIMED_OUT") { R.liveErr = true; U().render(); } });
+      void p;
+    }, function () { R.liveErr = true; U().render(); });
+  }
+  function trackLive() { if (R.ch) { var p = profile(); try { R.ch.track({ name: p.name || "🙂", level: p.level, points: p.points }); } catch (e) { /* ignore */ } } }
+
+  function click(act, el, ev) {
+    var v = el.getAttribute("data-v");
+    switch (act) {
+      case "r_back": U().ui.screen = "title"; R.view = "home"; U().render(); break;
+      case "r_home": openHome(); U().render(); break;
+      case "r_play": case "r_next": startPlay("play"); break;
+      case "r_daily": case "r_nextDaily": { var p = profile(); touchDay(p); save(store, p); if (p.daily.done) { R.view = "home"; U().render(); } else startPlay("daily"); break; }
+      case "r_crowns": R.modal = "crowns"; U().render(); break;
+      case "r_live": openLive(); break;
+      case "r_close": if (el.tagName === "BUTTON" || (ev && ev.target === el)) { R.modal = null; U().render(); } break;
+      case "r_choice": submit(el.getAttribute("data-k")); break;
+      case "r_key": {
+        U().sfx("tap");
+        if (v === "⌫") R.input = R.input.slice(0, -1);
+        else if (v === "✓") { if (R.input) submit(R.input); return; }
+        else if (R.input.length < 8) R.input += v;
+        var disp = document.querySelector(".kp-display");
+        if (disp) { disp.textContent = R.input || "—"; disp.classList.toggle("empty", !R.input); }
+        break;
+      }
+    }
+  }
+  core.screen = function () { if (!R.opened) { R.opened = true; openHome(); } return screen(); };
+  core.click = click;
+  core.profile = profile;
+  return core;
+});

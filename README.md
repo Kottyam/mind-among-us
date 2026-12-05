@@ -1,43 +1,78 @@
 # ഉള്ളിലെ ശത്രു — The Mind Among Us
 
-A psychological-thriller **puzzle campaign** that runs in any browser (phones and old PCs). It's pure HTML/CSS/JS with no build step, no paid APIs and no LLM. Graphics are CSS/SVG only.
+A psychological-thriller puzzle game that runs in the browser. Plain HTML/CSS/JS with no build step, no LLM, and no paid APIs. It works on phones and old PCs.
 
 **Play:** https://mind-among-us.vercel.app/
 
-## Languages
-English · മലയാളം · தமிழ் · తెలుగు · ಕನ್ನಡ. You pick one on first launch, and you can change it any time from ☰ Menu. The choice is saved in `localStorage`.
+## Two modes
+### 🚪 Escape Mode
+- **Story:** six chambers. You crack the pins on each lock while bot (or human) teammates work theirs. One teammate is the Mind and secretly sabotages the run. Collect evidence, then accuse.
+- **Endless run:** after chamber 6 (or straight from the menu), rooms keep coming and each is harder than the last. Score = depth + points + time left. Your best score is saved on the device.
+- **Cards after each room:** choose 1 of 3, roguelike style.
+  - Boons: +time, +fuse, +heart, skip, oracle, swaps, slow timer, reveal a culprit hint, easy room.
+  - Curses: double difficulty, glass (1 life), blind, darkness, rush. Curses raise the score multiplier (up to ×8).
+  - Active cards appear in the HUD.
+- **Hearts and timer:** a timeout or a blown fuse costs a heart. You start with 3 hearts (max 5).
+- **Visual effects:** lightweight canvas effects (dust, fog, flicker, vignette) with a colour palette per room, plus a burst and shake when you crack a pin. The pixel ratio is capped, effects pause in a hidden tab, and they turn off under `prefers-reduced-motion`.
 
-## How it plays
-1. Your team is locked in a research facility with **6 chambers**: Archive Room → Server Room → Lab → CCTV Room → Office → Vault. Each chamber unlocks the next, and difficulty rises as you go.
-2. Each chamber has a lock with several **pins**. Every pin is a puzzle. You solve your own pins, and your 4 AI teammates work on theirs.
-3. **Teamwork:**
-   - Ask a teammate for a hint. One of them is the Mind, and the Mind's hints usually lie.
-   - When a teammate gets stuck (🆘), solve their pin for them.
-   - 3 fuses per chamber. If all of them blow, you get a *blackout*: your puzzles reshuffle, but it isn't game over.
-4. Every cracked chamber gives you a **locked evidence puzzle**: cipher note, wall knocks, torn photo, CCTV clock order, or fingerprint match. Solving it reveals a true fact about the Mind (glasses, handedness, where they were at night, favourite colour, shoes).
-5. Open **Suspects** to see each teammate's profile card and cross out anyone who doesn't match. Rows that contradict the evidence are highlighted for you.
-6. **Sabotage:** sometimes the Mind tampers with a pin. Read the access log to earn a bonus clue that clears an innocent teammate.
-7. At the Vault, **accuse** someone. A right accusation triggers a glitch reveal; a wrong one lets the Mind escape.
+### 🧩 Infinite Reasoning
+- Pure logic puzzles that never end: sequences, pattern matrices, number locks, coding-decoding, symbol maths, ordering/ranking, truth-teller/liar, syllogisms, and grid logic (mini-zebra).
+- **Per-puzzle timer.** Points = 10·difficulty·(1 + speed bonus)·(1 + streak bonus).
+- **Progress tracking:** best time per level, streaks, and crowns.
+  - Crowns: bronze at L10, silver at L25, gold at L50, diamond at L100, then mythic every 100 levels.
+  - Streak badges and daily-login-streak badges.
+- **Daily challenge:** 5 puzzles, the same for everyone that day.
+- **Saved progress:** stored on the device (`localStorage`, name only, no login), so you continue from your level next time.
+- **🌐 Live board:** shows who is playing right now, using Supabase Realtime presence.
 
-The Mind, everyone's attributes, the evidence order and the evidence puzzles are randomised every game. A generator guarantees that the 5 evidence facts always point to exactly one suspect, and never fewer than 2 suspects remain after 3 facts. Progress auto-saves.
+## Multiplayer (real-time)
+- **Starting a room:** Escape Mode → *Play with friends* → *Create room*. Share the `https://mind-among-us.vercel.app/?room=CODE` link or the 5-letter code. Joining needs only a name.
+- **During play:** everyone plays the same seed live, with race toasts ("Anu cracked pin 3 first!"), a leaderboard, presence, emoji reactions, and steal/assist on another player's pin.
+- **Host controls:** start, kick, mode, human-Mind toggle (3+ players), team-vs-team race.
+- **The Mind:** bots fill empty seats. With 3+ humans the Mind may be a human, who gets a private role screen plus *mislead* and *corrupt a pin*.
+- **Reconnecting:** refreshing the page rejoins your seat. If the host leaves, another player takes over.
+- **Backend:** Supabase Realtime broadcast and presence on the free tier. No database tables and no user sign-in. The game is host-authoritative: the host runs the engine and broadcasts state about every 400 ms.
 
-## Puzzle bank
-| Language | Puzzles |
-|---|---|
-| English | 133 |
-| മലയാളം | 140 |
-| தமிழ் | 133 |
-| తెలుగు | 133 |
-| ಕನ್ನಡ | 133 |
+## How difficulty scales
+- **Escape:** the difficulty `d` is about `1 + 0.75·depth`, with no upper limit. Generators grow along with `d`:
+  - longer and multi-rule sequences
+  - more digits and clues in locks
+  - more people, categories and pruned clues in grid and order puzzles
+  - more liars and statements
+  - 4-set syllogisms
+  - bigger memory and count puzzles
+  - Pins per room rise with depth, and so does the time per pin.
+- **Reasoning:** level *n* is difficulty *n*. The time limit grows slightly, but slower than the difficulty does.
 
-**Shared across all languages (101):** sequences, arithmetic, symbol algebra, codes, analog clocks, visual odd-one-out and counting, and memory flashes.
+## Content
+- **Handwritten puzzles:** en/ta/te/kn have 162 puzzles each (61 handwritten); ml has 174 (73 handwritten).
+- **Procedural puzzles:** unlimited across 14 seeded generators.
+- **Same puzzles for everyone:** puzzle ids such as `g.<type>.<d>.<seed>` regenerate deterministically, so all clients see identical puzzles.
+- **Correctness and repeats:** every generated puzzle is checked by an independent solver to have exactly one answer, and a session avoids repeats.
+- **Languages:** English, മലയാളം (most polished), தமிழ், తెలుగు, ಕನ್ನಡ. The ta/te/kn translations need a native-speaker review.
 
-**Per language:** 16 riddles, 10 word puzzles, and 6 real-word scrambles split into akshara tiles. Malayalam has 7 extra traditional-style riddles.
+## Tests
+`node test.js` runs about 145k assertions; `--quick` runs a smaller set. They cover:
+- i18n completeness
+- generator validity and uniqueness over thousands of seeds, with independent solvers
+- difficulty progression
+- story and endless playthroughs
+- every modifier
+- the multiplayer engine
+- the reasoning progression, scoring, crowns, persistence and daily challenge
 
 ## Files
-- `i18n.js`: all UI and story strings for the 5 languages
-- `puzzles.js`: the puzzle bank and SVG helpers
-- `logic.js`: the game engine. State is pure JSON, ready for multiplayer later.
-- `game.js`: the UI
-- `styles.css`: styles and animations (door, vault dial, flicker, card flip, stamp, cross-out, glitch). Respects `prefers-reduced-motion`.
-- `test.js`: run with `node test.js`. Covers i18n completeness, validity of every puzzle in every language, evidence uniqueness over 500 seeds, full playthroughs, blackout, help honesty, and language switching.
+- `index.html`, `styles.css`
+- `i18n.js`: UI text in 5 languages
+- `gen.js`: procedural generators and solvers
+- `puzzles.js`: handwritten bank and views
+- `logic.js`: Escape engine (rooms, cards, Mind, multiplayer seats)
+- `fx.js`: atmosphere effects
+- `net.js`: Supabase Realtime session
+- `reason.js`: Infinite Reasoning
+- `game.js`: UI
+
+## Known limits
+- **Cheating:** multiplayer is host-authoritative, so a determined player can read the state, including who the Mind is, in devtools.
+- **No persistent global leaderboard:** cloud profile sync and a lasting leaderboard would need a database table. The only free Supabase project available is shared with another app, so the board only shows live presence. Profiles stay on the device.
+- **Grid logic:** grid puzzles reach their full size at 4 people × 2 categories. After that, difficulty comes from clue pruning and indirect clues.
