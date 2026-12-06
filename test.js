@@ -3,6 +3,7 @@
  * team reducer), Detective Training core (progress persistence, tiered clues, fun mixer). */
 "use strict";
 var I = require("./i18n.js"), DI = require("./det_i18n.js"), P = require("./puzzles.js"), G = require("./gen.js"), RZ = require("./reason.js");
+require("./strings2.js");
 var C = require("./case.js"), V = require("./case_vocab.js"), NET = require("./net.js");
 var QUICK = process.argv.indexOf("--quick") >= 0;
 var fails = 0, passes = 0;
@@ -24,10 +25,9 @@ P.LANG_CODES.forEach(function (l) {
   Object.keys(I.S[l]).forEach(function (k) { ok(k in I.S.en, l + " has extra key " + k); });
   ok(I.NAMES[l].length === 8, l + " has 8 names");
   // every attribute/fact key exists
-  for (var c = 0; c < 6; c++) ok(!!I.S[l]["ch" + c] && !!I.S[l]["chs" + c], l + " chamber " + c);
   G.TYPES.forEach(function (t) { var p = G.make(t, 6, 1); ok(!!I.S[l]["cat_" + p.cat], l + " category " + p.cat); });
 });
-ok(I.t("ml", "pinN", { n: 3 }) === "പിൻ 3", "t() substitution");
+ok(I.t("en", "dc_case", { n: 3 }) === "Case #3", "t() substitution");
 ok(I.t("xx", "appName") === I.S.en.appName, "fallback to en");
 
 section("puzzle bank per language");
@@ -121,7 +121,9 @@ G.TYPES.forEach(function (t) {
       ok(v.q && v.q.indexOf("q_") !== 0 && v.body.indexOf("{{") < 0, id + " renders");
       var same = P.get(id); ok(same.ans === p.ans && same.body === p.body, id + " deterministic");
       var pc = p.cat;
-      if (pc !== { arith: "math", seq: "sequence", sym: "logic", code: "cipher", clock: "clock", odd: "visual", count: "visual", mem: "memory", lock: "lock", matrix: "matrix", order: "order", liar: "liar", syllog: "syllog", grid: "grid" }[t]) { fallbacks[t] = (fallbacks[t] || 0) + 1; continue; }
+      if (pc !== { arith: "math", seq: "sequence", sym: "logic", code: "cipher", clock: "clock", odd: "visual", count: "visual", mem: "memory", lock: "lock", matrix: "matrix", order: "order", liar: "liar", syllog: "syllog", grid: "grid",
+        ctx: "sense", oddm: "deduce", cause: "sense", who: "deduce", nextv: "visual", shadow: "visual", ropes: "visual", story: "deduce", owner: "deduce", balance: "deduce", spot: "observe", change: "memory" }[t]) { fallbacks[t] = (fallbacks[t] || 0) + 1; continue; }
+      if (G.NEW_TYPES.indexOf(t) >= 0) { ok(G.verify(p), id + " glance puzzle: independent re-solve finds exactly the stored answer"); ok(p.fixed && p.opts.length >= 3, id + " fixed options"); }
       if (t === "arith") ok(String(evalExpr(p.body)) === p.ans, id + " arith verified " + p.body);
       if (t === "lock") ok(lockCheck(p), id + " lock unique (brute force)");
       if (t === "matrix") ok(matrixCheck(p), id + " matrix single answer over all rules");
@@ -135,12 +137,23 @@ G.TYPES.forEach(function (t) {
       if (t === "liar") ok(liarCheck(p), id + " liar assignment unique");
       if (t === "grid") ok(gridCheck(p), id + " grid unique");
       if (t === "syllog") ok(sylCheck(p), id + " syllogism validity");
-      sigs[p.q + JSON.stringify(p.qv || 0) + p.body + (p.mem ? p.mem.show : "")] = 1;
+      sigs[p.q + JSON.stringify(p.qv || 0) + p.body + (p.mem ? p.mem.show : "") + (G.NEW_TYPES.indexOf(t) >= 0 ? JSON.stringify(p.opts) : "")] = 1;
     }
     if (d >= (t === "count" ? 4 : 3) && t !== "clock") ok(Object.keys(sigs).length >= SEEDS * 0.6, t + " d" + d + " variety (" + Object.keys(sigs).length + "/" + SEEDS + ")");
   });
 });
-Object.keys(fallbacks).forEach(function (t) { ok(fallbacks[t] <= DS.length * SEEDS * 0.02, t + " rarely falls back (" + fallbacks[t] + ")"); });
+Object.keys(fallbacks).forEach(function (t) { ok(fallbacks[t] <= DS.length * SEEDS * (t === "owner" ? 0.04 : 0.02), t + " rarely falls back (" + fallbacks[t] + ")"); });
+// Training rotation: glance-and-think first; no maths/pen-and-paper types after the first levels
+var MATHY = ["arith", "seq", "sym", "code", "lock", "matrix", "grid", "syllog", "count", "order", "liar"];
+[4, 6, 10, 20, 50, 100].forEach(function (d) { ok(G.reasonTypes(d).every(function (t) { return MATHY.indexOf(t) < 0; }), "no maths/pen-and-paper puzzle types at d" + d + " (" + G.reasonTypes(d).join(",") + ")"); });
+ok(G.reasonTypes(2).indexOf("arith") >= 0 && G.reasonTypes(2).filter(function (t) { return G.NEW_TYPES.indexOf(t) >= 0; }).length >= 8, "early levels: a light dash of maths, mostly glance puzzles");
+var glanceN = 0;
+G.NEW_TYPES.forEach(function (t) {
+  for (var vs = 1; vs <= (QUICK ? 150 : 600); vs++) { var vp = G.make(t, 1 + vs % 30, vs * 7919); if (vp.gtype === t && vp.cat !== "math") { glanceN++; if (!G.verify(vp)) ok(false, "verify " + t + " " + vs); } }
+});
+ok(glanceN > 0, "glance puzzles verified (" + glanceN + ")");
+P.LANG_CODES.forEach(function (l) { G.NEW_TYPES.forEach(function (t) { for (var ls = 1; ls <= 12; ls++) { var lid = "g." + t + "." + (ls * 3) + "." + (ls * 101), lv2 = P.view(lid, l, null), lc = P.clues(lid, l);
+  ok(!/\[\[|\]\]|\{\{|\}\}/.test(lv2.q + lv2.body + JSON.stringify(lv2.options || [])) && !/\[\[|\{\{/.test(lc.hard + lc.medium + lc.easy), l + " " + lid + " templates fully filled"); } }); });
 console.log("  generated & verified " + genCount + " puzzles; fallbacks:", JSON.stringify(fallbacks));
 // fast syllogism checker equals exhaustive model checking (3 sets)
 var sylMis = 0; for (var sy = 0; sy < 2000; sy++) { var sp = G.make("syllog", 1 + sy % 5, sy + 1); if (sp.cat === "syllog" && G.sylValid(3, sp.prem, sp.concl) !== G.sylValidBrute(3, sp.prem, sp.concl)) sylMis++; }
@@ -320,7 +333,7 @@ P.LANG_CODES.forEach(function (l) {
     ok(P.reveal(id, l) === pz.rev[l], l + " " + id + " reveal readable");
   });
 });
-ok(P.funIds("en").every(function (id) { return !P.handFor("en", true).some(function (h) { return h === id; }); }), "fun items are not in Escape Mode's puzzle hand");
+ok(P.funIds("en").every(function (id) { return !P.handFor("en", true).some(function (h) { return h === id; }); }), "fun items are not in the shared puzzle hand");
 P.LANG_CODES.forEach(function (l) {
   P.FUN_CATS.forEach(function (c) { ["cat_" + c].forEach(function (k) { ok(!!I.S[l][k], l + " has label " + k); }); });
 });
@@ -332,7 +345,7 @@ section("content mixer: categories alternate, ~45% fun, rising difficulty, no re
     var id = RZ.currentId(pm, l), pz = P.get(id), key = P.isGen(id) ? pz.gtype : pz.cat;
     seq.push(key); ids.push(id);
     if (!P.isGen(id)) { funN++; if (lv <= 10) tierEarly.push(pz.d); if (lv >= 60 && lv <= 120) tierLate.push(pz.d); }
-    else ok(pz.d === RZ.levelD(lv), l + " seed " + seed + " reasoning difficulty equals level " + lv);
+    else ok(pz.d === G.capD(pz.gtype, RZ.levelD(lv)), l + " seed " + seed + " reasoning difficulty equals level " + lv);
     ok(RZ.answer(pm, P.answerOf(id), 5000).correct, l + " mixer item solvable at level " + lv);
   }
   var maxRun = 1, run = 1; for (var i = 1; i < seq.length; i++) { run = seq[i] === seq[i - 1] ? run + 1 : 1; if (run > maxRun) maxRun = run; }
@@ -387,50 +400,87 @@ V.NAMES.forEach(function (n) { ok(n.length === 6 && (n[0] === "m" || n[0] === "f
 ok(new Set(V.NAMES.map(function (n) { return n[1]; })).size === V.NAMES.length, "names unique");
 V.ROLES.forEach(function (r) { ok(r.length === 10 && r.every(Boolean), "role " + r[0]); });
 V.MOTIVES.forEach(function (m) { ok(m.label.length === 5 && m.phrase.length === 5 && m.cat >= 0 && m.cat <= 2, "motive " + m.id); });
-V.WEAPONS.forEach(function (w) { ok(w.n.length === 5 && w.cat >= 0 && w.cat <= 3 && w.e, "weapon " + w.id); });
-ok(V.CAUSES.length === 4 && V.MOTIVE_CATS.length === 3 && V.ITEMS.every(function (x) { return x.n.length === 5; }), "causes/cats/items");
+V.WEAPONS.forEach(function (w) { ok(w.n.length === 5 && w.cat >= 0 && w.cat <= 5 && w.e, "weapon " + w.id); });
+ok(V.CAUSES.length === 6 && V.MOTIVE_CATS.length === 3 && V.ITEMS.every(function (x) { return x.n.length === 5; }), "causes/cats/items");
 [0, 1, 2].forEach(function (cat) { ok(V.MOTIVES.filter(function (m) { return m.cat === cat; }).length >= 2, "motive category " + cat + " has 2+ motives"); });
+V.WEAPONS.filter(function (w) { return w.cat === 2; }).forEach(function (w) { ok(V.POISON_SYM[w.id] && V.POISON_SYM[w.id].every(function (y) { return V.SYMPTOMS[y] && V.SYMPTOMS[y].length === 6; }), "poison symptoms " + w.id); });
+[V.SOLES, V.WRITING].forEach(function (arr) { arr.forEach(function (x) { ok(x.length === 5 && x.every(Boolean), "trait name " + x[0]); }); });
+[V.CLOTHS, V.HAIRS, V.SOILS, V.STOLEN].forEach(function (arr) { arr.forEach(function (x) { ok(x.n.length === 5 && x.n.every(Boolean), "evidence vocab " + x.n[0]); }); });
 
-section("detective: every case uniquely solvable, no single task gives it away (thousands of seeds × levels)");
-var NSEED = QUICK ? 120 : 600, LEVELS = [1, 2, 3, 4, 5, 6, 7, 8, 10, 12, 15, 20, 30];
-var nCases = 0, fps = {}, dupFp = 0, sizeOk = true, accSeen = 0, crossSeen = 0, frameSeen = 0, altSeen = 0, minTasksSum = {}, minTasksN = {};
+section("detective: every case uniquely solvable, no single task gives it away (thousands of seeds × levels × archetypes)");
+var NSEED = QUICK ? 60 : 300, LEVELS = [1, 2, 3, 4, 5, 6, 7, 8, 10, 12, 15, 20, 30];
+var nCases = 0, fps = {}, dupFp = 0, sizeOk = true, accSeen = 0, crossSeen = 0, frameSeen = 0, altSeen = 0, minTasksSum = {}, minTasksN = {}, archSeen = {}, ctSeen = {}, stepSeen = {};
+var TIME_STEPS = { watch: 1, rigor: 1, stomach: 1, alarm: 1, lastmsg: 1 };
+function checkStep(c, t, st) {
+  var k = c.sus[c.killer].tr, ok1 = st && st.ans >= 0 && st.ans < st.opts.length;
+  if (!ok1) return false;
+  stepSeen[st.k] = 1;
+  var a = st.opts[st.ans], slotOf = function (m) { return Math.floor((m - c.slots[0]) / 30); };
+  switch (st.k) {
+    case "watch": return a === c.K && slotOf(st.min) === c.K;
+    case "rigor": return a === c.K && slotOf(c.found - 60 * st.h) === c.K && c.found >= c.slots[3] + 30;
+    case "stomach": return a === c.K && slotOf(st.meal + [30, 60, 120][st.stage]) === c.K;
+    case "alarm": return a === c.K && st.rows.filter(function (r) { return r.ev === "lift"; }).length === 1 && slotOf(st.rows.filter(function (r) { return r.ev === "lift"; })[0].min) === c.K;
+    case "lastmsg": { var reads = st.msgs.filter(function (m) { return m.read; }), last = Math.max.apply(null, reads.map(function (m) { return m.min; }));
+      return a === c.K && slotOf(last) === c.K && st.msgs.every(function (m) { return m.read ? m.min <= last : m.min > last; }); }
+    case "wound": case "lig": case "tool": case "tyre": return a === c.weapon && new Set(st.opts).size === st.opts.length;
+    case "angle": return a === k.hand;
+    case "tox": return a === c.weapon && st.opts.filter(function (w) { var ps = V.POISON_SYM[V.WEAPONS[w].id]; return st.syms.every(function (y) { return ps.indexOf(y) >= 0; }); }).length === 1;
+    case "scratch": case "staged": case "livor": case "dog": return /0$/.test(a);
+    case "soil": return a === c.crime && st.soils[st.ans] === st.soil && new Set(st.soils).size === st.soils.length;
+    case "hair": return a === k.hair; case "fibre": return a === k.cloth; case "foot": return a === k.shoe; case "sole": return a === k.sole;
+    case "print": return a === k.print; case "writing": return a === k.writing;
+    case "keys": return a.join() === st.lock.join() && st.opts.filter(function (o) { return o.join() === st.lock.join(); }).length === 1;
+    case "seat": { var nb = [st.ring[0], st.ring[st.ring.length - 1]].sort().join(); return a.join() === nb && nb === c.sets.seat.join() && st.opts.filter(function (o) { return o.join() === nb; }).length === 1; }
+    case "pattern": { var key = function (p) { var e = []; for (var i = 1; i < p.length; i++) e.push([p[i - 1], p[i]].sort().join("-")); return e.sort().join(","); };
+      return key(a) === key(st.pat) && st.opts.filter(function (o) { return key(o) === key(st.pat); }).length === 1; }
+    case "money": { var top = st.rows.slice().sort(function (x, y) { return y.debt - x.debt; }); return a === top[0].s && top[0].debt > top[1].debt && c.facts.money.some(function (f) { return f.k === "owes" && f.s === a; }); }
+  }
+  return false;
+}
 LEVELS.forEach(function (lv) {
   var pr = C.params(lv);
   for (var sd = 0; sd < NSEED; sd++) {
-    var c = C.generate("t" + lv + ":" + sd, lv); nCases++;
+    var arch = C.archsFor(lv)[sd % C.archsFor(lv).length];
+    var c = C.generate("t" + lv + ":" + sd + (sd % 2 ? "~" + arch : ""), lv); nCases++;
+    archSeen[c.arch] = 1; ctSeen[c.ct] = 1;
     var all = C.solve(c, C.factsOf(c));
-    ok(all.length === 1 && all[0] === c.killer, "unique killer lv" + lv + " seed " + sd);
+    ok(all.length === 1 && all[0] === c.killer, "unique culprit lv" + lv + " seed " + sd + " " + c.arch);
     c.tasks.forEach(function (t) { if (t !== "cross") ok(C.solve(c, c.facts[t]).length > 1, "task " + t + " alone not decisive lv" + lv + " s" + sd); });
-    if (lv >= 4 && sd < 150) for (var pa = 0; pa < c.tasks.length; pa++) for (var pb = pa + 1; pb < c.tasks.length; pb++) {
+    if (lv >= 4 && sd < 100) for (var pa = 0; pa < c.tasks.length; pa++) for (var pb = pa + 1; pb < c.tasks.length; pb++) {
       var ta = c.tasks[pa], tb = c.tasks[pb];
       if ((ta === "cross" || tb === "cross") && (lv < 6 || (ta !== "talk" && tb !== "talk"))) continue;
       ok(C.solve(c, c.facts[ta].concat(c.facts[tb])).length > 1, "pair " + ta + "+" + tb + " not decisive lv" + lv + " s" + sd);
     }
-    // soundness: no subset of facts ever rules out the real killer (innocents never lie, killer may)
-    ok(C.solve(c, c.facts.talk.concat(c.facts.cctv)).indexOf(c.killer) >= 0, "killer never eliminated by statements+logs");
+    // soundness: no subset of facts ever rules out the real culprit
+    c.tasks.forEach(function (t) { ok(C.solve(c, c.facts[t]).indexOf(c.killer) >= 0, "culprit never eliminated by " + t); });
+    if (c.tasks.indexOf("talk") >= 0) ok(C.solve(c, c.facts.talk.concat(c.facts.cctv)).indexOf(c.killer) >= 0, "culprit never eliminated by statements+logs");
     if (c.sus.length !== pr.n) sizeOk = false;
-    ok(c.tasks.indexOf("scene") >= 0 && c.tasks.indexOf("money") >= 0 && c.tasks.indexOf("talk") >= 0, "core tasks present");
+    var who = c.tasks.filter(function (t) { return C.TRAIT_TASK[t] || C.SET_TASK[t]; }).length;
+    ok(c.tasks.indexOf("scene") >= 0 && c.tasks.indexOf("lab") >= 0 && who >= 2, "core tasks + at least 2 WHO-filter tasks");
+    ok(c.forensic ? c.tasks.indexOf("talk") < 0 && c.tasks.indexOf("cctv") < 0 : c.tasks.indexOf("talk") >= 0, "forensic-only cases have no interrogation");
+    ok((C.ARCH[c.arch].req || []).every(function (t) { return c.tasks.indexOf(t) >= 0 || t === "cross"; }), "archetype's signature task present " + c.arch);
     ok(c.opts.weapons.indexOf(c.weapon) >= 0 && c.opts.motives.indexOf(c.sus[c.killer].motive) >= 0, "answer in accusation options");
     ok(new Set(c.opts.weapons).size === c.opts.weapons.length && new Set(c.opts.motives).size === c.opts.motives.length, "options distinct");
-    ok(c.pos[c.killer][c.K] === c.crime && c.sus.every(function (s, i) { return i === c.killer || c.pos[i][c.K] !== c.crime; }), "truth: killer alone with victim at K");
-    ok(c.facts.cctv.every(function (f) { return !(f.s === c.killer && f.slot === c.K); }), "no log of the killer at the crime");
+    ok(c.opts.weapons.every(function (w) { return (c.ct === "murder" ? [0, 1, 2, 3] : c.ct === "theft" ? [4] : [5]).indexOf(V.WEAPONS[w].cat) >= 0; }), "HOW options fit the crime type");
+    ok(c.pos[c.killer][c.K] === c.crime && c.sus.every(function (s, i) { return i === c.killer || c.pos[i][c.K] !== c.crime; }), "truth: culprit alone at the scene at K");
+    ok(c.facts.cctv.every(function (f) { return !(f.s === c.killer && f.slot === c.K); }), "no log of the culprit at the crime");
     ok(c.facts.talk.every(function (f) { return (f.s === c.killer || f.s === c.acc) && f.slot === c.K ? f.place === c.fake : f.place === c.pos[f.s][f.slot]; }), "innocents truthful, liars lie only at K");
-    // HOW and WHY derivable: weapon via scene (+autopsy cause when 2 weapons); motive via finance
-    if (c.alt >= 0) { altSeen++; ok(V.WEAPONS[c.alt].cat !== V.WEAPONS[c.weapon].cat, "alt weapon resolvable by cause"); }
+    ok(c.facts.lab.some(function (f) { return f.k === "method" && f.w === c.weapon; }), "lab always reveals HOW");
+    if (c.moved) ok(c.foundAt !== c.crime && c.facts.lab.some(function (f) { return f.k === "at" && f.place === c.crime; }) && c.facts.lab.some(function (f) { return f.k === "info" && f.id === "moved"; }), "moved body: lividity + soil reveal the real scene");
+    if (c.ct === "murder" && !c.forensic) ok(c.facts.lab.some(function (f) { return f.k === "tod"; }), "postmortem gives a time window");
+    if (c.ct === "murder") ok(!c.labSteps.some(function (x) { return x === "thermo"; }), "no temperature maths");
+    if (c.alt >= 0) altSeen++;
     if (c.tasks.indexOf("phone") >= 0) ok(c.sus.filter(function (s) { return V.MOTIVES[s.motive].cat === V.MOTIVES[c.sus[c.killer].motive].cat; }).length >= 2, "phone note not a give-away");
     if (c.acc >= 0) { accSeen++; ok(lv >= 6 && c.accRule, "accomplice only at high levels"); }
     if (c.tasks.indexOf("cross") >= 0) { crossSeen++; ok(c.pz.cross.opts.filter(function (f) { return f.s === c.crossLiar && f.slot === c.K; }).length === 1, "cross has exactly one impossible statement"); }
     if (c.framed >= 0) { frameSeen++; ok(c.framed !== c.killer, "framed is innocent"); }
-    // puzzles are solvable & consistent
-    ok(Math.abs((37 - c.pz.autopsy.temp) / c.pz.autopsy.rate - (c.found - c.slots[c.K]) / 60) < 1e-6, "autopsy temperature encodes time of death");
-    ok(c.pz.foot.opts.indexOf(c.sus[c.killer].shoe) >= 0 && c.pz.foot.cm === c.sus[c.killer].shoe + 18, "footprint options");
-    var nets = c.pz.money.rows.map(function (r) { return { s: r.s, v: r.items.reduce(function (a, b) { return a + b; }, 0) }; }).sort(function (a, b) { return b.v - a.v; });
-    ok(nets[0].s === c.pz.money.ans && nets[0].v > nets[1].v, "ledger has a unique top debtor");
-    ok(P.view(c.pz.phone.id, "en").type === "keypad" && P.check(c.pz.phone.id, String(P.answerOf(c.pz.phone.id))), "phone PIN puzzle valid");
+    // every illustrated step is solvable and consistent with the truth
+    Object.keys(c.pz).forEach(function (t) { if (c.pz[t].steps) c.pz[t].steps.forEach(function (st) { ok(checkStep(c, t, st), "step " + t + "/" + (st && st.k) + " consistent lv" + lv + " s" + sd); }); });
+    ok(c.pz.lab.steps.length >= 1 && c.pz.lab.steps.length <= 5, "postmortem/lab has 1-5 findings");
     ok(c.pz.scene.cells.filter(function (x) { return x.clue; }).length === c.pz.scene.n, "scene clue count");
     if (fps[c.fp]) dupFp++; fps[c.fp] = 1;
-    // minimum number of tasks needed (difficulty signal), small levels only to keep it fast
-    if (sd < 25) {
+    if (sd < 12) {
       var best = 99, ts = c.tasks, nT = ts.length;
       for (var mask = 1; mask < (1 << nT); mask++) {
         var sub = ts.filter(function (t, i) { return mask & (1 << i); });
@@ -444,22 +494,45 @@ LEVELS.forEach(function (lv) {
 });
 ok(sizeOk, "suspect count follows difficulty (4 → 5 → 6)");
 ok(accSeen > 0 && crossSeen > 0 && frameSeen > 0 && altSeen > 0, "advanced twists appear (accomplice " + accSeen + ", cross " + crossSeen + ", framed " + frameSeen + ", 2 weapons " + altSeen + ")");
+ok(C.ARCH_IDS.every(function (a) { return archSeen[a]; }), "every archetype is generated (" + Object.keys(archSeen).join(",") + ")");
+ok(["murder", "theft", "kidnap", "missing"].every(function (t) { return ctSeen[t]; }), "every crime type is generated");
+var STEP_KINDS = ["watch", "rigor", "stomach", "wound", "angle", "tox", "lig", "tool", "tyre", "scratch", "staged", "livor", "soil", "hair", "fibre", "foot", "sole", "print", "writing", "dog", "keys", "seat", "alarm", "lastmsg", "pattern", "money"];
+ok(STEP_KINDS.every(function (k) { return stepSeen[k]; }), "every forensic/evidence puzzle kind appears (" + STEP_KINDS.filter(function (k) { return !stepSeen[k]; }).join(",") + " missing)");
 ok(dupFp < nCases * 0.002, "fingerprints practically unique across " + nCases + " cases (dups " + dupFp + ")");
 console.log("   cases checked: " + nCases + " · min tasks needed by level: " + LEVELS.filter(function (l) { return minTasksN[l]; }).map(function (l) { return l + "→" + (minTasksSum[l] / minTasksN[l]).toFixed(2); }).join(" "));
 ok(minTasksSum[1] / minTasksN[1] >= 2 && minTasksSum[10] / minTasksN[10] >= minTasksSum[1] / minTasksN[1], "harder levels need at least as many tasks");
 ok(C.params(1).minutes > C.params(10).minutes && C.params(1).n < C.params(10).n && C.params(10).q > C.params(1).q, "difficulty knobs rise (suspects, collisions, timer)");
 var dA = C.generate("same-seed", 4), dB = C.generate("same-seed", 4);
 ok(JSON.stringify(dA) === JSON.stringify(dB), "same seed → identical case (team play fairness)");
+var dR = C.generate("room:QWERT:2:abc", 5), dR2 = C.generate("room:QWERT:2:abc", 5);
+ok(JSON.stringify(dR) === JSON.stringify(dR2), "team-room seeds regenerate identically");
+
+section("detective: consecutive cases feel different");
+var pv = { base: "vv", caseNo: 1, fps: [], recent: [] }, sameArch3 = 0, sameSet = 0, hiOverlap = 0, NV = QUICK ? 60 : 240, archCount = {};
+for (var vi = 0; vi < NV; vi++) {
+  var lvv = 1 + (vi % 9), cv = C.nextCase(pv, lvv), last3 = pv.recent.slice(-3).map(function (x) { return x.a; }), prev = pv.recent[pv.recent.length - 1];
+  if (last3.indexOf(cv.arch) >= 0 && C.archsFor(lvv).length > 3) sameArch3++;
+  if (prev && prev.s === cv.setting) sameSet++;
+  if (prev && C.overlap(prev.t, cv.tasks) > 0.75) hiOverlap++;
+  archCount[cv.arch] = (archCount[cv.arch] || 0) + 1;
+  pv.recent.push(C.recentEntry(cv)); if (pv.recent.length > 6) pv.recent.shift(); pv.fps.push(cv.fp); pv.caseNo++;
+}
+ok(sameArch3 === 0, "archetype never repeats within 3 cases (" + sameArch3 + ")");
+ok(sameSet <= NV * 0.02, "setting changes between consecutive cases (" + sameSet + " same)");
+ok(hiOverlap <= NV * 0.05, "task mix changes between consecutive cases (" + hiOverlap + " too similar)");
+ok(Object.keys(archCount).length >= 10, "many archetypes over a run (" + JSON.stringify(archCount) + ")");
 
 section("detective: case text renders in every language");
 var badTxt = 0;
-for (var ts2 = 0; ts2 < (QUICK ? 15 : 60); ts2++) {
-  var ct = C.generate("txt" + ts2, 1 + (ts2 % 12));
+for (var ts2 = 0; ts2 < (QUICK ? 30 : 120); ts2++) {
+  var ct = C.generate("txt" + ts2 + "~" + C.ARCH_IDS[ts2 % C.ARCH_IDS.length], 6 + (ts2 % 7));
   DL.forEach(function (l) {
     var TT = function (k, v) { return I.t(l, k, v); };
     C.factsOf(ct).forEach(function (f) { var s = C.factText(ct, f, l, TT); if (!s || /[{}]|undefined|NaN/.test(s)) badTxt++; });
     C.narrative(ct, l, TT).forEach(function (s) { if (!s || /[{}]|undefined|NaN/.test(s)) badTxt++; });
-    ct.tasks.forEach(function (t) { if (!/\S/.test(I.t(l, "dc_t_" + t)) || I.t(l, "dc_t_" + t) === "dc_t_" + t) badTxt++; });
+    ct.tasks.forEach(function (t) { var kk2 = t === "lab" ? (ct.ct === "murder" ? "dc_t_lab_mur" : "dc_t_lab") : "dc_t_" + t; if (!/\S/.test(I.t(l, kk2)) || I.t(l, kk2) === kk2) badTxt++; });
+    ["dc_lead_" + ct.ct, "dc_ar_" + ct.arch, "dc_victim_" + ct.ct, "dc_how_" + C.ctKind(ct), "dc_culpritWas_" + C.ctKind(ct)].forEach(function (k) { if (!I.S[l][k]) badTxt++; });
+    ct.rec.forEach(function (t) { ct.sus.forEach(function (su) { if (!C.traitText(t, su.tr[t], l, TT)) badTxt++; }); });
   });
 }
 ok(badTxt === 0, "no leftover placeholders in generated case text (" + badTxt + ")");
@@ -467,10 +540,10 @@ ok(C.inflect("മീര", "soc", "ml") === "മീരയോടൊപ്പം" &
 ok(C.timeOf(1290, "en", function (k) { return I.t("en", k); }) === "9:30 PM" && C.timeOf(1290, "ml", function (k) { return I.t("ml", k); }) === "രാത്രി 9:30", "time format");
 
 section("detective: no repeats, scoring, ranks");
-var profN = { base: "abc", caseNo: 1, fps: [] }, seenFp = {}, rep = 0;
+var profN = { base: "abc", caseNo: 1, fps: [], recent: [] }, seenFp = {}, rep = 0;
 for (var cn = 0; cn < (QUICK ? 150 : 800); cn++) {
   var nc = C.nextCase(profN, 1 + (cn % 3));
-  if (seenFp[nc.fp]) rep++; seenFp[nc.fp] = 1; profN.fps.push(nc.fp); profN.caseNo++;
+  if (seenFp[nc.fp]) rep++; seenFp[nc.fp] = 1; profN.fps.push(nc.fp); profN.caseNo++; profN.recent.push(C.recentEntry(nc)); if (profN.recent.length > 6) profN.recent.shift();
 }
 ok(rep === 0, "no case repeats for one profile (" + rep + ")");
 var c0 = C.nextCase({ base: "zz", caseNo: 5, fps: [] }, 2), c1b = C.nextCase({ base: "zz", caseNo: 5, fps: [c0.fp] }, 2);

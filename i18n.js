@@ -8,40 +8,40 @@
 
   S.en = {
     appName: "The Mind Among Us", appSub: "Escape · Puzzles · Betrayal",
-    chooseLang: "Choose your language", nameLabel: "Your name", namePh: "e.g. Amal",
-    newGame: "New investigation", continueGame: "Continue investigation", howTo: "How to play", gotIt: "Got it",
-    introStory: "A research facility at midnight. Your team is locked inside, six chambers from the exit. One of your four teammates is the Mind — the traitor who locked you in. Crack every chamber, collect evidence, and expose the Mind before you reach the vault.",
-    rule1: "Each chamber has a lock with several pins. Every pin opens with a small puzzle.",
-    rule2: "Stuck? Ask a teammate for a hint. When a teammate is stuck, solve their pin for them.",
-    rule3: "Every cracked chamber gives a locked piece of evidence. Solve it to learn a true fact about the Mind.",
-    rule4: "Open Suspects and cross out teammates who don't match the evidence.",
-    rule5: "At the vault, accuse the Mind. A wrong guess lets the Mind escape. Careful: the Mind's hints can lie.",
+     nameLabel: "Your name", namePh: "e.g. Amal",
+      howTo: "How to play", gotIt: "Got it",
+    
+    
+    
+    
+    
+    
     menu: "Menu", language: "Language", sound: "Sound", on: "On", off: "Off", mainMenu: "Main menu (progress saved)", close: "Close",
-    mapTitle: "Case map", enter: "Enter chamber", cracked: "Cracked", locked: "Locked", chamberOf: "Chamber {n} of 6",
-    ch0: "Archive Room", ch1: "Server Room", ch2: "Laboratory", ch3: "CCTV Room", ch4: "Office", ch5: "Vault",
-    chs0: "Dusty files and a flickering bulb. Somebody shredded the visitor log tonight.",
-    chs1: "Servers hum in the dark. The door logs were wiped at 11:40 PM.",
-    chs2: "Broken glass on the floor. Someone was here in a hurry.",
-    chs3: "Every camera went black for twenty minutes. Except one.",
-    chs4: "The director's office. A cup of coffee is still warm.",
-    chs5: "The final door. Behind it — the way out. And the truth.",
-    pins: "Lock pins", pinN: "Pin {n}", you: "You", solving: "Solving…", needsHelp: "Needs help!", ready: "Ready",
-    openDoor: "Open the door", pinsOpen: "{a}/{b} pins open",
-    askTeam: "Ask team", swap: "Swap ({n})", correct: "Correct! Pin unlocked.", helped: "Correct! You helped {name}.",
-    wrong: "Wrong answer — a fuse blew ⚡", blackout: "Blackout! All fuses blew. Your unsolved puzzles were reshuffled.",
-    helpBtn: "Help", unlockedBy: "Unlocked by {name}", theirPuzzle: "{name} is working on this pin",
-    helpTheir: "{name} is stuck — solve it for them!", yourPin: "Your pin {n}",
+       locked: "Locked", 
+         
+    
+    
+    
+    
+    
+    
+     pinN: "Pin {n}", you: "You",   
+     
+      correct: "Correct! Pin unlocked.", 
+    wrong: "Wrong answer — a fuse blew ⚡", 
+      
+     
     tapTiles: "Tap the tiles in the right order", clear: "Clear", submit: "Submit", memReplay: "Show again", memForgot: "Forgot it?",
-    bStuck: "This one is tricky — can you help me?", bDone: "Pin {n} done!", bThanks: "Thanks, that was a lifesaver!", bOops: "Oops… did I type that wrong?",
-    hSure: "I'm sure it's {x}.", hNot: "Not sure… but it's not {x}.", hEven: "It's an even number.", hOdd: "It's an odd number.",
-    hStarts: "It starts with {x}.", askWho: "Who should help?",
-    suspects: "Suspects", evidence: "Evidence", noEvidence: "No evidence yet. Crack a chamber to find some.",
-    crossOut: "Cross out", restore: "Restore",
-    a_glasses: "Glasses", a_hand: "Hand", a_night: "At night", a_colour: "Colour", a_shoes: "Shoes",
-    v_glasses_yes: "Wears glasses", v_glasses_no: "No glasses", v_hand_left: "Left-handed", v_hand_right: "Right-handed",
-    v_night_archive: "Archive", v_night_lab: "Lab", v_night_canteen: "Canteen", v_night_parking: "Parking lot",
-    v_colour_red: "Red", v_colour_blue: "Blue", v_colour_green: "Green", v_colour_yellow: "Yellow",
-    v_shoes_sneakers: "Sneakers", v_shoes_boots: "Boots", v_shoes_sandals: "Sandals",
+       
+       
+     
+      
+     
+        
+       
+       
+       
+      
     f_glasses_yes: "The Mind wears glasses.", f_glasses_no: "The Mind does not wear glasses.",
     f_hand_left: "The Mind is left-handed.", f_hand_right: "The Mind is right-handed.",
     f_night_archive: "The Mind was in the Archive last night.", f_night_lab: "The Mind was in the Lab last night.",
@@ -49,23 +49,23 @@
     f_colour_red: "The Mind's favourite colour is red.", f_colour_blue: "The Mind's favourite colour is blue.",
     f_colour_green: "The Mind's favourite colour is green.", f_colour_yellow: "The Mind's favourite colour is yellow.",
     f_shoes_sneakers: "The Mind wears sneakers.", f_shoes_boots: "The Mind wears boots.", f_shoes_sandals: "The Mind wears sandals.",
-    fBonus: "Access log: {name} was in another room at that moment. {name} is NOT the Mind.",
-    chCracked: "Chamber cracked!", lockedEvidence: "Locked evidence", solveReveal: "Solve it to reveal a true fact about the Mind.",
-    revealed: "Evidence revealed", markSuspects: "Open suspects", toMap: "Continue", evN: "Evidence #{n}",
+    
+      
+       
     ev_cipher: "A coded note. Use the key to decode the number.",
     ev_tap: "Knocks on the wall. Each group of knocks is one digit. Enter the code.",
     ev_photo: "A torn photo. Tap two strips to swap them until the line is unbroken.",
     ev_cctv: "CCTV stills. Tap the clocks from earliest to latest.",
     ev_print: "Which fingerprint matches the one found on the lock?",
-    check: "Check", wrongEv: "Not quite — try again.",
-    tamperTitle: "Sabotage!", tamperBody: "Pin {n} had a false code. Someone tampered with it. Read the access log for a clue.",
-    logQ: "The false code was entered at {time}. Which badge number entered it?", skip: "Skip", logTime: "Time", logBadge: "Badge",
-    accuseTitle: "Who is the Mind?", accuseBody: "The vault is open. Use your evidence. A wrong accusation lets the Mind escape.",
-    confirmAccuse: "Accuse {name}?", yes: "Accuse", no: "Cancel",
-    caughtTitle: "The Mind is exposed!", caughtBody: "{name} was the Mind. Your evidence was airtight.",
-    escapedTitle: "The Mind escaped…", escapedBody: "You accused {wrong}. But the Mind was {name}, and slipped away into the dark.",
-    stSolved: "Pins you cracked", stHelped: "Teammates helped", stEvidence: "Evidence found", stTime: "Time",
-    playAgain: "New investigation", mindWas: "The Mind",
+    check: "Check", 
+     
+     skip: "Skip",  
+     
+     yes: "Accuse", no: "Cancel",
+     
+     
+       
+    playAgain: "New investigation", 
     cat_riddle: "Riddle", cat_math: "Math", cat_sequence: "Sequence", cat_logic: "Symbols", cat_cipher: "Code",
     cat_word: "Words", cat_visual: "Visual", cat_memory: "Memory", cat_clock: "Clock",
     q_seq: "Find the missing number:", q_calc: "Solve:", q_sym: "Each symbol is a number. Find the answer:",
@@ -79,46 +79,45 @@
     q_mem_sum: "What is the sum of the digits you saw?", q_mem_max: "What was the largest digit?",
     q_mem_reverse: "Type the code you saw, in reverse:", q_mem_last: "What was the last arrow?",
     q_oddword: "Which word does not belong?", q_opposite: "Opposite of '{w}'?", q_scramble: "Unscramble the tiles to make a word:",
-    doorOpening: "The door is opening…", suspectsHint: "Cross out anyone who doesn't match the evidence.",
-    newConfirm: "Start a new investigation? Current progress will be lost.", cleared: "Cleared"
-  };
+     
+     };
 
   S.ml = {
     appName: "ഉള്ളിലെ ശത്രു", appSub: "എസ്കേപ്പ് · പസിൽ · ചതി",
-    chooseLang: "ഭാഷ തിരഞ്ഞെടുക്കൂ", nameLabel: "നിന്റെ പേര്", namePh: "ഉദാ: അമൽ",
-    newGame: "പുതിയ അന്വേഷണം", continueGame: "അന്വേഷണം തുടരുക", howTo: "എങ്ങനെ കളിക്കും", gotIt: "മനസ്സിലായി",
-    introStory: "അർദ്ധരാത്രി, ഒരു ഗവേഷണ കേന്ദ്രം. നിന്റെ ടീം അകത്ത് പൂട്ടിയിടപ്പെട്ടു — പുറത്തേക്ക് ആറ് മുറികൾ. കൂടെയുള്ള നാലുപേരിൽ ഒരാളാണ് 'ശത്രു' — നിങ്ങളെ പൂട്ടിയിട്ട ചതിയൻ. ഓരോ മുറിയും തുറക്കുക, തെളിവുകൾ ശേഖരിക്കുക, നിലവറയിൽ എത്തും മുമ്പ് ശത്രുവിനെ കണ്ടെത്തുക.",
-    rule1: "ഓരോ മുറിയുടെയും പൂട്ടിന് കുറേ പിന്നുകളുണ്ട്. ഓരോ പിന്നും ഒരു ചെറിയ പസിൽ പരിഹരിച്ചാൽ തുറക്കും.",
-    rule2: "കുടുങ്ങിയോ? കൂട്ടുകാരോട് സൂചന ചോദിക്കാം. കൂട്ടുകാർ കുടുങ്ങിയാൽ അവരുടെ പിൻ നീ തുറന്നുകൊടുക്കൂ.",
-    rule3: "ഓരോ മുറി തുറക്കുമ്പോഴും പൂട്ടിയ ഒരു തെളിവ് കിട്ടും. അത് പരിഹരിച്ചാൽ ശത്രുവിനെക്കുറിച്ച് ഒരു സത്യം അറിയാം.",
-    rule4: "'സംശയിക്കപ്പെടുന്നവർ' തുറന്ന്, തെളിവുമായി ചേരാത്തവരെ വെട്ടിക്കളയൂ.",
-    rule5: "നിലവറയിൽ വെച്ച് ശത്രുവിനെ ചൂണ്ടിക്കാണിക്കണം. തെറ്റിയാൽ ശത്രു രക്ഷപ്പെടും. ശ്രദ്ധിക്കുക: ശത്രുവിന്റെ സൂചനകൾ കള്ളമാകാം.",
+     nameLabel: "നിന്റെ പേര്", namePh: "ഉദാ: അമൽ",
+      howTo: "എങ്ങനെ കളിക്കും", gotIt: "മനസ്സിലായി",
+    
+    
+    
+    
+    
+    
     menu: "മെനു", language: "ഭാഷ", sound: "ശബ്ദം", on: "ഓൺ", off: "ഓഫ്", mainMenu: "പ്രധാന മെനു (പുരോഗതി സേവ് ചെയ്തു)", close: "അടയ്ക്കുക",
-    mapTitle: "കേസ് മാപ്പ്", enter: "മുറിയിൽ കയറുക", cracked: "തുറന്നു", locked: "പൂട്ടിയത്", chamberOf: "മുറി {n} / 6",
-    ch0: "ആർക്കൈവ് മുറി", ch1: "സെർവർ മുറി", ch2: "ലാബ്", ch3: "സിസിടിവി മുറി", ch4: "ഓഫീസ്", ch5: "നിലവറ",
-    chs0: "പൊടിപിടിച്ച ഫയലുകൾ, മിന്നിമറയുന്ന ബൾബ്. ഇന്ന് രാത്രി ആരോ സന്ദർശക രജിസ്റ്റർ കീറിക്കളഞ്ഞു.",
-    chs1: "ഇരുട്ടിൽ സെർവറുകൾ മൂളുന്നു. രാത്രി 11:40-ന് വാതിൽ ലോഗുകൾ മായ്ച്ചു.",
-    chs2: "തറയിൽ പൊട്ടിയ ഗ്ലാസ്. ആരോ ഇവിടെ തിടുക്കത്തിൽ വന്നിരുന്നു.",
-    chs3: "ഇരുപത് മിനിറ്റ് എല്ലാ ക്യാമറകളും ഇരുണ്ടു. ഒന്നൊഴികെ.",
-    chs4: "ഡയറക്ടറുടെ ഓഫീസ്. ഒരു കപ്പ് കാപ്പി ഇപ്പോഴും ചൂടോടെ.",
-    chs5: "അവസാനത്തെ വാതിൽ. അതിനപ്പുറം പുറത്തേക്കുള്ള വഴി. പിന്നെ സത്യവും.",
-    pins: "പൂട്ടിന്റെ പിന്നുകൾ", pinN: "പിൻ {n}", you: "നീ", solving: "പരിഹരിക്കുന്നു…", needsHelp: "സഹായം വേണം!", ready: "തയ്യാർ",
-    openDoor: "വാതിൽ തുറക്കുക", pinsOpen: "{a}/{b} പിന്നുകൾ തുറന്നു",
-    askTeam: "ടീമിനോട് ചോദിക്കൂ", swap: "മാറ്റുക ({n})", correct: "ശരി! പിൻ തുറന്നു.", helped: "ശരി! നീ {name}-നെ സഹായിച്ചു.",
-    wrong: "തെറ്റ് — ഒരു ഫ്യൂസ് പോയി ⚡", blackout: "ഇരുട്ട്! എല്ലാ ഫ്യൂസുകളും പോയി. നിന്റെ ബാക്കി പസിലുകൾ മാറ്റി.",
-    helpBtn: "സഹായിക്കൂ", unlockedBy: "{name} തുറന്നു", theirPuzzle: "{name} ഈ പിൻ പരിഹരിക്കുന്നു",
-    helpTheir: "{name} കുടുങ്ങി — അവർക്കുവേണ്ടി പരിഹരിക്കൂ!", yourPin: "നിന്റെ പിൻ {n}",
+       locked: "പൂട്ടിയത്", 
+         
+    
+    
+    
+    
+    
+    
+     pinN: "പിൻ {n}", you: "നീ",   
+     
+      correct: "ശരി! പിൻ തുറന്നു.", 
+    wrong: "തെറ്റ് — ഒരു ഫ്യൂസ് പോയി ⚡", 
+      
+     
     tapTiles: "ടൈലുകൾ ശരിയായ ക്രമത്തിൽ തൊടുക", clear: "മായ്ക്കുക", submit: "സമർപ്പിക്കുക", memReplay: "വീണ്ടും കാണുക", memForgot: "മറന്നോ?",
-    bStuck: "ഇത് കുഴപ്പിക്കുന്നു — സഹായിക്കാമോ?", bDone: "പിൻ {n} തുറന്നു!", bThanks: "നന്ദി, രക്ഷിച്ചു!", bOops: "അയ്യോ… ഞാൻ തെറ്റായി അടിച്ചോ?",
-    hSure: "ഉറപ്പാണ്, ഉത്തരം {x}.", hNot: "ഉറപ്പില്ല… പക്ഷേ {x} അല്ല.", hEven: "ഇതൊരു ഇരട്ടസംഖ്യയാണ്.", hOdd: "ഇതൊരു ഒറ്റസംഖ്യയാണ്.",
-    hStarts: "ഉത്തരം {x}-ൽ തുടങ്ങുന്നു.", askWho: "ആര് സഹായിക്കണം?",
-    suspects: "സംശയിക്കപ്പെടുന്നവർ", evidence: "തെളിവുകൾ", noEvidence: "ഇതുവരെ തെളിവില്ല. ഒരു മുറി തുറന്നാൽ കിട്ടും.",
-    crossOut: "വെട്ടുക", restore: "തിരികെ",
-    a_glasses: "കണ്ണട", a_hand: "കൈ", a_night: "രാത്രി എവിടെ", a_colour: "ഇഷ്ടനിറം", a_shoes: "പാദരക്ഷ",
-    v_glasses_yes: "കണ്ണട വെക്കും", v_glasses_no: "കണ്ണടയില്ല", v_hand_left: "ഇടംകൈയൻ", v_hand_right: "വലംകൈയൻ",
-    v_night_archive: "ആർക്കൈവ്", v_night_lab: "ലാബ്", v_night_canteen: "കാന്റീൻ", v_night_parking: "പാർക്കിംഗ്",
-    v_colour_red: "ചുവപ്പ്", v_colour_blue: "നീല", v_colour_green: "പച്ച", v_colour_yellow: "മഞ്ഞ",
-    v_shoes_sneakers: "സ്നീക്കേഴ്സ്", v_shoes_boots: "ബൂട്ട്", v_shoes_sandals: "ചെരിപ്പ്",
+       
+       
+     
+      
+     
+        
+       
+       
+       
+      
     f_glasses_yes: "ശത്രു കണ്ണട വെക്കുന്നയാളാണ്.", f_glasses_no: "ശത്രു കണ്ണട വെക്കാറില്ല.",
     f_hand_left: "ശത്രു ഇടംകൈയനാണ്.", f_hand_right: "ശത്രു വലംകൈയനാണ്.",
     f_night_archive: "ഇന്നലെ രാത്രി ശത്രു ആർക്കൈവിലായിരുന്നു.", f_night_lab: "ഇന്നലെ രാത്രി ശത്രു ലാബിലായിരുന്നു.",
@@ -126,23 +125,23 @@
     f_colour_red: "ശത്രുവിന്റെ ഇഷ്ടനിറം ചുവപ്പാണ്.", f_colour_blue: "ശത്രുവിന്റെ ഇഷ്ടനിറം നീലയാണ്.",
     f_colour_green: "ശത്രുവിന്റെ ഇഷ്ടനിറം പച്ചയാണ്.", f_colour_yellow: "ശത്രുവിന്റെ ഇഷ്ടനിറം മഞ്ഞയാണ്.",
     f_shoes_sneakers: "ശത്രു സ്നീക്കേഴ്സ് ധരിക്കുന്നു.", f_shoes_boots: "ശത്രു ബൂട്ട് ധരിക്കുന്നു.", f_shoes_sandals: "ശത്രു ചെരിപ്പ് ധരിക്കുന്നു.",
-    fBonus: "ആക്സസ് ലോഗ്: ആ സമയത്ത് {name} മറ്റൊരു മുറിയിലായിരുന്നു. {name} ശത്രുവല്ല.",
-    chCracked: "മുറി തുറന്നു!", lockedEvidence: "പൂട്ടിയ തെളിവ്", solveReveal: "ഇത് പരിഹരിച്ചാൽ ശത്രുവിനെക്കുറിച്ച് ഒരു സത്യം തെളിയും.",
-    revealed: "തെളിവ് കിട്ടി", markSuspects: "സംശയിക്കപ്പെടുന്നവരെ നോക്കുക", toMap: "തുടരുക", evN: "തെളിവ് #{n}",
+    
+      
+       
     ev_cipher: "ഒരു രഹസ്യ കുറിപ്പ്. താക്കോൽപ്പട്ടിക ഉപയോഗിച്ച് നമ്പർ കണ്ടെത്തുക.",
     ev_tap: "ചുവരിൽ മുട്ടുകൾ. ഓരോ കൂട്ടം മുട്ടും ഒരു അക്കം. കോഡ് നൽകുക.",
     ev_photo: "കീറിയ ഫോട്ടോ. രണ്ട് കഷണങ്ങൾ തൊട്ട് സ്ഥാനം മാറ്റി, വര മുറിയാതെ ചേർക്കുക.",
     ev_cctv: "സിസിടിവി ചിത്രങ്ങൾ. ആദ്യത്തെ സമയം മുതൽ അവസാനത്തേത് വരെ ക്ലോക്കുകൾ ക്രമത്തിൽ തൊടുക.",
     ev_print: "പൂട്ടിൽ കണ്ട വിരലടയാളവുമായി ചേരുന്നത് ഏത്?",
-    check: "പരിശോധിക്കുക", wrongEv: "ശരിയായില്ല — വീണ്ടും ശ്രമിക്കൂ.",
-    tamperTitle: "അട്ടിമറി!", tamperBody: "പിൻ {n}-ൽ തെറ്റായ കോഡ്. ആരോ അതിൽ കൃത്രിമം കാട്ടി. ഒരു സൂചനയ്ക്കായി ആക്സസ് ലോഗ് വായിക്കൂ.",
-    logQ: "തെറ്റായ കോഡ് നൽകിയത് {time}-ന്. ഏത് ബാഡ്ജ് നമ്പർ?", skip: "ഒഴിവാക്കുക", logTime: "സമയം", logBadge: "ബാഡ്ജ്",
-    accuseTitle: "ആരാണ് ശത്രു?", accuseBody: "നിലവറ തുറന്നു. തെളിവുകൾ ഉപയോഗിക്കൂ. തെറ്റായ ആളെ ചൂണ്ടിയാൽ ശത്രു രക്ഷപ്പെടും.",
-    confirmAccuse: "{name}-നെ കുറ്റപ്പെടുത്തണോ?", yes: "കുറ്റപ്പെടുത്തുക", no: "വേണ്ട",
-    caughtTitle: "ശത്രു പിടിയിൽ!", caughtBody: "{name} ആയിരുന്നു ശത്രു. നിന്റെ തെളിവുകൾ കൃത്യമായിരുന്നു.",
-    escapedTitle: "ശത്രു രക്ഷപ്പെട്ടു…", escapedBody: "നീ {wrong}-നെ കുറ്റപ്പെടുത്തി. പക്ഷേ ശത്രു {name} ആയിരുന്നു — ഇരുട്ടിലേക്ക് മറഞ്ഞു.",
-    stSolved: "നീ തുറന്ന പിന്നുകൾ", stHelped: "സഹായിച്ച തവണ", stEvidence: "കിട്ടിയ തെളിവുകൾ", stTime: "സമയം",
-    playAgain: "പുതിയ അന്വേഷണം", mindWas: "ശത്രു",
+    check: "പരിശോധിക്കുക", 
+     
+     skip: "ഒഴിവാക്കുക",  
+     
+     yes: "കുറ്റപ്പെടുത്തുക", no: "വേണ്ട",
+     
+     
+       
+    playAgain: "പുതിയ അന്വേഷണം", 
     cat_riddle: "കടങ്കഥ", cat_math: "ഗണിതം", cat_sequence: "ശ്രേണി", cat_logic: "ചിഹ്നങ്ങൾ", cat_cipher: "കോഡ്",
     cat_word: "വാക്കുകൾ", cat_visual: "കാഴ്ച", cat_memory: "ഓർമ്മ", cat_clock: "ക്ലോക്ക്",
     q_seq: "വിട്ടുപോയ സംഖ്യ കണ്ടെത്തുക:", q_calc: "ഉത്തരം കാണുക:", q_sym: "ഓരോ ചിഹ്നവും ഒരു സംഖ്യയാണ്. ഉത്തരം കണ്ടെത്തുക:",
@@ -156,46 +155,45 @@
     q_mem_sum: "കണ്ട അക്കങ്ങളുടെ തുക എത്ര?", q_mem_max: "ഏറ്റവും വലിയ അക്കം ഏതായിരുന്നു?",
     q_mem_reverse: "കണ്ട കോഡ് തിരിച്ച് എഴുതുക:", q_mem_last: "അവസാനത്തെ അമ്പടയാളം ഏതായിരുന്നു?",
     q_oddword: "കൂട്ടത്തിൽ പെടാത്ത വാക്ക് ഏത്?", q_opposite: "'{w}' എന്നതിന്റെ വിപരീതം?", q_scramble: "ടൈലുകൾ ക്രമപ്പെടുത്തി ഒരു വാക്ക് ഉണ്ടാക്കുക:",
-    doorOpening: "വാതിൽ തുറക്കുന്നു…", suspectsHint: "തെളിവുമായി ചേരാത്തവരെ വെട്ടിക്കളയൂ.",
-    newConfirm: "പുതിയ അന്വേഷണം തുടങ്ങണോ? ഇപ്പോഴത്തെ പുരോഗതി നഷ്ടമാകും.", cleared: "ഒഴിവാക്കി"
-  };
+     
+     };
 
   S.ta = {
     appName: "உள்ளிருக்கும் எதிரி", appSub: "தப்பித்தல் · புதிர் · துரோகம்",
-    chooseLang: "மொழியைத் தேர்ந்தெடுக்கவும்", nameLabel: "உங்கள் பெயர்", namePh: "எ.கா: அமல்",
-    newGame: "புதிய விசாரணை", continueGame: "விசாரணையைத் தொடரவும்", howTo: "எப்படி விளையாடுவது", gotIt: "புரிந்தது",
-    introStory: "நள்ளிரவில் ஒரு ஆய்வு மையம். உங்கள் குழு உள்ளே பூட்டப்பட்டுள்ளது — வெளியேற ஆறு அறைகள். உங்களுடன் இருக்கும் நான்கு பேரில் ஒருவர் 'எதிரி' — உங்களைப் பூட்டிய துரோகி. ஒவ்வொரு அறையையும் திறந்து, ஆதாரங்களைச் சேகரித்து, பெட்டகத்தை அடையும் முன் எதிரியைக் கண்டுபிடியுங்கள்.",
-    rule1: "ஒவ்வொரு அறையின் பூட்டிலும் பல பின்கள் உள்ளன. ஒவ்வொரு பின்னும் ஒரு சிறிய புதிரைத் தீர்த்தால் திறக்கும்.",
-    rule2: "மாட்டிக்கொண்டீர்களா? குழு உறுப்பினரிடம் குறிப்பு கேளுங்கள். அவர்கள் மாட்டிக்கொண்டால், அவர்களின் பின்னை நீங்கள் தீர்த்துக் கொடுங்கள்.",
-    rule3: "ஒவ்வொரு அறையைத் திறக்கும்போதும் பூட்டிய ஒரு ஆதாரம் கிடைக்கும். அதைத் தீர்த்தால் எதிரியைப் பற்றிய ஒரு உண்மை தெரியும்.",
-    rule4: "'சந்தேக நபர்கள்' பகுதியைத் திறந்து, ஆதாரத்துடன் பொருந்தாதவர்களை அடித்துவிடுங்கள்.",
-    rule5: "பெட்டகத்தில் எதிரியைக் குற்றம் சாட்டுங்கள். தவறினால் எதிரி தப்பிவிடுவார். கவனம்: எதிரியின் குறிப்புகள் பொய்யாக இருக்கலாம்.",
+     nameLabel: "உங்கள் பெயர்", namePh: "எ.கா: அமல்",
+      howTo: "எப்படி விளையாடுவது", gotIt: "புரிந்தது",
+    
+    
+    
+    
+    
+    
     menu: "மெனு", language: "மொழி", sound: "ஒலி", on: "இயக்கு", off: "நிறுத்து", mainMenu: "முதன்மை மெனு (முன்னேற்றம் சேமிக்கப்பட்டது)", close: "மூடு",
-    mapTitle: "வழக்கு வரைபடம்", enter: "அறைக்குள் நுழை", cracked: "திறக்கப்பட்டது", locked: "பூட்டியது", chamberOf: "அறை {n} / 6",
-    ch0: "ஆவணக் காப்பக அறை", ch1: "சர்வர் அறை", ch2: "ஆய்வகம்", ch3: "சிசிடிவி அறை", ch4: "அலுவலகம்", ch5: "பெட்டகம்",
-    chs0: "தூசி படிந்த கோப்புகள், மின்னும் விளக்கு. இன்றிரவு யாரோ வருகைப் பதிவேட்டைக் கிழித்துவிட்டார்கள்.",
-    chs1: "இருட்டில் சர்வர்கள் இரைகின்றன. இரவு 11:40-க்கு கதவுப் பதிவுகள் அழிக்கப்பட்டன.",
-    chs2: "தரையில் உடைந்த கண்ணாடி. யாரோ அவசரமாக இங்கு வந்திருக்கிறார்கள்.",
-    chs3: "இருபது நிமிடம் எல்லா கேமராக்களும் இருண்டன. ஒன்றைத் தவிர.",
-    chs4: "இயக்குநரின் அலுவலகம். ஒரு கோப்பை காபி இன்னும் சூடாக இருக்கிறது.",
-    chs5: "கடைசிக் கதவு. அதற்குப் பின்னால் வெளியேறும் வழி. மேலும் உண்மையும்.",
-    pins: "பூட்டுப் பின்கள்", pinN: "பின் {n}", you: "நீங்கள்", solving: "தீர்க்கிறார்…", needsHelp: "உதவி தேவை!", ready: "தயார்",
-    openDoor: "கதவைத் திற", pinsOpen: "{a}/{b} பின்கள் திறந்தன",
-    askTeam: "குழுவிடம் கேள்", swap: "மாற்று ({n})", correct: "சரி! பின் திறந்தது.", helped: "சரி! நீங்கள் {name}-க்கு உதவினீர்கள்.",
-    wrong: "தவறு — ஒரு ஃப்யூஸ் போனது ⚡", blackout: "இருள்! எல்லா ஃப்யூஸ்களும் போயின. உங்கள் மீதமுள்ள புதிர்கள் மாற்றப்பட்டன.",
-    helpBtn: "உதவு", unlockedBy: "{name} திறந்தார்", theirPuzzle: "{name} இந்தப் பின்னைத் தீர்க்கிறார்",
-    helpTheir: "{name} மாட்டிக்கொண்டார் — அவருக்காகத் தீருங்கள்!", yourPin: "உங்கள் பின் {n}",
+       locked: "பூட்டியது", 
+         
+    
+    
+    
+    
+    
+    
+     pinN: "பின் {n}", you: "நீங்கள்",   
+     
+      correct: "சரி! பின் திறந்தது.", 
+    wrong: "தவறு — ஒரு ஃப்யூஸ் போனது ⚡", 
+      
+     
     tapTiles: "ஓடுகளைச் சரியான வரிசையில் தொடவும்", clear: "அழி", submit: "சமர்ப்பி", memReplay: "மீண்டும் காட்டு", memForgot: "மறந்துவிட்டீர்களா?",
-    bStuck: "இது கடினமாக இருக்கிறது — உதவ முடியுமா?", bDone: "பின் {n} முடிந்தது!", bThanks: "நன்றி, காப்பாற்றினீர்கள்!", bOops: "அய்யோ… தவறாகத் தட்டினேனா?",
-    hSure: "உறுதியாக, விடை {x}.", hNot: "உறுதியில்லை… ஆனால் {x} இல்லை.", hEven: "இது ஒரு இரட்டைப்படை எண்.", hOdd: "இது ஒரு ஒற்றைப்படை எண்.",
-    hStarts: "விடை {x}-இல் தொடங்குகிறது.", askWho: "யார் உதவ வேண்டும்?",
-    suspects: "சந்தேக நபர்கள்", evidence: "ஆதாரங்கள்", noEvidence: "இன்னும் ஆதாரம் இல்லை. ஒரு அறையைத் திறந்தால் கிடைக்கும்.",
-    crossOut: "அடித்துவிடு", restore: "மீட்டெடு",
-    a_glasses: "கண்ணாடி", a_hand: "கை", a_night: "இரவில் எங்கே", a_colour: "பிடித்த நிறம்", a_shoes: "காலணி",
-    v_glasses_yes: "கண்ணாடி அணிவார்", v_glasses_no: "கண்ணாடி இல்லை", v_hand_left: "இடது கைப் பழக்கம்", v_hand_right: "வலது கைப் பழக்கம்",
-    v_night_archive: "ஆவணக் காப்பகம்", v_night_lab: "ஆய்வகம்", v_night_canteen: "உணவகம்", v_night_parking: "வாகன நிறுத்தம்",
-    v_colour_red: "சிவப்பு", v_colour_blue: "நீலம்", v_colour_green: "பச்சை", v_colour_yellow: "மஞ்சள்",
-    v_shoes_sneakers: "ஸ்னீக்கர்ஸ்", v_shoes_boots: "பூட்ஸ்", v_shoes_sandals: "செருப்பு",
+       
+       
+     
+      
+     
+        
+       
+       
+       
+      
     f_glasses_yes: "எதிரி கண்ணாடி அணிபவர்.", f_glasses_no: "எதிரி கண்ணாடி அணிவதில்லை.",
     f_hand_left: "எதிரி இடது கைப் பழக்கம் உள்ளவர்.", f_hand_right: "எதிரி வலது கைப் பழக்கம் உள்ளவர்.",
     f_night_archive: "நேற்றிரவு எதிரி ஆவணக் காப்பகத்தில் இருந்தார்.", f_night_lab: "நேற்றிரவு எதிரி ஆய்வகத்தில் இருந்தார்.",
@@ -203,23 +201,23 @@
     f_colour_red: "எதிரிக்குப் பிடித்த நிறம் சிவப்பு.", f_colour_blue: "எதிரிக்குப் பிடித்த நிறம் நீலம்.",
     f_colour_green: "எதிரிக்குப் பிடித்த நிறம் பச்சை.", f_colour_yellow: "எதிரிக்குப் பிடித்த நிறம் மஞ்சள்.",
     f_shoes_sneakers: "எதிரி ஸ்னீக்கர்ஸ் அணிகிறார்.", f_shoes_boots: "எதிரி பூட்ஸ் அணிகிறார்.", f_shoes_sandals: "எதிரி செருப்பு அணிகிறார்.",
-    fBonus: "அணுகல் பதிவு: அந்த நேரத்தில் {name} வேறு அறையில் இருந்தார். {name} எதிரி அல்ல.",
-    chCracked: "அறை திறந்தது!", lockedEvidence: "பூட்டிய ஆதாரம்", solveReveal: "இதைத் தீர்த்தால் எதிரியைப் பற்றிய ஒரு உண்மை தெரியும்.",
-    revealed: "ஆதாரம் கிடைத்தது", markSuspects: "சந்தேக நபர்களைப் பார்", toMap: "தொடர்", evN: "ஆதாரம் #{n}",
+    
+      
+       
     ev_cipher: "ஒரு ரகசியக் குறிப்பு. சாவி அட்டவணையைப் பயன்படுத்தி எண்ணைக் கண்டுபிடியுங்கள்.",
     ev_tap: "சுவரில் தட்டல்கள். ஒவ்வொரு தட்டல் குழுவும் ஒரு இலக்கம். குறியீட்டை உள்ளிடுங்கள்.",
     ev_photo: "கிழிந்த புகைப்படம். இரண்டு துண்டுகளைத் தொட்டு இடம் மாற்றி, கோடு உடையாமல் சேருங்கள்.",
     ev_cctv: "சிசிடிவி படங்கள். முதல் நேரத்திலிருந்து கடைசி வரை கடிகாரங்களை வரிசையாகத் தொடுங்கள்.",
     ev_print: "பூட்டில் கிடைத்த கைரேகையுடன் பொருந்துவது எது?",
-    check: "சரிபார்", wrongEv: "சரியில்லை — மீண்டும் முயலுங்கள்.",
-    tamperTitle: "நாசவேலை!", tamperBody: "பின் {n}-இல் தவறான குறியீடு. யாரோ அதைச் சிதைத்தார்கள். ஒரு துப்புக்காக அணுகல் பதிவைப் படியுங்கள்.",
-    logQ: "தவறான குறியீடு {time}-க்கு உள்ளிடப்பட்டது. எந்த பேட்ஜ் எண்?", skip: "தவிர்", logTime: "நேரம்", logBadge: "பேட்ஜ்",
-    accuseTitle: "யார் அந்த எதிரி?", accuseBody: "பெட்டகம் திறந்தது. ஆதாரங்களைப் பயன்படுத்துங்கள். தவறான நபரைக் குற்றம் சாட்டினால் எதிரி தப்பிவிடுவார்.",
-    confirmAccuse: "{name}-ஐக் குற்றம் சாட்டவா?", yes: "குற்றம் சாட்டு", no: "வேண்டாம்",
-    caughtTitle: "எதிரி அம்பலமானார்!", caughtBody: "{name} தான் எதிரி. உங்கள் ஆதாரங்கள் துல்லியமானவை.",
-    escapedTitle: "எதிரி தப்பிவிட்டார்…", escapedBody: "நீங்கள் {wrong}-ஐக் குற்றம் சாட்டினீர்கள். ஆனால் எதிரி {name} — இருளில் மறைந்துவிட்டார்.",
-    stSolved: "நீங்கள் திறந்த பின்கள்", stHelped: "உதவிய முறை", stEvidence: "கிடைத்த ஆதாரங்கள்", stTime: "நேரம்",
-    playAgain: "புதிய விசாரணை", mindWas: "எதிரி",
+    check: "சரிபார்", 
+     
+     skip: "தவிர்",  
+     
+     yes: "குற்றம் சாட்டு", no: "வேண்டாம்",
+     
+     
+       
+    playAgain: "புதிய விசாரணை", 
     cat_riddle: "விடுகதை", cat_math: "கணிதம்", cat_sequence: "தொடர்", cat_logic: "சின்னங்கள்", cat_cipher: "குறியீடு",
     cat_word: "சொற்கள்", cat_visual: "காட்சி", cat_memory: "நினைவு", cat_clock: "கடிகாரம்",
     q_seq: "விடுபட்ட எண்ணைக் கண்டுபிடிக்கவும்:", q_calc: "விடை காண்க:", q_sym: "ஒவ்வொரு சின்னமும் ஒரு எண். விடையைக் கண்டுபிடிக்கவும்:",
@@ -233,46 +231,45 @@
     q_mem_sum: "பார்த்த இலக்கங்களின் கூட்டுத்தொகை என்ன?", q_mem_max: "மிகப்பெரிய இலக்கம் எது?",
     q_mem_reverse: "பார்த்த குறியீட்டைத் தலைகீழாக உள்ளிடவும்:", q_mem_last: "கடைசி அம்புக்குறி எது?",
     q_oddword: "பொருந்தாத சொல் எது?", q_opposite: "'{w}' என்பதன் எதிர்ச்சொல்?", q_scramble: "ஓடுகளை வரிசைப்படுத்தி ஒரு சொல்லை உருவாக்குங்கள்:",
-    doorOpening: "கதவு திறக்கிறது…", suspectsHint: "ஆதாரத்துடன் பொருந்தாதவர்களை அடித்துவிடுங்கள்.",
-    newConfirm: "புதிய விசாரணையைத் தொடங்கவா? தற்போதைய முன்னேற்றம் இழக்கப்படும்.", cleared: "நீக்கப்பட்டார்"
-  };
+     
+     };
 
   S.te = {
     appName: "లోపలి శత్రువు", appSub: "తప్పించుకో · పజిల్ · ద్రోహం",
-    chooseLang: "భాషను ఎంచుకోండి", nameLabel: "మీ పేరు", namePh: "ఉదా: అమల్",
-    newGame: "కొత్త దర్యాప్తు", continueGame: "దర్యాప్తు కొనసాగించు", howTo: "ఎలా ఆడాలి", gotIt: "అర్థమైంది",
-    introStory: "అర్ధరాత్రి ఒక పరిశోధనా కేంద్రం. మీ బృందం లోపల బంధించబడింది — బయటికి ఆరు గదులు. మీతో ఉన్న నలుగురిలో ఒకరు 'శత్రువు' — మిమ్మల్ని బంధించిన ద్రోహి. ప్రతి గదిని తెరవండి, సాక్ష్యాలు సేకరించండి, ఖజానా చేరేలోపు శత్రువును పట్టుకోండి.",
-    rule1: "ప్రతి గది తాళానికి కొన్ని పిన్నులు ఉంటాయి. ప్రతి పిన్ను ఒక చిన్న పజిల్ పరిష్కరిస్తే తెరుచుకుంటుంది.",
-    rule2: "చిక్కుకుపోయారా? సహచరుడిని సూచన అడగండి. సహచరులు చిక్కుకుంటే, వారి పిన్నును మీరు పరిష్కరించండి.",
-    rule3: "ప్రతి గది తెరిచినప్పుడు తాళం వేసిన ఒక సాక్ష్యం దొరుకుతుంది. దాన్ని పరిష్కరిస్తే శత్రువు గురించి ఒక నిజం తెలుస్తుంది.",
-    rule4: "'అనుమానితులు' తెరిచి, సాక్ష్యంతో సరిపోని వారిని కొట్టివేయండి.",
-    rule5: "ఖజానాలో శత్రువును నిందించండి. తప్పు అయితే శత్రువు తప్పించుకుంటాడు. జాగ్రత్త: శత్రువు సూచనలు అబద్ధం కావచ్చు.",
+     nameLabel: "మీ పేరు", namePh: "ఉదా: అమల్",
+      howTo: "ఎలా ఆడాలి", gotIt: "అర్థమైంది",
+    
+    
+    
+    
+    
+    
     menu: "మెనూ", language: "భాష", sound: "శబ్దం", on: "ఆన్", off: "ఆఫ్", mainMenu: "ప్రధాన మెనూ (పురోగతి సేవ్ అయింది)", close: "మూసివేయి",
-    mapTitle: "కేసు మ్యాప్", enter: "గదిలోకి ప్రవేశించు", cracked: "తెరిచారు", locked: "తాళం వేసి ఉంది", chamberOf: "గది {n} / 6",
-    ch0: "ఆర్కైవ్ గది", ch1: "సర్వర్ గది", ch2: "ప్రయోగశాల", ch3: "సీసీటీవీ గది", ch4: "ఆఫీసు", ch5: "ఖజానా",
-    chs0: "దుమ్ము పట్టిన ఫైళ్ళు, మిణుకుమనే బల్బు. ఈ రాత్రి ఎవరో సందర్శకుల రిజిస్టర్ చించేశారు.",
-    chs1: "చీకటిలో సర్వర్లు గుయ్యిమంటున్నాయి. రాత్రి 11:40కి తలుపు లాగ్‌లు చెరిపివేయబడ్డాయి.",
-    chs2: "నేలపై పగిలిన గాజు. ఎవరో ఇక్కడికి హడావిడిగా వచ్చారు.",
-    chs3: "ఇరవై నిమిషాలు అన్ని కెమెరాలు ఆగిపోయాయి. ఒక్కటి తప్ప.",
-    chs4: "డైరెక్టర్ ఆఫీసు. ఒక కప్పు కాఫీ ఇంకా వేడిగా ఉంది.",
-    chs5: "చివరి తలుపు. దాని వెనుక బయటికి దారి. ఇంకా నిజం కూడా.",
-    pins: "తాళం పిన్నులు", pinN: "పిన్ {n}", you: "మీరు", solving: "పరిష్కరిస్తున్నారు…", needsHelp: "సహాయం కావాలి!", ready: "సిద్ధం",
-    openDoor: "తలుపు తెరువు", pinsOpen: "{a}/{b} పిన్నులు తెరుచుకున్నాయి",
-    askTeam: "బృందాన్ని అడుగు", swap: "మార్చు ({n})", correct: "సరైనది! పిన్ తెరుచుకుంది.", helped: "సరైనది! మీరు {name}కి సహాయం చేశారు.",
-    wrong: "తప్పు — ఒక ఫ్యూజ్ పోయింది ⚡", blackout: "చీకటి! అన్ని ఫ్యూజులు పోయాయి. మీ మిగిలిన పజిల్స్ మార్చబడ్డాయి.",
-    helpBtn: "సహాయం చేయి", unlockedBy: "{name} తెరిచారు", theirPuzzle: "{name} ఈ పిన్నును పరిష్కరిస్తున్నారు",
-    helpTheir: "{name} చిక్కుకున్నారు — వారి కోసం పరిష్కరించండి!", yourPin: "మీ పిన్ {n}",
+       locked: "తాళం వేసి ఉంది", 
+         
+    
+    
+    
+    
+    
+    
+     pinN: "పిన్ {n}", you: "మీరు",   
+     
+      correct: "సరైనది! పిన్ తెరుచుకుంది.", 
+    wrong: "తప్పు — ఒక ఫ్యూజ్ పోయింది ⚡", 
+      
+     
     tapTiles: "టైల్స్‌ను సరైన క్రమంలో తాకండి", clear: "చెరిపివేయి", submit: "సమర్పించు", memReplay: "మళ్ళీ చూపించు", memForgot: "మర్చిపోయారా?",
-    bStuck: "ఇది కష్టంగా ఉంది — సహాయం చేస్తారా?", bDone: "పిన్ {n} పూర్తయింది!", bThanks: "ధన్యవాదాలు, కాపాడారు!", bOops: "అయ్యో… తప్పుగా టైప్ చేశానా?",
-    hSure: "ఖచ్చితంగా, సమాధానం {x}.", hNot: "ఖచ్చితంగా తెలియదు… కానీ {x} కాదు.", hEven: "ఇది సరి సంఖ్య.", hOdd: "ఇది బేసి సంఖ్య.",
-    hStarts: "సమాధానం {x}తో మొదలవుతుంది.", askWho: "ఎవరు సహాయం చేయాలి?",
-    suspects: "అనుమానితులు", evidence: "సాక్ష్యాలు", noEvidence: "ఇంకా సాక్ష్యం లేదు. ఒక గది తెరిస్తే దొరుకుతుంది.",
-    crossOut: "కొట్టివేయి", restore: "తిరిగి తెచ్చు",
-    a_glasses: "కళ్ళద్దాలు", a_hand: "చేయి", a_night: "రాత్రి ఎక్కడ", a_colour: "ఇష్టమైన రంగు", a_shoes: "పాదరక్షలు",
-    v_glasses_yes: "కళ్ళద్దాలు పెట్టుకుంటారు", v_glasses_no: "కళ్ళద్దాలు లేవు", v_hand_left: "ఎడమచేతి వాటం", v_hand_right: "కుడిచేతి వాటం",
-    v_night_archive: "ఆర్కైవ్", v_night_lab: "ప్రయోగశాల", v_night_canteen: "క్యాంటీన్", v_night_parking: "పార్కింగ్",
-    v_colour_red: "ఎరుపు", v_colour_blue: "నీలం", v_colour_green: "ఆకుపచ్చ", v_colour_yellow: "పసుపు",
-    v_shoes_sneakers: "స్నీకర్స్", v_shoes_boots: "బూట్లు", v_shoes_sandals: "చెప్పులు",
+       
+       
+     
+      
+     
+        
+       
+       
+       
+      
     f_glasses_yes: "శత్రువు కళ్ళద్దాలు పెట్టుకుంటారు.", f_glasses_no: "శత్రువు కళ్ళద్దాలు పెట్టుకోరు.",
     f_hand_left: "శత్రువు ఎడమచేతి వాటం గలవారు.", f_hand_right: "శత్రువు కుడిచేతి వాటం గలవారు.",
     f_night_archive: "నిన్న రాత్రి శత్రువు ఆర్కైవ్‌లో ఉన్నారు.", f_night_lab: "నిన్న రాత్రి శత్రువు ప్రయోగశాలలో ఉన్నారు.",
@@ -280,23 +277,23 @@
     f_colour_red: "శత్రువుకు ఇష్టమైన రంగు ఎరుపు.", f_colour_blue: "శత్రువుకు ఇష్టమైన రంగు నీలం.",
     f_colour_green: "శత్రువుకు ఇష్టమైన రంగు ఆకుపచ్చ.", f_colour_yellow: "శత్రువుకు ఇష్టమైన రంగు పసుపు.",
     f_shoes_sneakers: "శత్రువు స్నీకర్స్ వేసుకుంటారు.", f_shoes_boots: "శత్రువు బూట్లు వేసుకుంటారు.", f_shoes_sandals: "శత్రువు చెప్పులు వేసుకుంటారు.",
-    fBonus: "యాక్సెస్ లాగ్: ఆ సమయంలో {name} వేరే గదిలో ఉన్నారు. {name} శత్రువు కాదు.",
-    chCracked: "గది తెరుచుకుంది!", lockedEvidence: "తాళం వేసిన సాక్ష్యం", solveReveal: "దీన్ని పరిష్కరిస్తే శత్రువు గురించి ఒక నిజం తెలుస్తుంది.",
-    revealed: "సాక్ష్యం దొరికింది", markSuspects: "అనుమానితులను చూడు", toMap: "కొనసాగించు", evN: "సాక్ష్యం #{n}",
+    
+      
+       
     ev_cipher: "ఒక రహస్య చీటీ. కీ పట్టికను ఉపయోగించి సంఖ్యను కనుగొనండి.",
     ev_tap: "గోడపై తట్టడాలు. ప్రతి తట్టుల గుంపు ఒక అంకె. కోడ్ నమోదు చేయండి.",
     ev_photo: "చిరిగిన ఫోటో. రెండు ముక్కలను తాకి స్థానం మార్చి, గీత తెగకుండా కలపండి.",
     ev_cctv: "సీసీటీవీ చిత్రాలు. మొదటి సమయం నుండి చివరి వరకు గడియారాలను క్రమంగా తాకండి.",
     ev_print: "తాళంపై దొరికిన వేలిముద్రతో సరిపోయేది ఏది?",
-    check: "తనిఖీ చేయి", wrongEv: "సరిగ్గా లేదు — మళ్ళీ ప్రయత్నించండి.",
-    tamperTitle: "విధ్వంసం!", tamperBody: "పిన్ {n}లో తప్పు కోడ్ ఉంది. ఎవరో దాన్ని మార్చారు. ఒక ఆధారం కోసం యాక్సెస్ లాగ్ చదవండి.",
-    logQ: "తప్పు కోడ్ {time}కి నమోదైంది. ఏ బ్యాడ్జ్ నంబర్?", skip: "వదిలేయి", logTime: "సమయం", logBadge: "బ్యాడ్జ్",
-    accuseTitle: "శత్రువు ఎవరు?", accuseBody: "ఖజానా తెరుచుకుంది. సాక్ష్యాలను ఉపయోగించండి. తప్పు వ్యక్తిని నిందిస్తే శత్రువు తప్పించుకుంటాడు.",
-    confirmAccuse: "{name}ని నిందించాలా?", yes: "నిందించు", no: "వద్దు",
-    caughtTitle: "శత్రువు బయటపడ్డాడు!", caughtBody: "{name} శత్రువు. మీ సాక్ష్యాలు పక్కాగా ఉన్నాయి.",
-    escapedTitle: "శత్రువు తప్పించుకున్నాడు…", escapedBody: "మీరు {wrong}ని నిందించారు. కానీ శత్రువు {name} — చీకటిలో మాయమయ్యారు.",
-    stSolved: "మీరు తెరిచిన పిన్నులు", stHelped: "సహాయం చేసిన సార్లు", stEvidence: "దొరికిన సాక్ష్యాలు", stTime: "సమయం",
-    playAgain: "కొత్త దర్యాప్తు", mindWas: "శత్రువు",
+    check: "తనిఖీ చేయి", 
+     
+     skip: "వదిలేయి",  
+     
+     yes: "నిందించు", no: "వద్దు",
+     
+     
+       
+    playAgain: "కొత్త దర్యాప్తు", 
     cat_riddle: "పొడుపు కథ", cat_math: "గణితం", cat_sequence: "శ్రేణి", cat_logic: "గుర్తులు", cat_cipher: "కోడ్",
     cat_word: "పదాలు", cat_visual: "దృశ్యం", cat_memory: "జ్ఞాపకశక్తి", cat_clock: "గడియారం",
     q_seq: "తప్పిపోయిన సంఖ్యను కనుగొనండి:", q_calc: "సమాధానం కనుగొనండి:", q_sym: "ప్రతి గుర్తు ఒక సంఖ్య. సమాధానం కనుగొనండి:",
@@ -310,46 +307,45 @@
     q_mem_sum: "చూసిన అంకెల మొత్తం ఎంత?", q_mem_max: "అతిపెద్ద అంకె ఏది?",
     q_mem_reverse: "చూసిన కోడ్‌ను తిరగేసి నమోదు చేయండి:", q_mem_last: "చివరి బాణం ఏది?",
     q_oddword: "సరిపోని పదం ఏది?", q_opposite: "'{w}'కి వ్యతిరేక పదం?", q_scramble: "టైల్స్‌ను క్రమంలో పెట్టి ఒక పదం తయారు చేయండి:",
-    doorOpening: "తలుపు తెరుచుకుంటోంది…", suspectsHint: "సాక్ష్యంతో సరిపోని వారిని కొట్టివేయండి.",
-    newConfirm: "కొత్త దర్యాప్తు ప్రారంభించాలా? ప్రస్తుత పురోగతి పోతుంది.", cleared: "తొలగించారు"
-  };
+     
+     };
 
   S.kn = {
     appName: "ಒಳಗಿನ ಶತ್ರು", appSub: "ಪಾರಾಗು · ಒಗಟು · ದ್ರೋಹ",
-    chooseLang: "ಭಾಷೆಯನ್ನು ಆಯ್ಕೆಮಾಡಿ", nameLabel: "ನಿಮ್ಮ ಹೆಸರು", namePh: "ಉದಾ: ಅಮಲ್",
-    newGame: "ಹೊಸ ತನಿಖೆ", continueGame: "ತನಿಖೆ ಮುಂದುವರಿಸಿ", howTo: "ಆಡುವುದು ಹೇಗೆ", gotIt: "ಅರ್ಥವಾಯಿತು",
-    introStory: "ಮಧ್ಯರಾತ್ರಿ ಒಂದು ಸಂಶೋಧನಾ ಕೇಂದ್ರ. ನಿಮ್ಮ ತಂಡ ಒಳಗೆ ಬಂಧಿಯಾಗಿದೆ — ಹೊರಗೆ ಹೋಗಲು ಆರು ಕೋಣೆಗಳು. ನಿಮ್ಮೊಂದಿಗಿರುವ ನಾಲ್ವರಲ್ಲಿ ಒಬ್ಬರು 'ಶತ್ರು' — ನಿಮ್ಮನ್ನು ಬಂಧಿಸಿದ ದ್ರೋಹಿ. ಪ್ರತಿ ಕೋಣೆಯನ್ನು ತೆರೆಯಿರಿ, ಸಾಕ್ಷ್ಯ ಸಂಗ್ರಹಿಸಿ, ತಿಜೋರಿ ತಲುಪುವ ಮೊದಲು ಶತ್ರುವನ್ನು ಪತ್ತೆಹಚ್ಚಿ.",
-    rule1: "ಪ್ರತಿ ಕೋಣೆಯ ಬೀಗಕ್ಕೆ ಹಲವು ಪಿನ್‌ಗಳಿವೆ. ಪ್ರತಿ ಪಿನ್ ಒಂದು ಸಣ್ಣ ಒಗಟು ಬಿಡಿಸಿದರೆ ತೆರೆಯುತ್ತದೆ.",
-    rule2: "ಸಿಕ್ಕಿಹಾಕಿಕೊಂಡಿರಾ? ಸಹಚರರಲ್ಲಿ ಸುಳಿವು ಕೇಳಿ. ಸಹಚರರು ಸಿಕ್ಕಿಹಾಕಿಕೊಂಡರೆ, ಅವರ ಪಿನ್ ಅನ್ನು ನೀವು ಬಿಡಿಸಿ.",
-    rule3: "ಪ್ರತಿ ಕೋಣೆ ತೆರೆದಾಗ ಬೀಗ ಹಾಕಿದ ಒಂದು ಸಾಕ್ಷ್ಯ ಸಿಗುತ್ತದೆ. ಅದನ್ನು ಬಿಡಿಸಿದರೆ ಶತ್ರುವಿನ ಬಗ್ಗೆ ಒಂದು ಸತ್ಯ ತಿಳಿಯುತ್ತದೆ.",
-    rule4: "'ಶಂಕಿತರು' ತೆರೆದು, ಸಾಕ್ಷ್ಯಕ್ಕೆ ಹೊಂದದವರನ್ನು ಹೊಡೆದುಹಾಕಿ.",
-    rule5: "ತಿಜೋರಿಯಲ್ಲಿ ಶತ್ರುವನ್ನು ಆರೋಪಿಸಿ. ತಪ್ಪಾದರೆ ಶತ್ರು ಪಾರಾಗುತ್ತಾನೆ. ಎಚ್ಚರ: ಶತ್ರುವಿನ ಸುಳಿವುಗಳು ಸುಳ್ಳಾಗಿರಬಹುದು.",
+     nameLabel: "ನಿಮ್ಮ ಹೆಸರು", namePh: "ಉದಾ: ಅಮಲ್",
+      howTo: "ಆಡುವುದು ಹೇಗೆ", gotIt: "ಅರ್ಥವಾಯಿತು",
+    
+    
+    
+    
+    
+    
     menu: "ಮೆನು", language: "ಭಾಷೆ", sound: "ಧ್ವನಿ", on: "ಆನ್", off: "ಆಫ್", mainMenu: "ಮುಖ್ಯ ಮೆನು (ಪ್ರಗತಿ ಉಳಿಸಲಾಗಿದೆ)", close: "ಮುಚ್ಚು",
-    mapTitle: "ಪ್ರಕರಣದ ನಕ್ಷೆ", enter: "ಕೋಣೆಗೆ ಪ್ರವೇಶಿಸಿ", cracked: "ತೆರೆಯಲಾಗಿದೆ", locked: "ಬೀಗ ಹಾಕಿದೆ", chamberOf: "ಕೋಣೆ {n} / 6",
-    ch0: "ದಾಖಲೆ ಕೋಣೆ", ch1: "ಸರ್ವರ್ ಕೋಣೆ", ch2: "ಪ್ರಯೋಗಾಲಯ", ch3: "ಸಿಸಿಟಿವಿ ಕೋಣೆ", ch4: "ಕಚೇರಿ", ch5: "ತಿಜೋರಿ",
-    chs0: "ಧೂಳು ಹಿಡಿದ ಕಡತಗಳು, ಮಿನುಗುವ ಬಲ್ಬ್. ಇಂದು ರಾತ್ರಿ ಯಾರೋ ಸಂದರ್ಶಕರ ರಿಜಿಸ್ಟರ್ ಹರಿದುಹಾಕಿದ್ದಾರೆ.",
-    chs1: "ಕತ್ತಲಲ್ಲಿ ಸರ್ವರ್‌ಗಳು ಗುಂಯ್‌ಗುಡುತ್ತಿವೆ. ರಾತ್ರಿ 11:40ಕ್ಕೆ ಬಾಗಿಲಿನ ಲಾಗ್‌ಗಳನ್ನು ಅಳಿಸಲಾಯಿತು.",
-    chs2: "ನೆಲದ ಮೇಲೆ ಒಡೆದ ಗಾಜು. ಯಾರೋ ಇಲ್ಲಿಗೆ ಅವಸರದಲ್ಲಿ ಬಂದಿದ್ದರು.",
-    chs3: "ಇಪ್ಪತ್ತು ನಿಮಿಷ ಎಲ್ಲಾ ಕ್ಯಾಮೆರಾಗಳು ಕತ್ತಲಾದವು. ಒಂದನ್ನು ಬಿಟ್ಟು.",
-    chs4: "ನಿರ್ದೇಶಕರ ಕಚೇರಿ. ಒಂದು ಕಪ್ ಕಾಫಿ ಇನ್ನೂ ಬಿಸಿಯಾಗಿದೆ.",
-    chs5: "ಕೊನೆಯ ಬಾಗಿಲು. ಅದರ ಹಿಂದೆ ಹೊರಗೆ ಹೋಗುವ ದಾರಿ. ಮತ್ತು ಸತ್ಯ.",
-    pins: "ಬೀಗದ ಪಿನ್‌ಗಳು", pinN: "ಪಿನ್ {n}", you: "ನೀವು", solving: "ಬಿಡಿಸುತ್ತಿದ್ದಾರೆ…", needsHelp: "ಸಹಾಯ ಬೇಕು!", ready: "ಸಿದ್ಧ",
-    openDoor: "ಬಾಗಿಲು ತೆರೆಯಿರಿ", pinsOpen: "{a}/{b} ಪಿನ್‌ಗಳು ತೆರೆದಿವೆ",
-    askTeam: "ತಂಡವನ್ನು ಕೇಳಿ", swap: "ಬದಲಿಸಿ ({n})", correct: "ಸರಿ! ಪಿನ್ ತೆರೆಯಿತು.", helped: "ಸರಿ! ನೀವು {name} ಅವರಿಗೆ ಸಹಾಯ ಮಾಡಿದಿರಿ.",
-    wrong: "ತಪ್ಪು — ಒಂದು ಫ್ಯೂಸ್ ಹೋಯಿತು ⚡", blackout: "ಕತ್ತಲು! ಎಲ್ಲಾ ಫ್ಯೂಸ್‌ಗಳು ಹೋದವು. ನಿಮ್ಮ ಉಳಿದ ಒಗಟುಗಳನ್ನು ಬದಲಿಸಲಾಗಿದೆ.",
-    helpBtn: "ಸಹಾಯ ಮಾಡಿ", unlockedBy: "{name} ತೆರೆದರು", theirPuzzle: "{name} ಈ ಪಿನ್ ಬಿಡಿಸುತ್ತಿದ್ದಾರೆ",
-    helpTheir: "{name} ಸಿಕ್ಕಿಹಾಕಿಕೊಂಡಿದ್ದಾರೆ — ಅವರಿಗಾಗಿ ಬಿಡಿಸಿ!", yourPin: "ನಿಮ್ಮ ಪಿನ್ {n}",
+       locked: "ಬೀಗ ಹಾಕಿದೆ", 
+         
+    
+    
+    
+    
+    
+    
+     pinN: "ಪಿನ್ {n}", you: "ನೀವು",   
+     
+      correct: "ಸರಿ! ಪಿನ್ ತೆರೆಯಿತು.", 
+    wrong: "ತಪ್ಪು — ಒಂದು ಫ್ಯೂಸ್ ಹೋಯಿತು ⚡", 
+      
+     
     tapTiles: "ಟೈಲ್‌ಗಳನ್ನು ಸರಿಯಾದ ಕ್ರಮದಲ್ಲಿ ಸ್ಪರ್ಶಿಸಿ", clear: "ಅಳಿಸಿ", submit: "ಸಲ್ಲಿಸಿ", memReplay: "ಮತ್ತೆ ತೋರಿಸು", memForgot: "ಮರೆತಿರಾ?",
-    bStuck: "ಇದು ಕಷ್ಟವಾಗಿದೆ — ಸಹಾಯ ಮಾಡುತ್ತೀರಾ?", bDone: "ಪಿನ್ {n} ಮುಗಿಯಿತು!", bThanks: "ಧನ್ಯವಾದ, ಕಾಪಾಡಿದಿರಿ!", bOops: "ಅಯ್ಯೋ… ತಪ್ಪಾಗಿ ಒತ್ತಿದೆನಾ?",
-    hSure: "ಖಚಿತವಾಗಿ, ಉತ್ತರ {x}.", hNot: "ಖಚಿತವಿಲ್ಲ… ಆದರೆ {x} ಅಲ್ಲ.", hEven: "ಇದು ಸಮ ಸಂಖ್ಯೆ.", hOdd: "ಇದು ಬೆಸ ಸಂಖ್ಯೆ.",
-    hStarts: "ಉತ್ತರ {x} ಇಂದ ಆರಂಭವಾಗುತ್ತದೆ.", askWho: "ಯಾರು ಸಹಾಯ ಮಾಡಬೇಕು?",
-    suspects: "ಶಂಕಿತರು", evidence: "ಸಾಕ್ಷ್ಯಗಳು", noEvidence: "ಇನ್ನೂ ಸಾಕ್ಷ್ಯವಿಲ್ಲ. ಒಂದು ಕೋಣೆ ತೆರೆದರೆ ಸಿಗುತ್ತದೆ.",
-    crossOut: "ಹೊಡೆದುಹಾಕು", restore: "ಹಿಂತಿರುಗಿಸು",
-    a_glasses: "ಕನ್ನಡಕ", a_hand: "ಕೈ", a_night: "ರಾತ್ರಿ ಎಲ್ಲಿ", a_colour: "ಇಷ್ಟದ ಬಣ್ಣ", a_shoes: "ಪಾದರಕ್ಷೆ",
-    v_glasses_yes: "ಕನ್ನಡಕ ಧರಿಸುತ್ತಾರೆ", v_glasses_no: "ಕನ್ನಡಕವಿಲ್ಲ", v_hand_left: "ಎಡಗೈ ಬಳಕೆ", v_hand_right: "ಬಲಗೈ ಬಳಕೆ",
-    v_night_archive: "ದಾಖಲೆ ಕೋಣೆ", v_night_lab: "ಪ್ರಯೋಗಾಲಯ", v_night_canteen: "ಕ್ಯಾಂಟೀನ್", v_night_parking: "ಪಾರ್ಕಿಂಗ್",
-    v_colour_red: "ಕೆಂಪು", v_colour_blue: "ನೀಲಿ", v_colour_green: "ಹಸಿರು", v_colour_yellow: "ಹಳದಿ",
-    v_shoes_sneakers: "ಸ್ನೀಕರ್ಸ್", v_shoes_boots: "ಬೂಟು", v_shoes_sandals: "ಚಪ್ಪಲಿ",
+       
+       
+     
+      
+     
+        
+       
+       
+       
+      
     f_glasses_yes: "ಶತ್ರು ಕನ್ನಡಕ ಧರಿಸುತ್ತಾರೆ.", f_glasses_no: "ಶತ್ರು ಕನ್ನಡಕ ಧರಿಸುವುದಿಲ್ಲ.",
     f_hand_left: "ಶತ್ರು ಎಡಗೈ ಬಳಸುವವರು.", f_hand_right: "ಶತ್ರು ಬಲಗೈ ಬಳಸುವವರು.",
     f_night_archive: "ನಿನ್ನೆ ರಾತ್ರಿ ಶತ್ರು ದಾಖಲೆ ಕೋಣೆಯಲ್ಲಿದ್ದರು.", f_night_lab: "ನಿನ್ನೆ ರಾತ್ರಿ ಶತ್ರು ಪ್ರಯೋಗಾಲಯದಲ್ಲಿದ್ದರು.",
@@ -357,23 +353,23 @@
     f_colour_red: "ಶತ್ರುವಿನ ಇಷ್ಟದ ಬಣ್ಣ ಕೆಂಪು.", f_colour_blue: "ಶತ್ರುವಿನ ಇಷ್ಟದ ಬಣ್ಣ ನೀಲಿ.",
     f_colour_green: "ಶತ್ರುವಿನ ಇಷ್ಟದ ಬಣ್ಣ ಹಸಿರು.", f_colour_yellow: "ಶತ್ರುವಿನ ಇಷ್ಟದ ಬಣ್ಣ ಹಳದಿ.",
     f_shoes_sneakers: "ಶತ್ರು ಸ್ನೀಕರ್ಸ್ ಧರಿಸುತ್ತಾರೆ.", f_shoes_boots: "ಶತ್ರು ಬೂಟು ಧರಿಸುತ್ತಾರೆ.", f_shoes_sandals: "ಶತ್ರು ಚಪ್ಪಲಿ ಧರಿಸುತ್ತಾರೆ.",
-    fBonus: "ಪ್ರವೇಶ ಲಾಗ್: ಆ ಸಮಯದಲ್ಲಿ {name} ಬೇರೆ ಕೋಣೆಯಲ್ಲಿದ್ದರು. {name} ಶತ್ರು ಅಲ್ಲ.",
-    chCracked: "ಕೋಣೆ ತೆರೆಯಿತು!", lockedEvidence: "ಬೀಗ ಹಾಕಿದ ಸಾಕ್ಷ್ಯ", solveReveal: "ಇದನ್ನು ಬಿಡಿಸಿದರೆ ಶತ್ರುವಿನ ಬಗ್ಗೆ ಒಂದು ಸತ್ಯ ತಿಳಿಯುತ್ತದೆ.",
-    revealed: "ಸಾಕ್ಷ್ಯ ಸಿಕ್ಕಿತು", markSuspects: "ಶಂಕಿತರನ್ನು ನೋಡಿ", toMap: "ಮುಂದುವರಿಸಿ", evN: "ಸಾಕ್ಷ್ಯ #{n}",
+    
+      
+       
     ev_cipher: "ಒಂದು ರಹಸ್ಯ ಚೀಟಿ. ಕೀ ಪಟ್ಟಿ ಬಳಸಿ ಸಂಖ್ಯೆಯನ್ನು ಕಂಡುಹಿಡಿಯಿರಿ.",
     ev_tap: "ಗೋಡೆಯ ಮೇಲೆ ತಟ್ಟುವಿಕೆಗಳು. ಪ್ರತಿ ತಟ್ಟುವಿಕೆಯ ಗುಂಪು ಒಂದು ಅಂಕೆ. ಕೋಡ್ ನಮೂದಿಸಿ.",
     ev_photo: "ಹರಿದ ಫೋಟೋ. ಎರಡು ತುಂಡುಗಳನ್ನು ಸ್ಪರ್ಶಿಸಿ ಸ್ಥಾನ ಬದಲಿಸಿ, ಗೆರೆ ತುಂಡಾಗದಂತೆ ಜೋಡಿಸಿ.",
     ev_cctv: "ಸಿಸಿಟಿವಿ ಚಿತ್ರಗಳು. ಮೊದಲ ಸಮಯದಿಂದ ಕೊನೆಯವರೆಗೆ ಗಡಿಯಾರಗಳನ್ನು ಕ್ರಮವಾಗಿ ಸ್ಪರ್ಶಿಸಿ.",
     ev_print: "ಬೀಗದ ಮೇಲೆ ಸಿಕ್ಕ ಬೆರಳಚ್ಚಿಗೆ ಹೊಂದುವುದು ಯಾವುದು?",
-    check: "ಪರಿಶೀಲಿಸಿ", wrongEv: "ಸರಿಯಾಗಿಲ್ಲ — ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.",
-    tamperTitle: "ವಿಧ್ವಂಸ!", tamperBody: "ಪಿನ್ {n} ನಲ್ಲಿ ತಪ್ಪು ಕೋಡ್. ಯಾರೋ ಅದನ್ನು ತಿರುಚಿದ್ದಾರೆ. ಸುಳಿವಿಗಾಗಿ ಪ್ರವೇಶ ಲಾಗ್ ಓದಿ.",
-    logQ: "ತಪ್ಪು ಕೋಡ್ ಅನ್ನು {time}ಕ್ಕೆ ನಮೂದಿಸಲಾಗಿದೆ. ಯಾವ ಬ್ಯಾಡ್ಜ್ ಸಂಖ್ಯೆ?", skip: "ಬಿಟ್ಟುಬಿಡಿ", logTime: "ಸಮಯ", logBadge: "ಬ್ಯಾಡ್ಜ್",
-    accuseTitle: "ಶತ್ರು ಯಾರು?", accuseBody: "ತಿಜೋರಿ ತೆರೆಯಿತು. ಸಾಕ್ಷ್ಯಗಳನ್ನು ಬಳಸಿ. ತಪ್ಪು ವ್ಯಕ್ತಿಯನ್ನು ಆರೋಪಿಸಿದರೆ ಶತ್ರು ಪಾರಾಗುತ್ತಾನೆ.",
-    confirmAccuse: "{name} ಅವರನ್ನು ಆರೋಪಿಸುವುದೇ?", yes: "ಆರೋಪಿಸಿ", no: "ಬೇಡ",
-    caughtTitle: "ಶತ್ರು ಬಯಲಾದ!", caughtBody: "{name} ಅವರೇ ಶತ್ರು. ನಿಮ್ಮ ಸಾಕ್ಷ್ಯಗಳು ನಿಖರವಾಗಿದ್ದವು.",
-    escapedTitle: "ಶತ್ರು ಪಾರಾದ…", escapedBody: "ನೀವು {wrong} ಅವರನ್ನು ಆರೋಪಿಸಿದಿರಿ. ಆದರೆ ಶತ್ರು {name} — ಕತ್ತಲಲ್ಲಿ ಮಾಯವಾದರು.",
-    stSolved: "ನೀವು ತೆರೆದ ಪಿನ್‌ಗಳು", stHelped: "ಸಹಾಯ ಮಾಡಿದ ಬಾರಿ", stEvidence: "ಸಿಕ್ಕ ಸಾಕ್ಷ್ಯಗಳು", stTime: "ಸಮಯ",
-    playAgain: "ಹೊಸ ತನಿಖೆ", mindWas: "ಶತ್ರು",
+    check: "ಪರಿಶೀಲಿಸಿ", 
+     
+     skip: "ಬಿಟ್ಟುಬಿಡಿ",  
+     
+     yes: "ಆರೋಪಿಸಿ", no: "ಬೇಡ",
+     
+     
+       
+    playAgain: "ಹೊಸ ತನಿಖೆ", 
     cat_riddle: "ಒಗಟು", cat_math: "ಗಣಿತ", cat_sequence: "ಸರಣಿ", cat_logic: "ಚಿಹ್ನೆಗಳು", cat_cipher: "ಕೋಡ್",
     cat_word: "ಪದಗಳು", cat_visual: "ದೃಶ್ಯ", cat_memory: "ನೆನಪು", cat_clock: "ಗಡಿಯಾರ",
     q_seq: "ಕಾಣೆಯಾದ ಸಂಖ್ಯೆಯನ್ನು ಕಂಡುಹಿಡಿಯಿರಿ:", q_calc: "ಉತ್ತರ ಕಂಡುಹಿಡಿಯಿರಿ:", q_sym: "ಪ್ರತಿ ಚಿಹ್ನೆಯೂ ಒಂದು ಸಂಖ್ಯೆ. ಉತ್ತರ ಕಂಡುಹಿಡಿಯಿರಿ:",
@@ -387,9 +383,8 @@
     q_mem_sum: "ನೋಡಿದ ಅಂಕೆಗಳ ಮೊತ್ತ ಎಷ್ಟು?", q_mem_max: "ಅತಿ ದೊಡ್ಡ ಅಂಕೆ ಯಾವುದು?",
     q_mem_reverse: "ನೋಡಿದ ಕೋಡ್ ಅನ್ನು ತಿರುಗುಮುರುಗಾಗಿ ನಮೂದಿಸಿ:", q_mem_last: "ಕೊನೆಯ ಬಾಣ ಯಾವುದು?",
     q_oddword: "ಹೊಂದದ ಪದ ಯಾವುದು?", q_opposite: "'{w}' ಪದದ ವಿರುದ್ಧಾರ್ಥಕ?", q_scramble: "ಟೈಲ್‌ಗಳನ್ನು ಕ್ರಮಗೊಳಿಸಿ ಒಂದು ಪದ ರಚಿಸಿ:",
-    doorOpening: "ಬಾಗಿಲು ತೆರೆಯುತ್ತಿದೆ…", suspectsHint: "ಸಾಕ್ಷ್ಯಕ್ಕೆ ಹೊಂದದವರನ್ನು ಹೊಡೆದುಹಾಕಿ.",
-    newConfirm: "ಹೊಸ ತನಿಖೆ ಆರಂಭಿಸುವುದೇ? ಈಗಿನ ಪ್ರಗತಿ ಕಳೆದುಹೋಗುತ್ತದೆ.", cleared: "ತೆರವುಗೊಳಿಸಲಾಗಿದೆ"
-  };
+     
+     };
 
   var EXT = {};
   EXT.en = {
@@ -402,43 +397,42 @@
     q_mem_count: "How many times did the digit {x} appear?",
     q_letters: "A=1, B=2 … Z=26. Add up the letters:", q_shift: "Every digit changes by the same rule. Find ?",
     cat_lock: "Lock", cat_matrix: "Matrix",
-    modeStory: "Story + endless", modeEndless: "Endless run", modeEndlessSub: "No story. Rooms forever, harder each time.",
-    depth: "Depth", score: "Score", best: "Best", hearts: "Lives", roomN: "Room {n}",
-    deeper: "Go deeper", endRun: "End run", timeUp: "Time's up! You lost a life.", lifeLost: "You lost a life!",
-    runOver: "Run over", runOverBody: "You reached depth {d} with {s} points.", newBest: "New best!",
-    endlessIntro: "The story is over, but the facility goes deeper. How far can you get?",
-    endlessStory: "A deeper floor. The lights are weaker, the locks smarter.",
-    th0: "Boiler Room", th1: "Flooded Corridor", th2: "Mirror Hall", th3: "Clock Tower", th4: "Greenhouse", th5: "Cold Storage",
-    th6: "Old Library", th7: "Radio Station", th8: "Ice Vault", th9: "Furnace", th10: "Observatory", th11: "The Abyss",
-    pickTitle: "Choose a card", pickSub: "Room cleared! Pick one modifier.", curse: "Risk", roomsLeft: "{n} rooms",
-    perm: "Permanent", instant: "Instant", skipBtn: "Skip ({n})", oracleOn: "🔮 Next hint is guaranteed true",
-    blindOn: "🙈 Blindfold: no team hints", pts: "+{n} pts",
-    m_time: "Extra time", md_time: "+30 s on every room", m_fuse: "Spare fuse", md_fuse: "+1 fuse in every room",
-    m_heart: "Extra life", md_heart: "+1 life now", m_skip: "Skip card", md_skip: "Instantly crack one of your pins",
-    m_oracle: "Oracle", md_oracle: "Your next 3 hints are always true, even from the Mind",
-    m_swap: "Shuffle", md_swap: "+2 swaps in every room", m_slow: "Slow clock", md_slow: "Timer runs 30% slower for 3 rooms",
-    m_reveal: "Informant", md_reveal: "Clear one innocent suspect now", m_easy: "Breather", md_easy: "Next room is 2 levels easier",
-    m_double: "High stakes", md_double: "×2 points for 3 rooms, but puzzles 2 levels harder",
-    m_glass: "Glass heart", md_glass: "Lose 1 life now, ×2 points for 3 rooms",
-    m_blind: "Blindfold", md_blind: "No team hints for 2 rooms, ×1.5 points",
-    m_dark: "Darkness", md_dark: "Lights out for 2 rooms: shorter memory flashes, ×1.4 points",
-    m_rush: "Rush", md_rush: "25% less time for 2 rooms, +1 life now",
-    mpTitle: "Play together", mpSub: "Share a link. Friends join with just a name.", mpCreate: "Create a room", mpJoin: "Join",
-    mpCodePh: "Room code", mpShare: "Share this link", mpCopy: "Copy link", mpCopied: "Link copied!", mpLobby: "Lobby",
-    mpWaiting: "Waiting for players…", mpStart: "Start game", mpHost: "Host", mpKick: "Kick",
-    mpKicked: "You were removed from the room.", mpSettings: "Settings", mpHumanMind: "The Mind can be a real player",
-    mpTeams: "Team vs team race", mpTeamA: "Team A", mpTeamB: "Team B", mpSwitchTeam: "Switch team", mpPlayers: "Players",
-    mpBots: "Empty seats are filled by bots.", mpConnecting: "Connecting…", mpOffline: "Connection lost — retrying…",
-    mpNoHost: "Waiting for the host…", mpLeave: "Leave room", mpCracked: "{name} cracked pin {n} first!",
-    mpEvidence: "{name} solved the evidence!", mpYouAreMind: "You are the Mind",
-    mpMindBody: "Secret role. Mislead the team without getting caught: send misleading clues and corrupt a pin. If they accuse someone else, you win.",
-    mpYouAreTeam: "You are a detective", mpTeamBody: "One of the team is the Mind — maybe a real player. Solve evidence and vote at the vault.",
-    mpShareClue: "Share clue", mpLie: "Mislead", mpCorrupt: "Corrupt a pin", mpCorruptDone: "Pin corrupted. It will fail at the door.",
-    mpVote: "Vote", mpVoted: "Voted {n}/{m}", mpReveal: "Reveal now", mpLeaderboard: "Leaderboard", mpMindWins: "The Mind wins!",
-    mpYou: "you", mpAlready: "Already cracked!", mpHostLeft: "The host left — you are the host now.",
-    mpNameNeeded: "Enter your name first", mpWatching: "Watching", mpPickVote: "Voting… ({n}/{m})", mpRoom: "Room {c}",
-    mpWin: "{t} wins the race!", mpCopyFail: "Copy this link:"
-  };
+      
+     score: "Score", best: "Best",  
+      timeUp: "Time's up! You lost a life.", 
+      
+    
+    
+         
+         
+       
+       
+     pts: "+{n} pts",
+       
+       
+     
+       
+       
+     
+     
+     
+     
+     
+       
+        
+       
+      
+        
+     mpConnecting: "Connecting…", 
+      
+     
+    
+     
+       
+        
+      
+       
+     };
   EXT.ml = {
     q_clock_add: "{h} മണിക്കൂർ {m} മിനിറ്റ് കഴിഞ്ഞാൽ ക്ലോക്കിൽ സമയം എത്ര? അക്കങ്ങളായി നൽകുക (3:15 → 315).",
     q_lock: "{n} അക്ക പൂട്ട് തുറക്കുക. എല്ലാ അക്കങ്ങളും വ്യത്യസ്തം.",
@@ -449,43 +443,42 @@
     q_mem_count: "{x} എന്ന അക്കം എത്ര തവണ വന്നു?",
     q_letters: "A=1, B=2 … Z=26. അക്ഷരങ്ങളുടെ വിലകൾ കൂട്ടുക:", q_shift: "ഓരോ അക്കവും ഒരേ നിയമപ്രകാരം മാറുന്നു. ? കണ്ടെത്തുക",
     cat_lock: "പൂട്ട്", cat_matrix: "മാട്രിക്സ്",
-    modeStory: "കഥ + അനന്തം", modeEndless: "അനന്ത യാത്ര", modeEndlessSub: "കഥയില്ല. മുറികൾ അവസാനിക്കില്ല, ഓരോന്നും കൂടുതൽ കഠിനം.",
-    depth: "ആഴം", score: "സ്കോർ", best: "മികച്ചത്", hearts: "ജീവൻ", roomN: "മുറി {n}",
-    deeper: "കൂടുതൽ ആഴത്തിലേക്ക്", endRun: "യാത്ര അവസാനിപ്പിക്കുക", timeUp: "സമയം കഴിഞ്ഞു! ഒരു ജീവൻ പോയി.", lifeLost: "ഒരു ജീവൻ പോയി!",
-    runOver: "യാത്ര അവസാനിച്ചു", runOverBody: "നീ {d} ആഴം വരെ എത്തി, {s} പോയിന്റുകൾ നേടി.", newBest: "പുതിയ റെക്കോർഡ്!",
-    endlessIntro: "കഥ കഴിഞ്ഞു, പക്ഷേ കെട്ടിടം ഇനിയും താഴേക്ക് പോകുന്നു. എത്ര ആഴം വരെ എത്താനാകും?",
-    endlessStory: "കൂടുതൽ ആഴമുള്ള നില. വെളിച്ചം കുറവ്, പൂട്ടുകൾ കൂടുതൽ സമർത്ഥം.",
-    th0: "ബോയിലർ മുറി", th1: "വെള്ളം കയറിയ ഇടനാഴി", th2: "കണ്ണാടി ഹാൾ", th3: "ക്ലോക്ക് ടവർ", th4: "ഹരിതഗൃഹം", th5: "ശീതീകരണ മുറി",
-    th6: "പഴയ ലൈബ്രറി", th7: "റേഡിയോ നിലയം", th8: "ഐസ് നിലവറ", th9: "ചൂള", th10: "നിരീക്ഷണാലയം", th11: "പാതാളം",
-    pickTitle: "ഒരു കാർഡ് തിരഞ്ഞെടുക്കൂ", pickSub: "മുറി തുറന്നു! ഒരു മാറ്റം തിരഞ്ഞെടുക്കൂ.", curse: "റിസ്ക്", roomsLeft: "{n} മുറികൾ",
-    perm: "സ്ഥിരം", instant: "ഉടനെ", skipBtn: "ഒഴിവാക്കുക ({n})", oracleOn: "🔮 അടുത്ത സൂചന ഉറപ്പായും സത്യം",
-    blindOn: "🙈 കണ്ണുകെട്ട്: ടീം സൂചനകളില്ല", pts: "+{n} പോയിന്റ്",
-    m_time: "അധിക സമയം", md_time: "ഓരോ മുറിയിലും +30 സെക്കൻഡ്", m_fuse: "അധിക ഫ്യൂസ്", md_fuse: "ഓരോ മുറിയിലും +1 ഫ്യൂസ്",
-    m_heart: "അധിക ജീവൻ", md_heart: "ഇപ്പോൾ +1 ജീവൻ", m_skip: "സ്കിപ്പ് കാർഡ്", md_skip: "നിന്റെ ഒരു പിൻ ഉടനെ തുറക്കും",
-    m_oracle: "പ്രവാചകൻ", md_oracle: "അടുത്ത 3 സൂചനകൾ എപ്പോഴും സത്യം, ശത്രുവിൽ നിന്നായാലും",
-    m_swap: "കലക്കൽ", md_swap: "ഓരോ മുറിയിലും +2 മാറ്റൽ", m_slow: "പതുക്കെ ക്ലോക്ക്", md_slow: "3 മുറികളിൽ ടൈമർ 30% പതുക്കെ",
-    m_reveal: "ചാരൻ", md_reveal: "ഇപ്പോൾ ഒരു നിരപരാധിയെ ഒഴിവാക്കുന്നു", m_easy: "ആശ്വാസം", md_easy: "അടുത്ത മുറി 2 ലെവൽ എളുപ്പം",
-    m_double: "വലിയ പന്തയം", md_double: "3 മുറികൾ ×2 പോയിന്റ്, പക്ഷേ പസിലുകൾ 2 ലെവൽ കഠിനം",
-    m_glass: "കണ്ണാടി ഹൃദയം", md_glass: "ഇപ്പോൾ 1 ജീവൻ പോകും, 3 മുറികൾ ×2 പോയിന്റ്",
-    m_blind: "കണ്ണുകെട്ട്", md_blind: "2 മുറികൾ ടീം സൂചനകളില്ല, ×1.5 പോയിന്റ്",
-    m_dark: "ഇരുട്ട്", md_dark: "2 മുറികൾ വെളിച്ചമില്ല: ഓർമ്മ പസിലുകൾ കൂടുതൽ വേഗം മറയും, ×1.4 പോയിന്റ്",
-    m_rush: "തിടുക്കം", md_rush: "2 മുറികൾ 25% കുറവ് സമയം, ഇപ്പോൾ +1 ജീവൻ",
-    mpTitle: "ഒരുമിച്ച് കളിക്കാം", mpSub: "ഒരു ലിങ്ക് പങ്കുവെക്കൂ. കൂട്ടുകാർ പേര് മാത്രം നൽകി ചേരും.", mpCreate: "റൂം ഉണ്ടാക്കുക", mpJoin: "ചേരുക",
-    mpCodePh: "റൂം കോഡ്", mpShare: "ഈ ലിങ്ക് പങ്കുവെക്കൂ", mpCopy: "ലിങ്ക് കോപ്പി ചെയ്യുക", mpCopied: "ലിങ്ക് കോപ്പി ചെയ്തു!", mpLobby: "ലോബി",
-    mpWaiting: "കളിക്കാർക്കായി കാത്തിരിക്കുന്നു…", mpStart: "കളി തുടങ്ങുക", mpHost: "ഹോസ്റ്റ്", mpKick: "പുറത്താക്കുക",
-    mpKicked: "നിന്നെ റൂമിൽ നിന്ന് പുറത്താക്കി.", mpSettings: "ക്രമീകരണങ്ങൾ", mpHumanMind: "ശത്രു ഒരു യഥാർത്ഥ കളിക്കാരനാകാം",
-    mpTeams: "ടീം vs ടീം മത്സരം", mpTeamA: "ടീം A", mpTeamB: "ടീം B", mpSwitchTeam: "ടീം മാറുക", mpPlayers: "കളിക്കാർ",
-    mpBots: "ഒഴിഞ്ഞ സീറ്റുകളിൽ ബോട്ടുകൾ കളിക്കും.", mpConnecting: "ബന്ധിപ്പിക്കുന്നു…", mpOffline: "കണക്ഷൻ പോയി — വീണ്ടും ശ്രമിക്കുന്നു…",
-    mpNoHost: "ഹോസ്റ്റിനായി കാത്തിരിക്കുന്നു…", mpLeave: "റൂം വിടുക", mpCracked: "{name} ആദ്യം പിൻ {n} തുറന്നു!",
-    mpEvidence: "{name} തെളിവ് പരിഹരിച്ചു!", mpYouAreMind: "നീയാണ് ശത്രു",
-    mpMindBody: "രഹസ്യ റോൾ. പിടിക്കപ്പെടാതെ ടീമിനെ വഴിതെറ്റിക്കൂ: തെറ്റായ സൂചനകൾ അയയ്ക്കൂ, ഒരു പിൻ കേടാക്കൂ. അവർ മറ്റൊരാളെ കുറ്റപ്പെടുത്തിയാൽ നീ ജയിക്കും.",
-    mpYouAreTeam: "നീ ഒരു ഡിറ്റക്ടീവാണ്", mpTeamBody: "ടീമിൽ ഒരാൾ ശത്രുവാണ് — ഒരുപക്ഷേ യഥാർത്ഥ കളിക്കാരൻ. തെളിവുകൾ പരിഹരിച്ച് നിലവറയിൽ വോട്ട് ചെയ്യൂ.",
-    mpShareClue: "സൂചന പങ്കിടുക", mpLie: "വഴിതെറ്റിക്കുക", mpCorrupt: "പിൻ കേടാക്കുക", mpCorruptDone: "പിൻ കേടാക്കി. വാതിലിൽ അത് പരാജയപ്പെടും.",
-    mpVote: "വോട്ട്", mpVoted: "വോട്ട് {n}/{m}", mpReveal: "ഇപ്പോൾ വെളിപ്പെടുത്തുക", mpLeaderboard: "ലീഡർബോർഡ്", mpMindWins: "ശത്രു ജയിച്ചു!",
-    mpYou: "നീ", mpAlready: "ഇതിനകം തുറന്നു!", mpHostLeft: "ഹോസ്റ്റ് പോയി — ഇനി നീയാണ് ഹോസ്റ്റ്.",
-    mpNameNeeded: "ആദ്യം പേര് നൽകൂ", mpWatching: "കാണുന്നു", mpPickVote: "വോട്ടെടുപ്പ്… ({n}/{m})", mpRoom: "റൂം {c}",
-    mpWin: "{t} മത്സരം ജയിച്ചു!", mpCopyFail: "ഈ ലിങ്ക് കോപ്പി ചെയ്യൂ:"
-  };
+      
+     score: "സ്കോർ", best: "മികച്ചത്",  
+      timeUp: "സമയം കഴിഞ്ഞു! ഒരു ജീവൻ പോയി.", 
+      
+    
+    
+         
+         
+       
+       
+     pts: "+{n} പോയിന്റ്",
+       
+       
+     
+       
+       
+     
+     
+     
+     
+     
+       
+        
+       
+      
+        
+     mpConnecting: "ബന്ധിപ്പിക്കുന്നു…", 
+      
+     
+    
+     
+       
+        
+      
+       
+     };
   EXT.ta = {
     q_clock_add: "{h} மணி {m} நிமிடம் கழித்து கடிகாரம் என்ன நேரம் காட்டும்? இலக்கங்களாக உள்ளிடவும் (3:15 → 315).",
     q_lock: "{n} இலக்கப் பூட்டைத் திறக்கவும். எல்லா இலக்கங்களும் வெவ்வேறு.",
@@ -496,43 +489,42 @@
     q_mem_count: "{x} என்ற இலக்கம் எத்தனை முறை வந்தது?",
     q_letters: "A=1, B=2 … Z=26. எழுத்துகளின் மதிப்பைக் கூட்டவும்:", q_shift: "ஒவ்வொரு இலக்கமும் ஒரே விதிப்படி மாறுகிறது. ? கண்டுபிடிக்கவும்",
     cat_lock: "பூட்டு", cat_matrix: "அணி",
-    modeStory: "கதை + முடிவில்லா", modeEndless: "முடிவில்லா ஓட்டம்", modeEndlessSub: "கதை இல்லை. அறைகள் முடிவதில்லை, ஒவ்வொன்றும் கடினமாகும்.",
-    depth: "ஆழம்", score: "மதிப்பெண்", best: "சிறந்தது", hearts: "உயிர்கள்", roomN: "அறை {n}",
-    deeper: "இன்னும் ஆழமாக", endRun: "ஓட்டத்தை முடி", timeUp: "நேரம் முடிந்தது! ஒரு உயிர் போனது.", lifeLost: "ஒரு உயிர் போனது!",
-    runOver: "ஓட்டம் முடிந்தது", runOverBody: "நீங்கள் {d} ஆழம் வரை சென்று {s} புள்ளிகள் பெற்றீர்கள்.", newBest: "புதிய சாதனை!",
-    endlessIntro: "கதை முடிந்தது, ஆனால் கட்டடம் இன்னும் கீழே செல்கிறது. எவ்வளவு ஆழம் போக முடியும்?",
-    endlessStory: "இன்னும் ஆழமான தளம். வெளிச்சம் குறைவு, பூட்டுகள் புத்திசாலித்தனமானவை.",
-    th0: "கொதிகலன் அறை", th1: "நீர் நிறைந்த நடைபாதை", th2: "கண்ணாடி மண்டபம்", th3: "கடிகாரக் கோபுரம்", th4: "பசுமைக் குடில்", th5: "குளிர் சேமிப்பு அறை",
-    th6: "பழைய நூலகம்", th7: "வானொலி நிலையம்", th8: "பனிப் பெட்டகம்", th9: "உலை", th10: "வானாய்வகம்", th11: "பாதாளம்",
-    pickTitle: "ஒரு அட்டையைத் தேர்ந்தெடுங்கள்", pickSub: "அறை திறந்தது! ஒரு மாற்றத்தைத் தேர்ந்தெடுங்கள்.", curse: "அபாயம்", roomsLeft: "{n} அறைகள்",
-    perm: "நிரந்தரம்", instant: "உடனே", skipBtn: "தவிர் ({n})", oracleOn: "🔮 அடுத்த குறிப்பு நிச்சயமாக உண்மை",
-    blindOn: "🙈 கண்கட்டு: குழுக் குறிப்புகள் இல்லை", pts: "+{n} புள்ளிகள்",
-    m_time: "கூடுதல் நேரம்", md_time: "ஒவ்வொரு அறையிலும் +30 வினாடி", m_fuse: "கூடுதல் ஃப்யூஸ்", md_fuse: "ஒவ்வொரு அறையிலும் +1 ஃப்யூஸ்",
-    m_heart: "கூடுதல் உயிர்", md_heart: "இப்போது +1 உயிர்", m_skip: "தவிர் அட்டை", md_skip: "உங்கள் ஒரு பின்னை உடனே திறக்கும்",
-    m_oracle: "தீர்க்கதரிசி", md_oracle: "அடுத்த 3 குறிப்புகள் எப்போதும் உண்மை, எதிரியிடமிருந்து வந்தாலும்",
-    m_swap: "கலக்கல்", md_swap: "ஒவ்வொரு அறையிலும் +2 மாற்றங்கள்", m_slow: "மெதுவான கடிகாரம்", md_slow: "3 அறைகளுக்கு நேரம் 30% மெதுவாக ஓடும்",
-    m_reveal: "உளவாளி", md_reveal: "இப்போது ஒரு நிரபராதியை நீக்கும்", m_easy: "ஓய்வு", md_easy: "அடுத்த அறை 2 நிலை எளிது",
-    m_double: "பெரிய பந்தயம்", md_double: "3 அறைகளுக்கு ×2 புள்ளிகள், ஆனால் புதிர்கள் 2 நிலை கடினம்",
-    m_glass: "கண்ணாடி இதயம்", md_glass: "இப்போது 1 உயிர் போகும், 3 அறைகளுக்கு ×2 புள்ளிகள்",
-    m_blind: "கண்கட்டு", md_blind: "2 அறைகளுக்குக் குழுக் குறிப்புகள் இல்லை, ×1.5 புள்ளிகள்",
-    m_dark: "இருள்", md_dark: "2 அறைகளுக்கு விளக்கு இல்லை: நினைவுப் புதிர்கள் விரைவில் மறையும், ×1.4 புள்ளிகள்",
-    m_rush: "அவசரம்", md_rush: "2 அறைகளுக்கு 25% குறைவான நேரம், இப்போது +1 உயிர்",
-    mpTitle: "ஒன்றாக விளையாடுங்கள்", mpSub: "ஒரு இணைப்பைப் பகிருங்கள். நண்பர்கள் பெயர் மட்டும் கொடுத்து சேரலாம்.", mpCreate: "அறையை உருவாக்கு", mpJoin: "சேர்",
-    mpCodePh: "அறைக் குறியீடு", mpShare: "இந்த இணைப்பைப் பகிருங்கள்", mpCopy: "இணைப்பை நகலெடு", mpCopied: "இணைப்பு நகலெடுக்கப்பட்டது!", mpLobby: "காத்திருப்பு அறை",
-    mpWaiting: "விளையாட்டாளர்களுக்காகக் காத்திருக்கிறது…", mpStart: "விளையாட்டைத் தொடங்கு", mpHost: "நடத்துநர்", mpKick: "வெளியேற்று",
-    mpKicked: "நீங்கள் அறையிலிருந்து நீக்கப்பட்டீர்கள்.", mpSettings: "அமைப்புகள்", mpHumanMind: "எதிரி ஒரு உண்மையான விளையாட்டாளராக இருக்கலாம்",
-    mpTeams: "அணி vs அணி போட்டி", mpTeamA: "அணி A", mpTeamB: "அணி B", mpSwitchTeam: "அணி மாற்று", mpPlayers: "விளையாட்டாளர்கள்",
-    mpBots: "காலி இருக்கைகளில் போட்கள் விளையாடும்.", mpConnecting: "இணைக்கிறது…", mpOffline: "இணைப்பு துண்டிக்கப்பட்டது — மீண்டும் முயல்கிறது…",
-    mpNoHost: "நடத்துநருக்காகக் காத்திருக்கிறது…", mpLeave: "அறையை விட்டு வெளியேறு", mpCracked: "{name} முதலில் பின் {n}-ஐத் திறந்தார்!",
-    mpEvidence: "{name} ஆதாரத்தைத் தீர்த்தார்!", mpYouAreMind: "நீங்கள்தான் எதிரி",
-    mpMindBody: "ரகசியப் பாத்திரம். பிடிபடாமல் குழுவைத் திசைதிருப்புங்கள்: தவறான குறிப்புகளை அனுப்புங்கள், ஒரு பின்னைச் சிதையுங்கள். அவர்கள் வேறொருவரைக் குற்றம் சாட்டினால் நீங்கள் வெற்றி.",
-    mpYouAreTeam: "நீங்கள் ஒரு துப்பறிவாளர்", mpTeamBody: "குழுவில் ஒருவர் எதிரி — ஒருவேளை உண்மையான விளையாட்டாளர். ஆதாரங்களைத் தீர்த்து பெட்டகத்தில் வாக்களியுங்கள்.",
-    mpShareClue: "குறிப்பைப் பகிர்", mpLie: "திசைதிருப்பு", mpCorrupt: "பின்னைச் சிதை", mpCorruptDone: "பின் சிதைக்கப்பட்டது. கதவில் அது தோல்வியடையும்.",
-    mpVote: "வாக்களி", mpVoted: "வாக்குகள் {n}/{m}", mpReveal: "இப்போது வெளிப்படுத்து", mpLeaderboard: "தரவரிசை", mpMindWins: "எதிரி வென்றார்!",
-    mpYou: "நீங்கள்", mpAlready: "ஏற்கனவே திறக்கப்பட்டது!", mpHostLeft: "நடத்துநர் வெளியேறினார் — இப்போது நீங்கள்தான் நடத்துநர்.",
-    mpNameNeeded: "முதலில் உங்கள் பெயரை உள்ளிடுங்கள்", mpWatching: "பார்க்கிறார்", mpPickVote: "வாக்கெடுப்பு… ({n}/{m})", mpRoom: "அறை {c}",
-    mpWin: "{t} போட்டியில் வென்றது!", mpCopyFail: "இந்த இணைப்பை நகலெடுக்கவும்:"
-  };
+      
+     score: "மதிப்பெண்", best: "சிறந்தது",  
+      timeUp: "நேரம் முடிந்தது! ஒரு உயிர் போனது.", 
+      
+    
+    
+         
+         
+       
+       
+     pts: "+{n} புள்ளிகள்",
+       
+       
+     
+       
+       
+     
+     
+     
+     
+     
+       
+        
+       
+      
+        
+     mpConnecting: "இணைக்கிறது…", 
+      
+     
+    
+     
+       
+        
+      
+       
+     };
   EXT.te = {
     q_clock_add: "{h} గంటల {m} నిమిషాల తర్వాత గడియారం ఏ సమయం చూపిస్తుంది? అంకెలుగా నమోదు చేయండి (3:15 → 315).",
     q_lock: "{n} అంకెల తాళాన్ని తెరవండి. అన్ని అంకెలు వేర్వేరు.",
@@ -543,43 +535,42 @@
     q_mem_count: "{x} అనే అంకె ఎన్నిసార్లు వచ్చింది?",
     q_letters: "A=1, B=2 … Z=26. అక్షరాల విలువలను కూడండి:", q_shift: "ప్రతి అంకె ఒకే నియమం ప్రకారం మారుతుంది. ? కనుగొనండి",
     cat_lock: "తాళం", cat_matrix: "మాత్రిక",
-    modeStory: "కథ + అంతులేని", modeEndless: "అంతులేని పరుగు", modeEndlessSub: "కథ లేదు. గదులు అంతం కావు, ప్రతిదీ మరింత కష్టం.",
-    depth: "లోతు", score: "స్కోరు", best: "అత్యుత్తమం", hearts: "ప్రాణాలు", roomN: "గది {n}",
-    deeper: "ఇంకా లోతుకు", endRun: "పరుగు ముగించు", timeUp: "సమయం అయిపోయింది! ఒక ప్రాణం పోయింది.", lifeLost: "ఒక ప్రాణం పోయింది!",
-    runOver: "పరుగు ముగిసింది", runOverBody: "మీరు {d} లోతు వరకు చేరి {s} పాయింట్లు సాధించారు.", newBest: "కొత్త రికార్డు!",
-    endlessIntro: "కథ ముగిసింది, కానీ భవనం ఇంకా కిందికి వెళ్తోంది. ఎంత లోతుకు చేరగలరు?",
-    endlessStory: "ఇంకా లోతైన అంతస్తు. వెలుగు తక్కువ, తాళాలు మరింత తెలివైనవి.",
-    th0: "బాయిలర్ గది", th1: "నీళ్ళు నిండిన నడవ", th2: "అద్దాల హాలు", th3: "గడియార స్తంభం", th4: "గ్రీన్‌హౌస్", th5: "శీతల గిడ్డంగి",
-    th6: "పాత గ్రంథాలయం", th7: "రేడియో కేంద్రం", th8: "మంచు ఖజానా", th9: "కొలిమి", th10: "వేధశాల", th11: "పాతాళం",
-    pickTitle: "ఒక కార్డు ఎంచుకోండి", pickSub: "గది తెరుచుకుంది! ఒక మార్పును ఎంచుకోండి.", curse: "రిస్క్", roomsLeft: "{n} గదులు",
-    perm: "శాశ్వతం", instant: "వెంటనే", skipBtn: "దాటవేయి ({n})", oracleOn: "🔮 తదుపరి సూచన ఖచ్చితంగా నిజం",
-    blindOn: "🙈 కళ్ళగంతలు: బృంద సూచనలు లేవు", pts: "+{n} పాయింట్లు",
-    m_time: "అదనపు సమయం", md_time: "ప్రతి గదిలో +30 సెకన్లు", m_fuse: "అదనపు ఫ్యూజ్", md_fuse: "ప్రతి గదిలో +1 ఫ్యూజ్",
-    m_heart: "అదనపు ప్రాణం", md_heart: "ఇప్పుడు +1 ప్రాణం", m_skip: "దాటవేత కార్డు", md_skip: "మీ ఒక పిన్నును వెంటనే తెరుస్తుంది",
-    m_oracle: "జ్యోతిష్కుడు", md_oracle: "తదుపరి 3 సూచనలు ఎల్లప్పుడూ నిజం, శత్రువు నుండి వచ్చినా",
-    m_swap: "కలగలుపు", md_swap: "ప్రతి గదిలో +2 మార్పులు", m_slow: "నెమ్మది గడియారం", md_slow: "3 గదుల పాటు టైమర్ 30% నెమ్మదిగా",
-    m_reveal: "గూఢచారి", md_reveal: "ఇప్పుడే ఒక నిర్దోషిని తొలగిస్తుంది", m_easy: "ఊపిరి", md_easy: "తదుపరి గది 2 స్థాయిలు సులభం",
-    m_double: "పెద్ద పందెం", md_double: "3 గదులకు ×2 పాయింట్లు, కానీ పజిల్స్ 2 స్థాయిలు కష్టం",
-    m_glass: "గాజు హృదయం", md_glass: "ఇప్పుడు 1 ప్రాణం పోతుంది, 3 గదులకు ×2 పాయింట్లు",
-    m_blind: "కళ్ళగంతలు", md_blind: "2 గదులకు బృంద సూచనలు లేవు, ×1.5 పాయింట్లు",
-    m_dark: "చీకటి", md_dark: "2 గదులకు వెలుగు లేదు: జ్ఞాపక పజిల్స్ త్వరగా మాయం, ×1.4 పాయింట్లు",
-    m_rush: "తొందర", md_rush: "2 గదులకు 25% తక్కువ సమయం, ఇప్పుడు +1 ప్రాణం",
-    mpTitle: "కలిసి ఆడండి", mpSub: "ఒక లింక్ పంచుకోండి. స్నేహితులు పేరు మాత్రమే ఇచ్చి చేరతారు.", mpCreate: "గది సృష్టించు", mpJoin: "చేరు",
-    mpCodePh: "గది కోడ్", mpShare: "ఈ లింక్‌ను పంచుకోండి", mpCopy: "లింక్ కాపీ చేయి", mpCopied: "లింక్ కాపీ అయింది!", mpLobby: "లాబీ",
-    mpWaiting: "ఆటగాళ్ళ కోసం ఎదురుచూస్తోంది…", mpStart: "ఆట ప్రారంభించు", mpHost: "హోస్ట్", mpKick: "తొలగించు",
-    mpKicked: "మిమ్మల్ని గది నుండి తొలగించారు.", mpSettings: "అమరికలు", mpHumanMind: "శత్రువు నిజమైన ఆటగాడు కావచ్చు",
-    mpTeams: "జట్టు vs జట్టు పోటీ", mpTeamA: "జట్టు A", mpTeamB: "జట్టు B", mpSwitchTeam: "జట్టు మార్చు", mpPlayers: "ఆటగాళ్ళు",
-    mpBots: "ఖాళీ సీట్లలో బాట్లు ఆడతాయి.", mpConnecting: "కనెక్ట్ అవుతోంది…", mpOffline: "కనెక్షన్ పోయింది — మళ్ళీ ప్రయత్నిస్తోంది…",
-    mpNoHost: "హోస్ట్ కోసం ఎదురుచూస్తోంది…", mpLeave: "గది వదిలేయి", mpCracked: "{name} ముందుగా పిన్ {n} తెరిచారు!",
-    mpEvidence: "{name} సాక్ష్యాన్ని పరిష్కరించారు!", mpYouAreMind: "మీరే శత్రువు",
-    mpMindBody: "రహస్య పాత్ర. పట్టుబడకుండా బృందాన్ని తప్పుదారి పట్టించండి: తప్పుడు సూచనలు పంపండి, ఒక పిన్నును పాడుచేయండి. వారు వేరొకరిని నిందిస్తే మీరు గెలుస్తారు.",
-    mpYouAreTeam: "మీరు ఒక డిటెక్టివ్", mpTeamBody: "బృందంలో ఒకరు శత్రువు — బహుశా నిజమైన ఆటగాడు. సాక్ష్యాలు పరిష్కరించి ఖజానాలో ఓటు వేయండి.",
-    mpShareClue: "సూచన పంచుకో", mpLie: "తప్పుదారి", mpCorrupt: "పిన్ పాడుచేయి", mpCorruptDone: "పిన్ పాడైంది. తలుపు వద్ద అది విఫలమవుతుంది.",
-    mpVote: "ఓటు", mpVoted: "ఓట్లు {n}/{m}", mpReveal: "ఇప్పుడే వెల్లడించు", mpLeaderboard: "లీడర్‌బోర్డ్", mpMindWins: "శత్రువు గెలిచాడు!",
-    mpYou: "మీరు", mpAlready: "ఇప్పటికే తెరిచారు!", mpHostLeft: "హోస్ట్ వెళ్ళిపోయారు — ఇప్పుడు మీరే హోస్ట్.",
-    mpNameNeeded: "ముందుగా మీ పేరు నమోదు చేయండి", mpWatching: "చూస్తున్నారు", mpPickVote: "ఓటింగ్… ({n}/{m})", mpRoom: "గది {c}",
-    mpWin: "{t} పోటీ గెలిచింది!", mpCopyFail: "ఈ లింక్‌ను కాపీ చేయండి:"
-  };
+      
+     score: "స్కోరు", best: "అత్యుత్తమం",  
+      timeUp: "సమయం అయిపోయింది! ఒక ప్రాణం పోయింది.", 
+      
+    
+    
+         
+         
+       
+       
+     pts: "+{n} పాయింట్లు",
+       
+       
+     
+       
+       
+     
+     
+     
+     
+     
+       
+        
+       
+      
+        
+     mpConnecting: "కనెక్ట్ అవుతోంది…", 
+      
+     
+    
+     
+       
+        
+      
+       
+     };
   EXT.kn = {
     q_clock_add: "{h} ಗಂಟೆ {m} ನಿಮಿಷದ ನಂತರ ಗಡಿಯಾರ ಯಾವ ಸಮಯ ತೋರಿಸುತ್ತದೆ? ಅಂಕೆಗಳಾಗಿ ನಮೂದಿಸಿ (3:15 → 315).",
     q_lock: "{n} ಅಂಕಿಯ ಬೀಗವನ್ನು ತೆರೆಯಿರಿ. ಎಲ್ಲಾ ಅಂಕೆಗಳು ಬೇರೆ ಬೇರೆ.",
@@ -590,43 +581,42 @@
     q_mem_count: "{x} ಅಂಕೆ ಎಷ್ಟು ಬಾರಿ ಬಂತು?",
     q_letters: "A=1, B=2 … Z=26. ಅಕ್ಷರಗಳ ಮೌಲ್ಯಗಳನ್ನು ಕೂಡಿಸಿ:", q_shift: "ಪ್ರತಿ ಅಂಕೆಯೂ ಒಂದೇ ನಿಯಮದಂತೆ ಬದಲಾಗುತ್ತದೆ. ? ಕಂಡುಹಿಡಿಯಿರಿ",
     cat_lock: "ಬೀಗ", cat_matrix: "ಮ್ಯಾಟ್ರಿಕ್ಸ್",
-    modeStory: "ಕಥೆ + ಅಂತ್ಯವಿಲ್ಲದ", modeEndless: "ಅಂತ್ಯವಿಲ್ಲದ ಓಟ", modeEndlessSub: "ಕಥೆ ಇಲ್ಲ. ಕೋಣೆಗಳು ಮುಗಿಯುವುದಿಲ್ಲ, ಪ್ರತಿಯೊಂದೂ ಕಠಿಣ.",
-    depth: "ಆಳ", score: "ಅಂಕ", best: "ಅತ್ಯುತ್ತಮ", hearts: "ಜೀವಗಳು", roomN: "ಕೋಣೆ {n}",
-    deeper: "ಇನ್ನೂ ಆಳಕ್ಕೆ", endRun: "ಓಟ ಮುಗಿಸಿ", timeUp: "ಸಮಯ ಮುಗಿಯಿತು! ಒಂದು ಜೀವ ಹೋಯಿತು.", lifeLost: "ಒಂದು ಜೀವ ಹೋಯಿತು!",
-    runOver: "ಓಟ ಮುಗಿಯಿತು", runOverBody: "ನೀವು {d} ಆಳದವರೆಗೆ ತಲುಪಿ {s} ಅಂಕಗಳನ್ನು ಗಳಿಸಿದಿರಿ.", newBest: "ಹೊಸ ದಾಖಲೆ!",
-    endlessIntro: "ಕಥೆ ಮುಗಿಯಿತು, ಆದರೆ ಕಟ್ಟಡ ಇನ್ನೂ ಕೆಳಗೆ ಹೋಗುತ್ತದೆ. ಎಷ್ಟು ಆಳಕ್ಕೆ ತಲುಪಬಲ್ಲಿರಿ?",
-    endlessStory: "ಇನ್ನೂ ಆಳವಾದ ಮಹಡಿ. ಬೆಳಕು ಕಡಿಮೆ, ಬೀಗಗಳು ಹೆಚ್ಚು ಚತುರ.",
-    th0: "ಬಾಯ್ಲರ್ ಕೋಣೆ", th1: "ನೀರು ತುಂಬಿದ ಕಾರಿಡಾರ್", th2: "ಕನ್ನಡಿ ಸಭಾಂಗಣ", th3: "ಗಡಿಯಾರ ಗೋಪುರ", th4: "ಹಸಿರುಮನೆ", th5: "ಶೀತಲ ಗೋದಾಮು",
-    th6: "ಹಳೆಯ ಗ್ರಂಥಾಲಯ", th7: "ರೇಡಿಯೋ ಕೇಂದ್ರ", th8: "ಹಿಮ ತಿಜೋರಿ", th9: "ಕುಲುಮೆ", th10: "ವೀಕ್ಷಣಾಲಯ", th11: "ಪಾತಾಳ",
-    pickTitle: "ಒಂದು ಕಾರ್ಡ್ ಆಯ್ಕೆಮಾಡಿ", pickSub: "ಕೋಣೆ ತೆರೆಯಿತು! ಒಂದು ಬದಲಾವಣೆ ಆಯ್ಕೆಮಾಡಿ.", curse: "ಅಪಾಯ", roomsLeft: "{n} ಕೋಣೆಗಳು",
-    perm: "ಶಾಶ್ವತ", instant: "ತಕ್ಷಣ", skipBtn: "ಬಿಟ್ಟುಬಿಡಿ ({n})", oracleOn: "🔮 ಮುಂದಿನ ಸುಳಿವು ಖಂಡಿತ ನಿಜ",
-    blindOn: "🙈 ಕಣ್ಣುಪಟ್ಟಿ: ತಂಡದ ಸುಳಿವುಗಳಿಲ್ಲ", pts: "+{n} ಅಂಕ",
-    m_time: "ಹೆಚ್ಚುವರಿ ಸಮಯ", md_time: "ಪ್ರತಿ ಕೋಣೆಯಲ್ಲಿ +30 ಸೆಕೆಂಡ್", m_fuse: "ಹೆಚ್ಚುವರಿ ಫ್ಯೂಸ್", md_fuse: "ಪ್ರತಿ ಕೋಣೆಯಲ್ಲಿ +1 ಫ್ಯೂಸ್",
-    m_heart: "ಹೆಚ್ಚುವರಿ ಜೀವ", md_heart: "ಈಗ +1 ಜೀವ", m_skip: "ಸ್ಕಿಪ್ ಕಾರ್ಡ್", md_skip: "ನಿಮ್ಮ ಒಂದು ಪಿನ್ ತಕ್ಷಣ ತೆರೆಯುತ್ತದೆ",
-    m_oracle: "ಭವಿಷ್ಯಕಾರ", md_oracle: "ಮುಂದಿನ 3 ಸುಳಿವುಗಳು ಯಾವಾಗಲೂ ನಿಜ, ಶತ್ರುವಿನಿಂದ ಬಂದರೂ",
-    m_swap: "ಕಲಸು", md_swap: "ಪ್ರತಿ ಕೋಣೆಯಲ್ಲಿ +2 ಬದಲಾವಣೆ", m_slow: "ನಿಧಾನ ಗಡಿಯಾರ", md_slow: "3 ಕೋಣೆಗಳಿಗೆ ಟೈಮರ್ 30% ನಿಧಾನ",
-    m_reveal: "ಗೂಢಚಾರ", md_reveal: "ಈಗ ಒಬ್ಬ ನಿರಪರಾಧಿಯನ್ನು ತೆರವುಗೊಳಿಸುತ್ತದೆ", m_easy: "ವಿರಾಮ", md_easy: "ಮುಂದಿನ ಕೋಣೆ 2 ಹಂತ ಸುಲಭ",
-    m_double: "ದೊಡ್ಡ ಪಣ", md_double: "3 ಕೋಣೆಗಳಿಗೆ ×2 ಅಂಕ, ಆದರೆ ಒಗಟುಗಳು 2 ಹಂತ ಕಠಿಣ",
-    m_glass: "ಗಾಜಿನ ಹೃದಯ", md_glass: "ಈಗ 1 ಜೀವ ಹೋಗುತ್ತದೆ, 3 ಕೋಣೆಗಳಿಗೆ ×2 ಅಂಕ",
-    m_blind: "ಕಣ್ಣುಪಟ್ಟಿ", md_blind: "2 ಕೋಣೆಗಳಿಗೆ ತಂಡದ ಸುಳಿವುಗಳಿಲ್ಲ, ×1.5 ಅಂಕ",
-    m_dark: "ಕತ್ತಲು", md_dark: "2 ಕೋಣೆಗಳಿಗೆ ಬೆಳಕಿಲ್ಲ: ನೆನಪಿನ ಒಗಟುಗಳು ಬೇಗ ಮಾಯ, ×1.4 ಅಂಕ",
-    m_rush: "ಅವಸರ", md_rush: "2 ಕೋಣೆಗಳಿಗೆ 25% ಕಡಿಮೆ ಸಮಯ, ಈಗ +1 ಜೀವ",
-    mpTitle: "ಒಟ್ಟಿಗೆ ಆಡಿ", mpSub: "ಒಂದು ಲಿಂಕ್ ಹಂಚಿಕೊಳ್ಳಿ. ಸ್ನೇಹಿತರು ಹೆಸರು ಮಾತ್ರ ಕೊಟ್ಟು ಸೇರುತ್ತಾರೆ.", mpCreate: "ಕೋಣೆ ರಚಿಸಿ", mpJoin: "ಸೇರಿ",
-    mpCodePh: "ಕೋಣೆ ಕೋಡ್", mpShare: "ಈ ಲಿಂಕ್ ಹಂಚಿಕೊಳ್ಳಿ", mpCopy: "ಲಿಂಕ್ ನಕಲಿಸಿ", mpCopied: "ಲಿಂಕ್ ನಕಲಾಯಿತು!", mpLobby: "ಲಾಬಿ",
-    mpWaiting: "ಆಟಗಾರರಿಗಾಗಿ ಕಾಯುತ್ತಿದೆ…", mpStart: "ಆಟ ಆರಂಭಿಸಿ", mpHost: "ಹೋಸ್ಟ್", mpKick: "ಹೊರಹಾಕಿ",
-    mpKicked: "ನಿಮ್ಮನ್ನು ಕೋಣೆಯಿಂದ ಹೊರಹಾಕಲಾಗಿದೆ.", mpSettings: "ಸೆಟ್ಟಿಂಗ್‌ಗಳು", mpHumanMind: "ಶತ್ರು ನಿಜವಾದ ಆಟಗಾರನಾಗಿರಬಹುದು",
-    mpTeams: "ತಂಡ vs ತಂಡ ಸ್ಪರ್ಧೆ", mpTeamA: "ತಂಡ A", mpTeamB: "ತಂಡ B", mpSwitchTeam: "ತಂಡ ಬದಲಿಸಿ", mpPlayers: "ಆಟಗಾರರು",
-    mpBots: "ಖಾಲಿ ಆಸನಗಳಲ್ಲಿ ಬಾಟ್‌ಗಳು ಆಡುತ್ತವೆ.", mpConnecting: "ಸಂಪರ್ಕಿಸುತ್ತಿದೆ…", mpOffline: "ಸಂಪರ್ಕ ಕಡಿದಿದೆ — ಮತ್ತೆ ಪ್ರಯತ್ನಿಸುತ್ತಿದೆ…",
-    mpNoHost: "ಹೋಸ್ಟ್‌ಗಾಗಿ ಕಾಯುತ್ತಿದೆ…", mpLeave: "ಕೋಣೆ ಬಿಡಿ", mpCracked: "{name} ಮೊದಲು ಪಿನ್ {n} ತೆರೆದರು!",
-    mpEvidence: "{name} ಸಾಕ್ಷ್ಯವನ್ನು ಬಿಡಿಸಿದರು!", mpYouAreMind: "ನೀವೇ ಶತ್ರು",
-    mpMindBody: "ರಹಸ್ಯ ಪಾತ್ರ. ಸಿಕ್ಕಿಬೀಳದೆ ತಂಡವನ್ನು ದಾರಿ ತಪ್ಪಿಸಿ: ತಪ್ಪು ಸುಳಿವುಗಳನ್ನು ಕಳುಹಿಸಿ, ಒಂದು ಪಿನ್ ಹಾಳುಮಾಡಿ. ಅವರು ಬೇರೊಬ್ಬರನ್ನು ಆರೋಪಿಸಿದರೆ ನೀವು ಗೆಲ್ಲುತ್ತೀರಿ.",
-    mpYouAreTeam: "ನೀವು ಒಬ್ಬ ಪತ್ತೇದಾರ", mpTeamBody: "ತಂಡದಲ್ಲಿ ಒಬ್ಬರು ಶತ್ರು — ಬಹುಶಃ ನಿಜವಾದ ಆಟಗಾರ. ಸಾಕ್ಷ್ಯಗಳನ್ನು ಬಿಡಿಸಿ ತಿಜೋರಿಯಲ್ಲಿ ಮತ ಹಾಕಿ.",
-    mpShareClue: "ಸುಳಿವು ಹಂಚಿ", mpLie: "ದಾರಿ ತಪ್ಪಿಸು", mpCorrupt: "ಪಿನ್ ಹಾಳುಮಾಡು", mpCorruptDone: "ಪಿನ್ ಹಾಳಾಗಿದೆ. ಬಾಗಿಲಲ್ಲಿ ಅದು ವಿಫಲವಾಗುತ್ತದೆ.",
-    mpVote: "ಮತ", mpVoted: "ಮತಗಳು {n}/{m}", mpReveal: "ಈಗ ಬಹಿರಂಗಪಡಿಸಿ", mpLeaderboard: "ಅಂಕಪಟ್ಟಿ", mpMindWins: "ಶತ್ರು ಗೆದ್ದ!",
-    mpYou: "ನೀವು", mpAlready: "ಈಗಾಗಲೇ ತೆರೆಯಲಾಗಿದೆ!", mpHostLeft: "ಹೋಸ್ಟ್ ಹೊರಟರು — ಈಗ ನೀವೇ ಹೋಸ್ಟ್.",
-    mpNameNeeded: "ಮೊದಲು ನಿಮ್ಮ ಹೆಸರು ನಮೂದಿಸಿ", mpWatching: "ನೋಡುತ್ತಿದ್ದಾರೆ", mpPickVote: "ಮತದಾನ… ({n}/{m})", mpRoom: "ಕೋಣೆ {c}",
-    mpWin: "{t} ಸ್ಪರ್ಧೆ ಗೆದ್ದಿತು!", mpCopyFail: "ಈ ಲಿಂಕ್ ನಕಲಿಸಿ:"
-  };
+      
+     score: "ಅಂಕ", best: "ಅತ್ಯುತ್ತಮ",  
+      timeUp: "ಸಮಯ ಮುಗಿಯಿತು! ಒಂದು ಜೀವ ಹೋಯಿತು.", 
+      
+    
+    
+         
+         
+       
+       
+     pts: "+{n} ಅಂಕ",
+       
+       
+     
+       
+       
+     
+     
+     
+     
+     
+       
+        
+       
+      
+        
+     mpConnecting: "ಸಂಪರ್ಕಿಸುತ್ತಿದೆ…", 
+      
+     
+    
+     
+       
+        
+      
+       
+     };
   Object.keys(EXT).forEach(function (l) { Object.keys(EXT[l]).forEach(function (k) { S[l][k] = EXT[l][k]; }); });
 
   /* round 4 extras */
@@ -638,7 +628,7 @@
   /* ---- Infinite Reasoning mode + reasoning generators (ta/te/kn: machine-quality, need native review) ---- */
   var RX = {};
   RX.en = {
-    modeEscape: "Escape Mode", modeEscapeSub: "Story, catch the Mind, rooms, cards, friends",
+     
     modeReason: "Infinite Reasoning", modeReasonSub: "Pure logic puzzles. Endless levels, timers, crowns",
     q_order: "From the clues, who is number {p} from the top?", order_legend: "A > B: A is above B · B = A + 2: B is 2 places below A",
     q_liar: "😇 always tells the truth, 🤥 always lies. Type the numbers of all liars (smallest first). No liars? Type 0.",
@@ -657,7 +647,7 @@
     r_nextCrown: "Next: {x} at level {n}", r_welcome: "Welcome back, {name}! Level {n} is waiting.", r_hard: "Difficulty", r_quit: "Stop"
   };
   RX.ml = {
-    modeEscape: "എസ്കേപ്പ് മോഡ്", modeEscapeSub: "കഥ, മൈൻഡിനെ പിടിക്കൽ, മുറികൾ, കാർഡുകൾ, കൂട്ടുകാർ",
+     
     modeReason: "അനന്ത യുക്തി", modeReasonSub: "ശുദ്ധമായ ലോജിക് പസിലുകൾ. അവസാനമില്ലാത്ത ലെവലുകൾ, ടൈമർ, കിരീടങ്ങൾ",
     q_order: "സൂചനകൾ വെച്ച് മുകളിൽ നിന്ന് {p}-ാം സ്ഥാനത്ത് ആര്?", order_legend: "A > B: A, B-യുടെ മുകളിൽ · B = A + 2: B, A-യെക്കാൾ 2 സ്ഥാനം താഴെ",
     q_liar: "😇 എപ്പോഴും സത്യം പറയും, 🤥 എപ്പോഴും കള്ളം പറയും. എല്ലാ കള്ളന്മാരുടെയും നമ്പറുകൾ ടൈപ്പ് ചെയ്യൂ (ചെറുത് ആദ്യം). ആരുമില്ലെങ്കിൽ 0.",
@@ -676,7 +666,7 @@
     r_nextCrown: "അടുത്തത്: ലെവൽ {n}-ൽ {x}", r_welcome: "തിരികെ സ്വാഗതം, {name}! ലെവൽ {n} കാത്തിരിക്കുന്നു.", r_hard: "കാഠിന്യം", r_quit: "നിർത്തുക"
   };
   RX.ta = {
-    modeEscape: "எஸ்கேப் முறை", modeEscapeSub: "கதை, மைண்டைப் பிடித்தல், அறைகள், அட்டைகள், நண்பர்கள்",
+     
     modeReason: "முடிவில்லா தர்க்கம்", modeReasonSub: "தூய தர்க்கப் புதிர்கள். முடிவில்லா நிலைகள், நேரம், கிரீடங்கள்",
     q_order: "குறிப்புகளின்படி மேலிருந்து {p}-வது இடத்தில் யார்?", order_legend: "A > B: A, B-க்கு மேலே · B = A + 2: B, A-வை விட 2 இடம் கீழே",
     q_liar: "😇 எப்போதும் உண்மை சொல்வார், 🤥 எப்போதும் பொய் சொல்வார். எல்லா பொய்யர்களின் எண்களையும் தட்டச்சு செய்யவும் (சிறியது முதலில்). யாருமில்லை என்றால் 0.",
@@ -695,7 +685,7 @@
     r_nextCrown: "அடுத்து: நிலை {n}-இல் {x}", r_welcome: "மீண்டும் வருக, {name}! நிலை {n} காத்திருக்கிறது.", r_hard: "கடினம்", r_quit: "நிறுத்து"
   };
   RX.te = {
-    modeEscape: "ఎస్కేప్ మోడ్", modeEscapeSub: "కథ, మైండ్‌ను పట్టుకోవడం, గదులు, కార్డులు, స్నేహితులు",
+     
     modeReason: "అనంత తర్కం", modeReasonSub: "స్వచ్ఛమైన తర్క పజిల్స్. అంతులేని స్థాయిలు, టైమర్, కిరీటాలు",
     q_order: "సూచనల ప్రకారం పై నుండి {p}వ స్థానంలో ఎవరు?", order_legend: "A > B: A, B కంటే పైన · B = A + 2: B, A కంటే 2 స్థానాలు కింద",
     q_liar: "😇 ఎప్పుడూ నిజం చెబుతారు, 🤥 ఎప్పుడూ అబద్ధం చెబుతారు. అబద్ధాలకోర్ల సంఖ్యలన్నీ టైప్ చేయండి (చిన్నది ముందు). ఎవరూ లేకపోతే 0.",
@@ -714,7 +704,7 @@
     r_nextCrown: "తదుపరి: స్థాయి {n}లో {x}", r_welcome: "మళ్ళీ స్వాగతం, {name}! స్థాయి {n} ఎదురుచూస్తోంది.", r_hard: "కష్టం", r_quit: "ఆపండి"
   };
   RX.kn = {
-    modeEscape: "ಎಸ್ಕೇಪ್ ಮೋಡ್", modeEscapeSub: "ಕಥೆ, ಮೈಂಡ್ ಹಿಡಿಯುವುದು, ಕೋಣೆಗಳು, ಕಾರ್ಡ್‌ಗಳು, ಸ್ನೇಹಿತರು",
+     
     modeReason: "ಅನಂತ ತರ್ಕ", modeReasonSub: "ಶುದ್ಧ ತರ್ಕ ಒಗಟುಗಳು. ಕೊನೆಯಿಲ್ಲದ ಹಂತಗಳು, ಟೈಮರ್, ಕಿರೀಟಗಳು",
     q_order: "ಸುಳಿವುಗಳ ಪ್ರಕಾರ ಮೇಲಿನಿಂದ {p}ನೇ ಸ್ಥಾನದಲ್ಲಿ ಯಾರು?", order_legend: "A > B: A, B ಗಿಂತ ಮೇಲೆ · B = A + 2: B, A ಗಿಂತ 2 ಸ್ಥಾನ ಕೆಳಗೆ",
     q_liar: "😇 ಯಾವಾಗಲೂ ಸತ್ಯ ಹೇಳುತ್ತಾರೆ, 🤥 ಯಾವಾಗಲೂ ಸುಳ್ಳು ಹೇಳುತ್ತಾರೆ. ಎಲ್ಲ ಸುಳ್ಳುಗಾರರ ಸಂಖ್ಯೆಗಳನ್ನು ಟೈಪ್ ಮಾಡಿ (ಚಿಕ್ಕದು ಮೊದಲು). ಯಾರೂ ಇಲ್ಲದಿದ್ದರೆ 0.",

@@ -65,14 +65,15 @@
 
   /* ---------- levels ---------- */
   function levelD(level) { return Math.max(1, level | 0); }   // difficulty rises with every level, forever
-  function typesAt(d) { return G.REASON_TYPES.filter(function (t) { return G.typesFor(d).indexOf(t) >= 0; }); }
+  function typesAt(d) { return G.reasonTypes ? G.reasonTypes(d) : G.REASON_TYPES.filter(function (t) { return G.typesFor(d).indexOf(t) >= 0; }); }
+  function capD(t, d) { return G.capD ? G.capD(t, d) : d; }
   function puzzleFor(seed, level, attempt) {
     var d = levelD(level), ts = typesAt(d);
     var h = hash(seed + ":" + level + ":" + attempt);
     // avoid repeating the previous level's type
     var prevT = level > 1 ? ts[hash(seed + ":" + (level - 1) + ":0") % ts.length] : null;
     var t = ts[h % ts.length]; if (t === prevT && ts.length > 1) t = ts[(h + 1) % ts.length];
-    return "g." + t + "." + d + "." + ((h % 2000000000) + 1);
+    return "g." + t + "." + capD(t, d) + "." + ((h % 2000000000) + 1);
   }
   /* ---------- content mixer: ~45% fun (kadamkatha, riddles, trick, lateral, emoji, rebus, odd-one-out, trivia, mini-cases), rest reasoning ----------
    * The plan is a pure function of (seed, level, language): no category appears more than twice in a row, and the fun share stays in 40-50%.
@@ -96,7 +97,7 @@
   }
   function reasonId(seed, level, attempt, t) {
     var d = levelD(level), h = hash(seed + ":" + level + ":" + attempt);
-    return "g." + t + "." + d + "." + ((h % 2000000000) + 1);
+    return "g." + t + "." + capD(t, d) + "." + ((h % 2000000000) + 1);
   }
   function pickFor(p, lang) {
     var cat = catAt(p.seed, p.level, lang);
@@ -118,6 +119,7 @@
   function timeLimit(id) {
     var pz = P.get(id);
     if (pz.kind === "fun") return (50 + 6 * pz.d) * 1000;
+    if (G.NEW_TYPES && G.NEW_TYPES.indexOf(pz.gtype) >= 0) return (40 + 2 * Math.min(pz.d, 20) + ({ ropes: 10, owner: 12, who: 15, balance: 8, change: 6 }[pz.gtype] || 0)) * 1000;
     var d = pz.d, extra = { grid: 25, liar: 25, lock: 20, syllog: 10, order: 10 }[pz.gtype] || 0;
     return (35 + 6 * Math.min(d, 30) + extra) * 1000;
   }
@@ -175,11 +177,10 @@
     return { badges: badges, streak: p.days.streak };
   }
   function dailyIds(today) {   // the same 5 puzzles for everyone on a date, rising difficulty
-    var h = hash("daily:" + today), out = [], ts = G.REASON_TYPES;
+    var h = hash("daily:" + today), out = [], ts = G.NEW_TYPES || G.REASON_TYPES;
     for (var i = 0; i < DAILY_N; i++) {
       var d = 3 + i * 2 + (h % 3), t = ts[(h + i * 7) % ts.length];
-      if (G.typesFor(d).indexOf(t) < 0) t = "seq";
-      out.push("g." + t + "." + d + "." + ((hash(today + "#" + i) % 2000000000) + 1));
+      out.push("g." + t + "." + capD(t, d) + "." + ((hash(today + "#" + i) % 2000000000) + 1));
     }
     return out;
   }

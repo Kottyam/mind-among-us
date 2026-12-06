@@ -7,6 +7,7 @@
   var node = typeof module === "object" && module.exports;
   var I = node ? require("./i18n.js") : root.MindI18n;
   var G = node ? require("./gen.js") : root.MindGen;
+  if (node) { require("./gen2.js"); require("./strings2.js"); }
   var FUN = node ? [require("./fun_shared.js"), require("./fun_en.js"), require("./fun_ml.js")] : [root.MindFunShared, root.MindFunEn, root.MindFunMl];
   if (node) module.exports = factory(I, G, FUN);
   else root.MindPuzzles = factory(I, G, FUN);
@@ -484,11 +485,13 @@
   function optionLabels(p, lang) {
     if (p.kind === "concept") return p.t[lang].slice(1);
     if (p.kind === "fun") return p.t[lang].slice(1, 5);
-    return p.opts.map(function (o) { return typeof o === "string" && o.charAt(0) === "@" ? I.t(lang, o.slice(1)) : o; });
+    return p.opts.map(function (o) { return typeof o === "string" && o.charAt(0) === "@" ? I.t(lang, o.slice(1)) : fillTemplates(o, lang); });
   }
-  function fillTemplates(body, lang) {   // generator bodies may contain {{key|a|b}} sentence templates
-    return String(body || "").replace(/\{\{(\w+)\|([^|}]*)\|([^}]*)\}\}/g, function (_, k, a, b) { return I.t(lang, k, { a: a, b: b }); });
+  function fillTemplates(body, lang) {   // generator text may contain [[key]] word tokens and {{key|a|b}} sentence templates
+    return String(body == null ? "" : body).replace(/\[\[(\w+)\]\]/g, function (_, k) { return I.t(lang, k); })
+      .replace(/\{\{(\w+)\|([^|}]*)\|([^}]*)\}\}/g, function (_, k, a, b) { return I.t(lang, k, { a: a, b: b }); });
   }
+  function tFill(lang, spec) { return spec ? fillTemplates(I.t(lang, spec[0], spec[1] || {}), lang) : ""; }
 
   function shuffleIdx(n, rnd) {
     var a = []; for (var i = 0; i < n; i++) a.push(i);
@@ -516,7 +519,7 @@
       if (p.q === "q_oddword") v.q = t(lang, "q_oddword");
       else if (p.q === "q_opposite") v.q = t(lang, "q_opposite", { w: p.t[lang][0] });
       else v.q = p.t[lang][0];
-    } else v.q = t(lang, p.q, p.qv);
+    } else v.q = fillTemplates(t(lang, p.q, p.qv), lang);
     v.note = p.note ? t(lang, p.note) : "";
     v.gtype = p.gtype || null;
     if (p.type === "choice") {
@@ -657,6 +660,7 @@
     var p = get(id); lang = lang || "en";
     if (!isGen(id) && !availableIn(id, lang)) lang = (p.langs && p.langs[0]) || "en";
     var t = p.tip || {}, k = t.k, q = p.q;
+    if (k === "v") return pack(tFill(lang, t.h), tFill(lang, t.m), tFill(lang, t.e));
     if (!k && CNT_META[p.id]) { t = CNT_META[p.id]; k = t.k; }
 
     if (p.kind === "concept" && typeof RIDDLE_CUES !== "undefined" && RIDDLE_CUES[p.id]) {
@@ -767,7 +771,7 @@
 
   return {
     LANG_CODES: LANG_CODES, ids: ALL_IDS, get: get, idsForLang: idsForLang, availableIn: availableIn,
-    view: view, makePerm: makePerm, answerOf: answerOf, check: check, wrongOf: wrongOf, displayVal: displayVal,
+    view: view, fill: fillTemplates, makePerm: makePerm, answerOf: answerOf, check: check, wrongOf: wrongOf, displayVal: displayVal,
     firstTile: firstTile, counts: counts, isGen: isGen, handFor: handFor, GEN: G, clues: clues,
     FUN_CATS: FUN_CATS, funIds: funIds, funCats: funCats, reveal: reveal,
     difficulty: function (id) { return get(id).d; }, cat: function (id) { return get(id).cat; }, type: function (id) { return get(id).type; },

@@ -2,7 +2,7 @@
  * Uses window.MindUI from game.js. Profile is device-local (localStorage "mau_det_v1"). */
 (function () {
   "use strict";
-  var C = window.MindCase, N = window.MindNet, P = window.MindPuzzles, G = window.MindGen, V = C.V;
+  var C = window.MindCase, N = window.MindNet, G = window.MindGen, V = C.V, DV = window.MindDetViews;
   var U = function () { return window.MindUI; };
   var T = function (k, v) { return U().T(k, v); };
   var esc = function (s) { return U().esc(s); };
@@ -11,10 +11,10 @@
 
   /* ---------- profile ---------- */
   function freshProfile() {
-    return { v: 1, base: Math.random().toString(36).slice(2, 9), caseNo: 1, points: 0, solved: 0, failed: 0, fps: [], archive: [], best: 0, tasksSum: 0, cur: null };
+    return { v: 1, base: Math.random().toString(36).slice(2, 9), caseNo: 1, points: 0, solved: 0, failed: 0, fps: [], archive: [], best: 0, tasksSum: 0, cur: null, recent: [] };
   }
   function load() {
-    try { var p = JSON.parse(U().lsGet(KEY) || "null"); if (p && p.v === 1 && p.base) return p; } catch (e) { /* ignore */ }
+    try { var p = JSON.parse(U().lsGet(KEY) || "null"); if (p && p.v === 1 && p.base) { if (p.cur && !p.cur.v2) p.cur = null; p.recent = p.recent || []; return p; } } catch (e) { /* ignore */ }
     return freshProfile();
   }
   var prof = null;
@@ -26,9 +26,10 @@
   function getCase(seed, level) { var k = seed + "/" + level; if (cache.key !== k) cache = { key: k, c: C.generate(seed, level) }; return cache.c; }
 
   function newCur() {
-    var level = C.levelFor(prof.solved), c = C.nextCase({ base: prof.base, caseNo: prof.caseNo, fps: prof.fps }, level);
+    var level = C.levelFor(prof.solved), c = C.nextCase({ base: prof.base, caseNo: prof.caseNo, fps: prof.fps, recent: prof.recent }, level);
     cache = { key: c.seed + "/" + level, c: c };
-    prof.cur = { seed: c.seed, level: level, no: prof.caseNo, elapsed: 0, pen: 0, done: {}, heard: {}, hints: 0, wrong: 0, marks: {}, found: {}, cctv: [], status: "brief", result: null };
+    prof.recent.push(C.recentEntry(c)); if (prof.recent.length > 6) prof.recent.splice(0, prof.recent.length - 6);
+    prof.cur = { v2: 1, step: {}, seed: c.seed, level: level, no: prof.caseNo, elapsed: 0, pen: 0, done: {}, heard: {}, hints: 0, wrong: 0, marks: {}, found: {}, cctv: [], status: "brief", result: null };
     save();
   }
 
@@ -37,7 +38,7 @@
   function ctx() {
     if (inTeam()) {
       var lb = d.mp.lobby, c = getCase(lb.seed, lb.level), st = N.reduce(d.mp.log, c.killer, MAX_WRONG);
-      var loc = d.loc[lb.seed] || (d.loc[lb.seed] = { heard: {}, found: {}, cctv: [], hints: 0 });
+      var loc = d.loc[lb.seed] || (d.loc[lb.seed] = { heard: {}, found: {}, cctv: [], hints: 0, step: {} });
       return { team: true, c: c, done: st.done, by: st.by, marks: st.marks, wrong: st.wrong, tamper: st.tamper, result: st.result, loc: loc,
         left: c.minutes * 60000 - (Date.now() - lb.startedAt), isAcc: lb.accUid === d.mp.uid, st: st };
     }
@@ -59,36 +60,6 @@
       '<path d="M10 54c2-11 9-15 17-15s15 4 17 15z" fill="hsl(' + h + ',35%,38%)"/><circle cx="27" cy="26" r="11" fill="#c99a72"/>' + hair +
       '<circle cx="22.5" cy="27" r="1.3" fill="#1a1010"/><circle cx="31.5" cy="27" r="1.3" fill="#1a1010"/></svg>';
   }
-  function printSVG(type, size, smudge, rot) {
-    size = size || 80;
-    var s = '<svg class="fp' + (smudge ? " smudge" : "") + '" width="' + size + '" height="' + size + '" viewBox="0 0 100 100" aria-hidden="true"><g transform="rotate(' + (rot || 0) + ' 50 50)" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">';
-    var i;
-    if (type === 0) for (i = 0; i < 7; i++) { var r = 6 + i * 5.5; s += '<path d="M' + (50 - r) + ' 92 L' + (50 - r) + " 48 A" + r + " " + r + " 0 0 1 " + (50 + r) + " 48 L" + (50 + r) + ' 92"/>'; }
-    else if (type === 1) for (i = 0; i < 7; i++) s += '<ellipse cx="50" cy="50" rx="' + (5 + i * 6) + '" ry="' + (6 + i * 6.4) + '"/>';
-    else for (i = 0; i < 8; i++) { var y = 30 + i * 8; s += '<path d="M8 ' + (y + 14) + " Q50 " + (y - 16) + " 92 " + (y + 14) + '"/>'; }
-    s += "</g>";
-    if (smudge) s += '<rect x="0" y="0" width="100" height="100" fill="url(#smg)"/>';
-    return s + "</svg>";
-  }
-  function rulerSVG(cm) {
-    var W = 320, H = 92, x0 = 12, k = 9; // 9px per cm, 0..32
-    var s = '<svg class="ruler" viewBox="0 0 ' + W + " " + H + '" width="100%" aria-hidden="true">';
-    var len = cm * k;
-    s += '<path d="M' + x0 + ' 30 C' + (x0 + len * 0.05) + " 10 " + (x0 + len * 0.42) + " 12 " + (x0 + len * 0.55) + " 20 C" + (x0 + len * 0.7) + " 26 " + (x0 + len * 0.82) + " 8 " + (x0 + len) + " 22 C" +
-      (x0 + len * 1.01) + " 36 " + (x0 + len * 0.8) + " 44 " + (x0 + len * 0.6) + " 38 C" + (x0 + len * 0.42) + " 34 " + (x0 + len * 0.2) + " 48 " + x0 + ' 30Z" class="foot"/>';
-    s += '<line x1="' + (x0 + len) + '" y1="4" x2="' + (x0 + len) + '" y2="58" class="mark"/>';
-    s += '<rect x="2" y="56" width="' + (W - 4) + '" height="34" rx="3" class="rul"/>';
-    for (var i = 0; i <= 33; i++) {
-      var x = x0 + i * k, big = i % 5 === 0;
-      s += '<line x1="' + x + '" y1="56" x2="' + x + '" y2="' + (big ? 72 : 64) + '" class="tick"/>';
-      if (big) s += '<text x="' + x + '" y="85" class="num">' + i + "</text>";
-    }
-    return s + "</svg>";
-  }
-  function thermoSVG(temp) {
-    var f = Math.max(0, Math.min(1, (temp - 20) / 20)), h = 70 * f;
-    return '<svg class="thermo" width="44" height="110" viewBox="0 0 44 110" aria-hidden="true"><rect x="16" y="6" width="12" height="80" rx="6" class="tb"/><rect x="19" y="' + (82 - h) + '" width="6" height="' + h + '" class="tf"/><circle cx="22" cy="94" r="11" class="tbulb"/></svg>';
-  }
   function badgeSVG(idx, stars) {
     var cols = ["#8a7a66", "#9fb3c8", "#c9a66b", "#d6b04c", "#e0c060", "#f0d070"];
     var st = ""; for (var i = 0; i < Math.min(stars, 5); i++) st += '<text x="' + (50 - (Math.min(stars, 5) - 1) * 9 + i * 18) + '" y="72" class="bstar">★</text>';
@@ -98,6 +69,9 @@
 
   /* ---------- screens ---------- */
   function rankName(i) { return T("dc_rk" + i); }
+  function taskTitle(c, t) { return t === "lab" ? T(c.ct === "murder" ? "dc_t_lab_mur" : "dc_t_lab") : t === "cctv" && c.gap ? T("dc_t_cctv_gap") : T("dc_t_" + t); }
+  function taskDesc(c, t) { return t === "lab" ? T(c.ct === "murder" ? "dc_d_lab_mur" : "dc_d_lab") : t === "cctv" && c.gap ? T("dc_d_cctv_gap") : T("dc_d_" + t); }
+  function kd(c) { return C.ctKind(c); }
   function timerText(x) { return "⏱ " + U().fmtClock(Math.max(0, x.left)); }
   function top(x, title, sub) {
     return '<header class="d-top"><button class="icon-btn" data-act="d_hub" aria-label="back">←</button><div class="d-ttl"><b>' + esc(title) + "</b><small>" + esc(sub || "") + "</small></div>" +
@@ -121,24 +95,32 @@
     return h;
   }
   function recordsTable(c, x) {
-    return '<div class="records"><table><thead><tr><th></th><th>' + esc(T("dc_shoe")) + "</th><th>" + esc(T("dc_hand")) + "</th><th>" + esc(T("dc_printT")) + "</th></tr></thead><tbody>" +
+    if (!c.rec.length) return "";
+    var L = lang();
+    return '<div class="records"><table><thead><tr><th></th>' + c.rec.map(function (t) { return "<th>" + esc(T("dc_rec_" + t)) + "</th>"; }).join("") + "</tr></thead><tbody>" +
       c.sus.map(function (s, i) {
-        return '<tr class="' + (x && x.marks[i] ? "crossed" : "") + '"><td>' + esc(C.nameOf(c, i, lang())) + "</td><td>" + s.shoe + "</td><td>" + esc(T(s.hand ? "dc_left" : "dc_right")) + "</td><td>" + esc(T("dc_pr" + s.print)) + "</td></tr>";
+        return '<tr class="' + (x && x.marks[i] ? "crossed" : "") + '"><td>' + esc(C.nameOf(c, i, L)) + "</td>" + c.rec.map(function (t) { return "<td>" + DV.traitCell(t, s.tr[t], L, T) + "</td>"; }).join("") + "</tr>";
       }).join("") + "</tbody></table></div>";
   }
+  var STYLE_IC = ["📰", "📞", "📝", "✉️"];
   function brief(x) {
-    var c = x.c, L = lang();
+    var c = x.c, L = lang(), k = kd(c);
+    var vars = { v: C.nameOf(c, "v", L), set: C.settingOf(c, L), loc: C.locOf(c, c.moved ? c.foundAt : c.crime, L), t: C.timeOf(c.found, L, T), item: C.stolenOf(c.stolen, L) };
     var h = '<section class="screen det-brief">' + top(null, T("dc_case", { n: x.team ? d.mp.code : prof.cur.no }), T("dc_level", { n: c.level }));
-    h += '<div class="case-file file"><div class="stamp">' + esc(T("dc_brief")) + '</div><div class="victim"><div class="polaroid">' + avatar(c, "v", 70) + "<span>✝</span></div><div>" +
-      "<p><small>" + esc(T("dc_victim")) + "</small><b>" + esc(C.nameOf(c, "v", L)) + "</b> <i>(" + esc(C.vroleOf(c, L)) + ")</i></p>" +
+    h += '<div class="case-file file style' + c.style + '"><div class="stamp">' + STYLE_IC[c.style] + " " + esc(T("dc_style" + c.style)) + "</div>";
+    h += '<p class="lead">' + esc(T("dc_lead_" + c.ct, vars)) + "</p>";
+    h += '<p class="arch-line">' + esc(T("dc_ar_" + c.arch, vars)) + "</p>";
+    h += '<div class="victim"><div class="polaroid">' + avatar(c, "v", 70) + "<span>" + (c.ct === "murder" ? "✝" : c.ct === "theft" ? "💼" : "❓") + "</span></div><div>" +
+      "<p><small>" + esc(T("dc_victim_" + c.ct)) + "</small><b>" + esc(C.nameOf(c, "v", L)) + "</b> <i>(" + esc(C.vroleOf(c, L)) + ")</i></p>" +
       "<p><small>" + esc(T("dc_scene")) + "</small>" + V.SETTINGS[c.setting].ic + " " + esc(C.settingOf(c, L)) + "</p>" +
-      "<p><small>" + esc(T("dc_crimeRoom")) + "</small><b>" + esc(C.placeOf(c, c.crime, L)) + "</b></p>" +
-      "<p><small>" + esc(T("dc_found")) + "</small>" + esc(C.timeOf(c.found, L, T)) + "</p></div></div>" +
-      '<ul class="brief-rules"><li>' + esc(T("dc_r1")) + "</li><li>" + esc(T("dc_r2")) + "</li>" + (c.accRule ? '<li class="warn">' + esc(T("dc_rAcc")) + "</li>" : "") +
-      (c.level >= 3 ? '<li class="warn">' + esc(T("dc_rFrame")) + "</li>" : "") + "</ul></div>";
+      "<p><small>" + esc(T(c.moved ? "dc_foundAt" : "dc_crimeRoom")) + "</small><b>" + esc(C.placeOf(c, c.moved ? c.foundAt : c.crime, L)) + "</b></p>" +
+      (c.ct === "theft" ? "<p><small>" + esc(T("dc_stolenL")) + "</small>" + esc(C.stolenOf(c.stolen, L)) + "</p>" : "") +
+      "<p><small>" + esc(T("dc_found_" + k)) + "</small>" + esc(C.timeOf(c.found, L, T)) + "</p></div></div>" +
+      '<ul class="brief-rules"><li>' + esc(T("dc_r1c")) + "</li>" + (c.forensic ? '<li>' + esc(T("dc_rForensic")) + "</li>" : "<li>" + esc(T("dc_r2_" + k)) + "</li>") +
+      (c.accRule ? '<li class="warn">' + esc(T("dc_rAcc")) + "</li>" : "") + (c.level >= 3 ? '<li class="warn">' + esc(T("dc_rFrame")) + "</li>" : "") + "</ul></div>";
     h += "<h3>" + esc(T("dc_suspects")) + '</h3><div class="sus-cards">' + c.sus.map(function (s, i) {
       return '<div class="sus-card">' + avatar(c, i, 46) + "<b>" + esc(C.nameOf(c, i, L)) + "</b><small>" + esc(C.roleOf(c, i, L)) + "</small></div>";
-    }).join("") + "</div><h3>" + esc(T("dc_records")) + "</h3>" + recordsTable(c, null);
+    }).join("") + "</div>" + (c.rec.length ? "<h3>" + esc(T("dc_records")) + "</h3>" + recordsTable(c, null) : "");
     h += '<button class="btn primary big" data-act="d_start" id="dStart">🔦 ' + esc(T("dc_start")) + "</button></section>";
     return h;
   }
@@ -150,50 +132,45 @@
   }
   function hub(x) {
     var c = x.c, nDone = c.tasks.filter(function (t) { return x.done[t]; }).length;
-    var h = '<section class="screen det-hub">' + top(x, T("dc_case", { n: x.team ? d.mp.code : prof.cur.no }), V.SETTINGS[c.setting].ic + " " + C.placeOf(c, c.crime, lang()) + " · " + T("dc_level", { n: c.level }));
+    var h = '<section class="screen det-hub">' + top(x, T("dc_case", { n: x.team ? d.mp.code : prof.cur.no }), V.SETTINGS[c.setting].ic + " " + C.placeOf(c, c.moved ? c.foundAt : c.crime, lang()) + (c.moved ? " ?" : "") + " · " + T("dc_level", { n: c.level }));
     if (x.left <= 0) h += '<p class="banner bad">⏰ ' + esc(T("dc_timeUp")) + "</p>";
     h += '<p class="muted small">' + esc(T("dc_markHelp")) + "</p>" + susStrip(x);
     h += '<h3>' + esc(T("dc_tasks")) + ' <small>' + nDone + "/" + c.tasks.length + '</small></h3><div class="task-grid">' + c.tasks.map(function (t) {
       var done = !!x.done[t], av = available(x, t);
       return '<button class="task-card' + (done ? " done" : "") + (av ? "" : " locked") + '" data-act="d_task" data-v="' + t + '"' + (av && x.left > 0 || done ? "" : " disabled") + ">" +
-        '<span class="ti">' + C.TASK_IC[t] + "</span><b>" + esc(T("dc_t_" + t)) + "</b><small>" + esc(done ? "✔ " + T("dc_done") + (x.by[t] ? " · " + x.by[t] : "") : av ? T("dc_d_" + t) : "🔒 " + T("dc_locked")) + "</small></button>";
+        '<span class="ti">' + C.taskIc(c, t) + "</span><b>" + esc(taskTitle(c, t)) + "</b><small>" + esc(done ? "✔ " + T("dc_done") + (x.by[t] ? " · " + x.by[t] : "") : av ? taskDesc(c, t) : "🔒 " + T("dc_locked")) + "</small></button>";
     }).join("") + "</div>";
     h += '<div class="d-actions"><button class="btn" data-act="d_board">📋 ' + esc(T("dc_board")) + '</button><button class="btn primary" data-act="d_accuse" id="dAccuse">⚖️ ' + esc(T("dc_accuse")) + "</button></div>";
     h += '<p class="muted small center">💡 ' + esc(T("dc_hintTok", { n: hintsLeft(x) })) + (x.team ? "" : " · " + esc(T("dc_left2", { n: MAX_WRONG - x.wrong }))) + "</p>";
     if (x.team && x.isAcc) h += '<div class="acc-bar">🎭 ' + esc(T("dm_accRole")) + (d.loc[d.mp.lobby.seed].tampered ? "" : ' <span class="row gap">' + c.tasks.filter(function (t) { return x.done[t]; }).map(function (t) {
-      return '<button class="chip" data-act="d_tamper" data-v="' + t + '">' + C.TASK_IC[t] + " " + esc(T("dm_tamper")) + "</button>";
+      return '<button class="chip" data-act="d_tamper" data-v="' + t + '">' + C.taskIc(c, t) + " " + esc(T("dm_tamper")) + "</button>";
     }).join("") + "</span>") + "</div>";
     h += "</section>";
     if (x.team) h += U().emojiBar("float");
     return h;
   }
   function taskHead(x, t) {
-    return '<div class="pz-card task-pz" id="pzcard"><div class="pz-head"><span class="cat">' + C.TASK_IC[t] + " " + esc(T("dc_t_" + t)) + "</span>" +
+    return '<div class="pz-card task-pz" id="pzcard"><div class="pz-head"><span class="cat">' + C.taskIc(x.c, t) + " " + esc(taskTitle(x.c, t)) + "</span>" +
       (t !== "talk" ? '<button class="chip" data-act="d_hint"' + (hintsLeft(x) ? "" : " disabled") + ">💡 " + esc(T("dc_hint")) + " (" + hintsLeft(x) + ")</button>" : "") + "</div>";
   }
-  function optButtons(opts) {
-    return '<div class="choices list">' + opts.map(function (o) { return '<button class="btn choice" data-act="d_ans" data-v="' + esc(o.v) + '">' + o.html + "</button>"; }).join("") + "</div>";
+  function optButtons(opts, grid) {
+    return '<div class="choices ' + (grid ? "dgrid" : "list") + '">' + opts.map(function (o) { return '<button class="btn choice" data-act="d_ans" data-v="' + esc(o.v) + '">' + o.html + "</button>"; }).join("") + "</div>";
   }
+  function stepIdx(x, t) { x.loc.step = x.loc.step || {}; return x.loc.step[t] || 0; }
   function taskView(x) {
-    var c = x.c, t = d.task, L = lang(), pz = c.pz, loc = x.loc, h = '<section class="screen det-task">' + top(x, T("dc_t_" + t), T("dc_case", { n: x.team ? d.mp.code : prof.cur.no })) + taskHead(x, t);
-    if (t === "scene") {
+    var c = x.c, t = d.task, L = lang(), pz = c.pz, loc = x.loc, h = '<section class="screen det-task">' + top(x, taskTitle(c, t), T("dc_case", { n: x.team ? d.mp.code : prof.cur.no })) + taskHead(x, t);
+    if (pz[t] && pz[t].steps) {
+      var steps = pz[t].steps, si = Math.min(stepIdx(x, t), steps.length - 1), sv = DV.step(c, steps[si], L, T);
+      if (steps.length > 1) h += '<div class="steps">' + steps.map(function (s2, i) { return '<i class="' + (i < si ? "ok" : i === si ? "on" : "") + '">' + (i < si ? "✓" : i + 1) + "</i>"; }).join("") + "</div>";
+      h += '<p class="q">' + esc(sv.q) + "</p>" + sv.body + optButtons(sv.opts, sv.grid);
+    } else if (t === "scene") {
       var nf = pz.scene.cells.filter(function (cl, i) { return cl.clue && loc.found[i]; }).length;
       h += '<p class="q">' + esc(T("dc_q_scene", { n: pz.scene.n })) + ' <b class="found-n">' + esc(T("dc_q_found", { a: nf, b: pz.scene.n })) + '</b></p><div class="scene-grid">' + pz.scene.cells.map(function (cl, i) {
         return '<button class="cell' + (loc.found[i] ? " found" : "") + '" data-act="d_cell" data-v="' + i + '" style="transform:rotate(' + cl.rot + "deg);opacity:" + (loc.found[i] ? 1 : cl.op.toFixed(2)) + ";font-size:" + (cl.sz * 1.6).toFixed(2) + 'em">' + cl.e + "</button>";
       }).join("") + "</div>";
-    } else if (t === "autopsy") {
-      h += '<div class="autopsy">' + thermoSVG(pz.autopsy.temp) + '<p class="q">' + esc(T("dc_q_autopsy", { t: C.timeOf(pz.autopsy.at, L, T), temp: pz.autopsy.temp, rate: pz.autopsy.rate })) + "</p></div>";
-      h += optButtons(c.slots.map(function (m, i) { return { v: i, html: "🕰️ " + esc(C.timeOf(m, L, T)) }; }));
-    } else if (t === "foot") {
-      h += '<p class="q">' + esc(T("dc_q_foot")) + "</p>" + rulerSVG(pz.foot.cm) + '<div class="chart"><b>' + esc(T("dc_q_chart")) + "</b>" +
-        [5, 6, 7, 8, 9, 10, 11].map(function (s) { return "<span>" + (s + 18) + " cm → " + s + "</span>"; }).join("") + "</div>";
-      h += optButtons(pz.foot.opts.map(function (s) { return { v: s, html: "👟 " + esc(T("dc_q_size", { s: s })) }; }));
-    } else if (t === "print") {
-      h += '<p class="q">' + esc(T("dc_q_print")) + '</p><div class="print-big">' + printSVG(c.sus[c.killer].print, 130, true, pz.print.rot) + "</div>";
-      h += '<div class="choices">' + [0, 1, 2].map(function (p) { return '<button class="btn choice print-opt" data-act="d_ans" data-v="' + p + '">' + printSVG(p, 56) + "<span>" + esc(T("dc_pr" + p)) + "</span></button>"; }).join("") + "</div>";
     } else if (t === "cctv") {
       var logs = c.facts.cctv;
-      h += '<p class="q">' + esc(T("dc_q_cctv")) + '</p><ol class="cctv-done">' + loc.cctv.map(function (i) { return "<li>📹 " + esc(C.factText(c, logs[i], L, T)) + "</li>"; }).join("") + "</ol>";
+      h += '<p class="q">' + esc(T(c.gap ? "dc_q_cctv_gap" : "dc_q_cctv")) + '</p><ol class="cctv-done">' + loc.cctv.map(function (i) { return "<li>" + (c.gap ? "🪪 " : "📹 ") + esc(C.factText(c, logs[i], L, T)) + "</li>"; }).join("") + "</ol>";
       h += '<div class="cctv-grid">' + pz.cctv.order.filter(function (i) { return loc.cctv.indexOf(i) < 0; }).map(function (i) {
         var m = logs[i].min;
         return '<button class="cctv-card" data-act="d_log" data-v="' + i + '">' + G.clockSVG(Math.floor(m / 60), m % 60, 64) + "<span>" + esc(C.placeOf(c, logs[i].place, L)) + "</span><small>???</small></button>";
@@ -207,14 +184,6 @@
     } else if (t === "cross") {
       h += '<p class="q">' + esc(T("dc_q_cross")) + '</p><p class="keylog">🔑 ' + esc(C.factText(c, c.facts.cross[0], L, T)) + "</p>";
       h += optButtons(pz.cross.opts.map(function (f, i) { return { v: i, html: esc(C.factText(c, f, L, T)) }; }));
-    } else if (t === "phone") {
-      var v = P.view(pz.phone.id, L);
-      h += '<div class="phone"><div class="phone-scr"><p class="q">' + esc(T("dc_q_phone")) + "</p><p>" + esc(v.q) + '</p><div class="pz-body">' + v.body + "</div></div>" + U().keypadHTML(d.input) + "</div>";
-    } else if (t === "money") {
-      h += '<p class="q">' + esc(T("dc_q_money")) + '</p><table class="ledger">' + pz.money.rows.map(function (r) {
-        return "<tr><td>" + esc(C.nameOf(c, r.s, L)) + "</td><td>" + r.items.map(function (a) { return '<span class="' + (a < 0 ? "neg" : "pos") + '">' + C.money(a) + "</span>"; }).join(" ") + "</td></tr>";
-      }).join("") + '</table><p class="muted small">+ ' + esc(T("dc_borrow")) + " · − " + esc(T("dc_repay")) + "</p>";
-      h += optButtons(c.sus.map(function (s, i) { return { v: i, html: esc(C.nameOf(c, i, L)) }; }));
     }
     h += "</div></section>";
     if (x.team) h += U().emojiBar("float");
@@ -227,8 +196,8 @@
     c.tasks.forEach(function (t) {
       if (!x.done[t]) return;
       any = true;
-      h += '<div class="fact-grp"><b>' + C.TASK_IC[t] + " " + esc(T("dc_t_" + t)) + "</b>";
-      if (factsHidden(x, t)) h += '<p class="tampered">🎭 ' + esc(T("dm_tampered", { task: T("dc_t_" + t) })) + "</p>";
+      h += '<div class="fact-grp"><b>' + C.taskIc(c, t) + " " + esc(taskTitle(c, t)) + "</b>";
+      if (factsHidden(x, t)) h += '<p class="tampered">🎭 ' + esc(T("dm_tampered", { task: taskTitle(c, t) })) + "</p>";
       else h += "<ul>" + c.facts[t].map(function (f) { return '<li class="f-' + f.k + '">' + esc(C.factText(c, f, L, T)) + "</li>"; }).join("") + "</ul>";
       h += "</div>";
     });
@@ -241,7 +210,7 @@
     h += "<h3>" + esc(T("dc_who")) + '</h3><div class="pick-row">' + c.sus.map(function (su, i) {
       return '<button class="pick sus' + (s.who === i ? " on" : "") + (x.marks[i] ? " crossed" : "") + '" data-act="d_pick" data-k="who" data-v="' + i + '">' + avatar(c, i, 40) + "<span>" + esc(C.nameOf(c, i, L)) + "</span></button>";
     }).join("") + "</div>";
-    h += "<h3>" + esc(T("dc_how")) + '</h3><div class="pick-row">' + c.opts.weapons.map(function (w) {
+    h += "<h3>" + esc(T("dc_how_" + kd(c))) + '</h3><div class="pick-row">' + c.opts.weapons.map(function (w) {
       return '<button class="pick' + (s.how === w ? " on" : "") + '" data-act="d_pick" data-k="how" data-v="' + w + '">' + esc(C.weaponOf(w, L)) + "</button>";
     }).join("") + "</div>";
     h += "<h3>" + esc(T("dc_why")) + '</h3><div class="pick-row">' + c.opts.motives.map(function (m) {
@@ -259,9 +228,9 @@
   function revealView(x, res) {
     var c = x.c, L = lang(), k = c.killer;
     var h = '<section class="screen det-reveal"><div class="reveal-stamp ' + (res.ok ? "ok" : "bad") + '">' + esc(T(res.ok ? "dc_solvedT" : "dc_failedT")) + "</div>";
-    h += '<div class="killer-card">' + avatar(c, k, 80) + "<b>" + esc(T("dc_killerWas", { name: C.nameOf(c, k, L) })) + "</b><small>" + esc(C.roleOf(c, k, L)) + "</small></div>";
+    h += '<div class="killer-card">' + avatar(c, k, 80) + "<b>" + esc(T("dc_culpritWas_" + kd(c), { name: C.nameOf(c, k, L) })) + "</b><small>" + esc(C.roleOf(c, k, L)) + "</small></div>";
     h += '<ul class="verdict"><li>' + esc(T("dc_who")) + " " + esc(T(res.ok ? "dc_ok" : "dc_bad")) + "</li>" +
-      "<li>" + esc(T("dc_how")) + " " + esc(T(res.how ? "dc_ok" : "dc_bad")) + " — " + esc(C.weaponOf(c.weapon, L)) + "</li>" +
+      "<li>" + esc(T("dc_how_" + kd(c))) + " " + esc(T(res.how ? "dc_ok" : "dc_bad")) + " — " + esc(C.weaponOf(c.weapon, L)) + "</li>" +
       "<li>" + esc(T("dc_why")) + " " + esc(T(res.why ? "dc_ok" : "dc_bad")) + " — " + esc(C.motiveOf(c.sus[k].motive, L)) + "</li></ul>";
     if (res.pts != null) h += '<p class="pts-big">' + esc(T("dc_earned", { n: res.pts })) + "</p>";
     if (res.rankUp != null) h += '<p class="banner ok">🎖️ ' + esc(T("dc_rankUp", { rank: rankName(res.rankUp) })) + "</p>";
@@ -279,12 +248,12 @@
     if (!prof.archive.length) h += '<p class="muted center">' + esc(T("dc_noArchive")) + "</p>";
     h += '<div class="arch-list">' + prof.archive.map(function (a, i) {
       var c; try { c = getCaseQuiet(a.seed, a.level); } catch (e) { c = null; }
-      return '<button class="arch-row ' + (a.ok ? "ok" : "bad") + '" data-act="d_arch" data-v="' + i + '"><b>#' + a.n + "</b><span>" + (c ? V.SETTINGS[c.setting].ic + " " + esc(C.nameOf(c, "v", L)) + " · " + esc(C.settingOf(c, L)) : "") +
+      return '<button class="arch-row ' + (a.ok ? "ok" : "bad") + '" data-act="d_arch" data-v="' + i + '"><b>#' + a.n + "</b><span>" + (c ? (c.v === 2 ? { murder: "🔪", theft: "💼", kidnap: "🚐", missing: "❓" }[c.ct] + " " : "") + V.SETTINGS[c.setting].ic + " " + esc(C.nameOf(c, "v", L)) + " · " + esc(C.settingOf(c, L)) : "") +
         "</span><small>" + (a.ok ? "✔" : "✘") + " " + a.pts + " · " + esc(T("dc_level", { n: a.level })) + "</small></button>";
     }).join("") + "</div></section>";
     if (d.modal === "arch") {
       var a2 = prof.archive[d.archIdx], c2 = getCaseQuiet(a2.seed, a2.level);
-      h += U().modalWrap("<h2>#" + a2.n + " · " + esc(T(a2.ok ? "dc_solvedT" : "dc_failedT")) + "</h2><p><b>" + esc(T("dc_killerWas", { name: C.nameOf(c2, c2.killer, L) })) + "</b></p>" +
+      h += U().modalWrap("<h2>#" + a2.n + " · " + esc(T(a2.ok ? "dc_solvedT" : "dc_failedT")) + "</h2><p><b>" + esc(T(c2.v === 2 ? "dc_culpritWas_" + kd(c2) : "dc_killerWas", { name: C.nameOf(c2, c2.killer, L) })) + "</b></p>" +
         C.narrative(c2, L, T).map(function (s) { return "<p>" + esc(s) + "</p>"; }).join("") + '<button class="btn primary" data-act="d_closeModal">' + esc(T("dc_close")) + "</button>");
     }
     return h;
@@ -367,13 +336,14 @@
     U().sfx("bad"); d.shake = true; U().render();
   }
   function answer(v) {
-    var x = ctx(), c = x.c, t = d.task, ok = false;
-    if (t === "autopsy") ok = +v === c.K;
-    else if (t === "foot") ok = +v === c.sus[c.killer].shoe;
-    else if (t === "print") ok = +v === c.sus[c.killer].print;
-    else if (t === "cross") ok = c.pz.cross.opts[+v] && c.pz.cross.opts[+v].s === c.crossLiar && c.pz.cross.opts[+v].slot === c.K;
-    else if (t === "money") ok = +v === c.pz.money.ans;
-    if (ok) complete(t); else wrong(15);
+    var x = ctx(), c = x.c, t = d.task;
+    if (t === "cross") { var f = c.pz.cross.opts[+v]; if (f && f.s === c.crossLiar && f.slot === c.K) complete(t); else wrong(15); return; }
+    var pz = c.pz[t]; if (!pz || !pz.steps) return;
+    var si = stepIdx(x, t), st = pz.steps[si];
+    if (!st || +v !== st.ans) { wrong(10); return; }
+    if (si + 1 >= pz.steps.length) { complete(t); return; }
+    x.loc.step[t] = si + 1; if (!x.team) save();
+    U().sfx("pin"); U().toast("✔ " + T("dc_stepOk"), "ok"); U().render();
   }
   function finishSolo(ok, how, why) {
     var x = ctx(), c = x.c, cur = prof.cur, used = c.tasks.filter(function (t) { return cur.done[t]; }).length;
@@ -416,8 +386,8 @@
       emoji: function (p) { U().showEmoji(p, p.uid === m.uid); },
       event: function (e) {
         var c = m.lobby && m.lobby.started ? getCase(m.lobby.seed, m.lobby.level) : null;
-        if (e.type === "solve" && c) { U().toast(C.TASK_IC[e.task] + " " + T("dm_solvedBy", { name: e.name, task: T("dc_t_" + e.task) }), "ok"); U().sfx("pin"); if (d.task === e.task) { d.view = "hub"; d.task = null; } }
-        else if (e.type === "tamper") { U().toast("🎭 " + T("dm_tampered", { task: T("dc_t_" + e.task) }), "bad"); U().sfx("glitch"); }
+        if (e.type === "solve" && c) { U().toast(C.taskIc(c, e.task) + " " + T("dm_solvedBy", { name: e.name, task: taskTitle(c, e.task) }), "ok"); U().sfx("pin"); if (d.task === e.task) { d.view = "hub"; d.task = null; } }
+        else if (e.type === "tamper" && c) { U().toast("🎭 " + T("dm_tampered", { task: taskTitle(c, e.task) }), "bad"); U().sfx("glitch"); }
         else if (e.type === "accuse" && c && e.who !== c.killer) { U().toast(T("dm_wrongBy", { name: e.name }), "bad"); U().sfx("bad"); }
       }
     } });
@@ -485,13 +455,6 @@
         if (x.c.sus.every(function (s, i) { return x.loc.heard[i]; })) { U().render(); setTimeout(function () { var y = ctx(); if (y && !y.done.talk && d.task === "talk") complete("talk"); }, 900); return; }
         break;
       }
-      case "d_key": {
-        var k = v;
-        if (k === "⌫") d.input = d.input.slice(0, -1);
-        else if (k === "✓") { if (!d.input) return; x = ctx(); if (P.check(x.c.pz.phone.id, d.input)) { complete("phone"); return; } d.input = ""; wrong(15); return; }
-        else if (d.input.length < 8) d.input += k;
-        U().sfx("tap"); break;
-      }
       case "d_next": newCur(); d.view = "brief"; break;
       case "d_archive": d.view = "archive"; d.modal = null; break;
       case "d_arch": d.archIdx = +v; d.modal = "arch"; break;
@@ -519,12 +482,7 @@
     if (e.target.id === "nameIn") after();
     if (e.target.id === "codeIn") d.mpCode = N.cleanCode(e.target.value);
   }
-  function key(e) {
-    if (d.view !== "task" || d.task !== "phone" || U().ui.modal) return;
-    if (/^[0-9]$/.test(e.key)) click("d_key", { getAttribute: function (a) { return a === "data-v" ? e.key : null; } });
-    else if (e.key === "Backspace") click("d_key", { getAttribute: function (a) { return a === "data-v" ? "⌫" : null; } });
-    else if (e.key === "Enter") click("d_key", { getAttribute: function (a) { return a === "data-v" ? "✓" : null; } });
-  }
+  function key() { /* no keyboard-driven tasks in v2 */ }
 
   // timer: solo clock runs only while a case is open on screen; team clock is shared (host start time)
   var lastTick = Date.now();

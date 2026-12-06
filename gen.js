@@ -581,5 +581,5 @@
     if (parts[0] !== "g" || !GEN[parts[1]]) return null;
     return make(parts[1], parseInt(parts[2], 10), parseInt(parts[3], 10));
   }
-  return { TYPES: TYPES, REASON_TYPES: REASON_TYPES, orderSolve: orderSolve, gridSolveAll: gridSolveAll, liarSolve: liarSolve, sylValid: sylValid, sylValidBrute: sylValidBrute, sylModels: sylModels, gridSolve: gridSolve, typesFor: typesFor, make: make, fromId: fromId, clockSVG: clockSVG, shapeSVG: shapeSVG, feedback: feedback, codesOf: codesOf, ALLRULES: ALLRULES, toRoman: toRoman };
+  return { GEN: GEN, R: R, mk: mk, hash: hash, MIN_D: MIN_D, cache: function () { cache = {}; cacheN = 0; }, TYPES: TYPES, REASON_TYPES: REASON_TYPES, orderSolve: orderSolve, gridSolveAll: gridSolveAll, liarSolve: liarSolve, sylValid: sylValid, sylValidBrute: sylValidBrute, sylModels: sylModels, gridSolve: gridSolve, typesFor: typesFor, make: make, fromId: fromId, clockSVG: clockSVG, shapeSVG: shapeSVG, feedback: feedback, codesOf: codesOf, ALLRULES: ALLRULES, toRoman: toRoman };
 });
