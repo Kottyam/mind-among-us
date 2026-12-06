@@ -593,3 +593,4 @@ svg.dv.key { max-width: 150px; } svg.dv.key.lock { max-width: 220px; } svg.dv.pa
 .choices.dgrid .hw { max-width: 100%; box-sizing: border-box; white-space: normal; overflow-wrap: anywhere; }
 .choices.dgrid .btn.choice small { max-width: 100%; overflow-wrap: anywhere; }
 .stamp { max-width: calc(100% - 16px); box-sizing: border-box; white-space: normal; overflow-wrap: anywhere; }
+.case-file { overflow: hidden; }

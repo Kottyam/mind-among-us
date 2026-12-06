@@ -330,7 +330,7 @@
   };
 
 
-  /* ======== reasoning generators (Infinite Reasoning mode; also used in Escape rooms) ======== */
+  /* ======== reasoning generators (Infinite Reasoning mode) ======== */
   function perms(arr) {
     if (arr.length <= 1) return [arr.slice()];
     var out = [];

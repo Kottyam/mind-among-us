@@ -7,7 +7,7 @@
   var S = {};
 
   S.en = {
-    appName: "The Mind Among Us", appSub: "Escape · Puzzles · Betrayal",
+    appName: "The Mind Among Us", appSub: "Detective · Puzzles · Betrayal",
      nameLabel: "Your name", namePh: "e.g. Amal",
       howTo: "How to play", gotIt: "Got it",
     
@@ -83,7 +83,7 @@
      };
 
   S.ml = {
-    appName: "ഉള്ളിലെ ശത്രു", appSub: "എസ്കേപ്പ് · പസിൽ · ചതി",
+    appName: "ഉള്ളിലെ ശത്രു", appSub: "ഡിറ്റക്ടീവ് · പസിൽ · ചതി",
      nameLabel: "നിന്റെ പേര്", namePh: "ഉദാ: അമൽ",
       howTo: "എങ്ങനെ കളിക്കും", gotIt: "മനസ്സിലായി",
     
@@ -159,7 +159,7 @@
      };
 
   S.ta = {
-    appName: "உள்ளிருக்கும் எதிரி", appSub: "தப்பித்தல் · புதிர் · துரோகம்",
+    appName: "உள்ளிருக்கும் எதிரி", appSub: "துப்பறிதல் · புதிர் · துரோகம்",
      nameLabel: "உங்கள் பெயர்", namePh: "எ.கா: அமல்",
       howTo: "எப்படி விளையாடுவது", gotIt: "புரிந்தது",
     
@@ -235,7 +235,7 @@
      };
 
   S.te = {
-    appName: "లోపలి శత్రువు", appSub: "తప్పించుకో · పజిల్ · ద్రోహం",
+    appName: "లోపలి శత్రువు", appSub: "డిటెక్టివ్ · పజిల్ · ద్రోహం",
      nameLabel: "మీ పేరు", namePh: "ఉదా: అమల్",
       howTo: "ఎలా ఆడాలి", gotIt: "అర్థమైంది",
     
@@ -311,7 +311,7 @@
      };
 
   S.kn = {
-    appName: "ಒಳಗಿನ ಶತ್ರು", appSub: "ಪಾರಾಗು · ಒಗಟು · ದ್ರೋಹ",
+    appName: "ಒಳಗಿನ ಶತ್ರು", appSub: "ಪತ್ತೇದಾರಿ · ಒಗಟು · ದ್ರೋಹ",
      nameLabel: "ನಿಮ್ಮ ಹೆಸರು", namePh: "ಉದಾ: ಅಮಲ್",
       howTo: "ಆಡುವುದು ಹೇಗೆ", gotIt: "ಅರ್ಥವಾಯಿತು",
     
